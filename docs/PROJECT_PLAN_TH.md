@@ -168,7 +168,8 @@
 - [x] PR #8: Mascot Stage canvas `aria-label` follows active locale at creation and locale sync; regression guard added.
 - [x] PR #9: Refined 24 Thai UI strings covering session/message metrics, cache/quota, Thought terminology, Omni actions, local session scope and empty states; assertions added.
 - [x] PR #10: Added Thai Prompt Suggester and Omni Workbench dictionary key/placeholder parity regression checks.
-- [x] Locale Validation run `46369636879` passed for Integration candidate `f156f29eb6461ba63492f9de834f4cc494c461ce`.
-- [ ] CI run `46369636964` and CodeQL run `46369636896` need final status verification for the current candidate.
+- [x] Locale Validation run `46370010833` passed for Integration candidate `3ba7b5f1a48d01cf014f8a8fff8bdae5275480ac`.
+- [ ] CI run `46370010844` and CodeQL run `46370010903` are the current candidate checks; verify final status before sign-off.
 - [ ] Native Thai reviewer sign-off and license/legal owner review remain external non-Mac gates.
+- [x] PR #11 added recursive vendor blob inventory for 63 files against immutable upstream commit; 19 exact matches and 44 files still need file-level classification.
 - [ ] Native Apple Silicon / Antigravity host QA is tracked in `docs/MAC_HOST_QA_CHECKLIST_TH.md`.
