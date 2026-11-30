@@ -856,7 +856,7 @@ Compared local Integration (12,818 lines; blob `8c329eabeb05a720c4f73accfa0afc7a
 
 ### 23.3 `vendor/periodic-picker/oled-cyber-screen.js`
 
-Compared local Integration (3,174 lines; blob `c41c`) with upstream `213935344a38` (3,077 lines; blob `a0d9`).
+Compared local Integration (3,174 lines; blob `ebbad79e1e14ab0a0332214a2e8f984b9133ee7c`) with upstream `213935344a38` (3,077 lines; blob `675a0be20d3b620f185a36cf90b49894a5ed4caa`).
 
 - Local changes the OLED screen painter's internal cache/geometry helpers (including cached metrics and safe radius calculations) while retaining the public `createOledScreenPainter` entry point used by the renderer.
 - The existing Periodic Picker tests verify day/night WebP wallpaper routing, the 200ms transition, 0fps sleep and painter teardown. They also verify the 4-tier OLED effort capsule layout and pick geometry.
@@ -866,9 +866,9 @@ Compared local Integration (3,174 lines; blob `c41c`) with upstream `213935344a3
 
 ### 23.4 `vendor/periodic-picker/pbr-grain-assets.js`
 
-Compared local Integration (138 lines; blob `d7a9`) with upstream `213935344a38` (135 lines; blob `3ab5`).
+Compared local Integration (138 lines; blob `e8abb910272d45f33e8ed7f79184a8f677955866`) with upstream `213935344a38` (135 lines; blob `fb5f4bd18ab1ab62847b9588d71a01f1a38fba30`).
 
-- This is a static asset/data module rather than a behavior-only source file. The local blob differs materially in payload size (304,925 bytes versus 280,436 bytes) and changes the environment texture dimension constant from the upstream `METAL_ENV_WIDTH` to local `ENV_H` while retaining the expected `ENV_W` / `ENV_H` data contract.
+- This is a static asset/data module rather than a behavior-only source file. The local source text differs materially in length (304,925 JavaScript string code units versus 280,436 upstream code units) and changes the environment texture dimension constant from the upstream `METAL_ENV_WIDTH` to local `ENV_H` while retaining the expected `ENV_W` / `ENV_H` data contract.
 - The Periodic Picker tests verify decoded grain dimensions, 128×64 RGB environment texture length (24,576 bytes), wallpaper/novelty key sets, SVG path payload shape and absence of C2PA/JUMBF/EXIF metadata in embedded WebP assets.
 - Those tests establish structural and metadata properties, not the origin, authorship or redistribution rights of the changed texture, WebP banners and vector paths.
 
