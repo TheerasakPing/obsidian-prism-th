@@ -29,3 +29,22 @@
 - [ ] แนบ screenshot ของหน้าจอที่เปลี่ยน
 - [ ] ทดสอบกับ Antigravity จริง
 - [ ] ตรวจ license, NOTICE และ third-party attribution
+
+
+## Automated evidence — 2026-11-30
+
+- [x] Locale parity validation ผ่านบน GitHub Actions.
+- [x] Full automated test suite ผ่านบน Node.js 22 / Ubuntu 24.04.
+- [x] Full automated test suite ผ่านบน Node.js 22 / macOS 26 Intel.
+- [x] Full automated test suite ผ่านบน Node.js 22 / Windows.
+- [x] CodeQL JavaScript/TypeScript ผ่าน.
+- [x] CodeQL GitHub Actions ผ่าน.
+- [ ] Native Apple Silicon build/install test บนเครื่อง M-series จริง.
+- [ ] Host-level E2E บน Antigravity จริง.
+- [ ] ยืนยัน Sessions / Database เดิมคงอยู่หลังติดตั้งและ rollback.
+- [ ] Thai typography, responsive layout, dialogs, tooltips และ notifications ผ่าน visual QA.
+
+**Evidence commit:** `f2b7ac7f84a8b91d472f5f3ecddc5bf4c039b1de`  
+**Workflow runs:** CI `46364053300`; CodeQL `46364053235`; Locale Validation `46364053194`.
+
+Automated CI success must not be interpreted as Host QA or Release approval.

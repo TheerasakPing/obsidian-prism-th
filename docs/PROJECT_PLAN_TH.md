@@ -3,7 +3,7 @@
 - Repository: `TheerasakPing/obsidian-prism-th`
 - Upstream: `RMvdesi/obsidian-prism`
 - เป้าหมายภาษา: Thai-first (`th-TH`) พร้อม English (`en-US`)
-- สถานะ: Upstream integration pushed; Thai locale runtime เปิดใช้งานแล้ว; UI dictionary แปลไทย 333/345 keys (96.5%); ยังเหลืองาน canonical locale source decision, coverage audit, host QA และ release gates
+- สถานะ: Integration branch รวม Thai CLI Statusline และ Request Analytics แล้ว; GitHub CI (Ubuntu/macOS Intel/Windows), CodeQL และ Locale Validation ผ่านบน merge commit `f2b7ac7`; ยังเหลืองาน canonical locale source decision, localization coverage audit, Host QA และ Release Gates
 
 ## 1. วิสัยทัศน์
 
@@ -123,3 +123,18 @@
 - [x] Locale validation และ `git diff --check` ผ่าน
 - [ ] Full suite ล่าสุด 812 tests: 794 passed, 1 failed, 17 skipped; รายการที่ fail คือ macOS universal Swift build testที่ติดข้อจำกัด Command Line Tools SDK (x86_64 Swift compatibility libraries)
 - [ ] ทดสอบ UI บน Antigravity จริงและทำ build/install smoke test เมื่อมี Xcode เต็มชุด
+
+
+## Progress update — CI and integration evidence (2026-11-30)
+
+- [x] Merge Thai CLI Statusline, Request Analytics และ ARM64 macOS build support เข้า `integration/upstream-v1.0.8-beta.3` ผ่าน PR #2 (squash merge).
+- [x] GitHub CI บน merge commit `f2b7ac7f84a8b91d472f5f3ecddc5bf4c039b1de`: Node.js 22 ผ่านครบ Ubuntu 24.04, macOS 26 Intel และ Windows.
+- [x] CodeQL ผ่านทั้ง JavaScript/TypeScript และ GitHub Actions.
+- [x] Locale Validation ผ่าน.
+- [x] Local test evidence ก่อน merge: 804 passed, 0 failed, 17 skipped; focused CLI/analytics tests 9/9; macOS installer tests 8/8; ARM64 app build และ codesign/plutil checks ผ่าน.
+- [ ] Sync และตรวจสอบ working tree บน Mac หลังเครื่องกลับมาใช้งานได้.
+- [ ] Host QA บน Antigravity จริง รวม Thai UI, CLI Statusline, Request Analytics, installer lifecycle และการคงอยู่ของ Sessions/Database.
+- [ ] ตัดสินใจ canonical locale source และตรวจ hard-coded strings / tooltip / notification / error coverage.
+- [ ] ตรวจ dependency/vendor license และจัดทำ release notes, checksums, provenance ก่อน Release.
+
+**ข้อจำกัดของหลักฐาน:** GitHub Actions ยืนยัน automated CI บน Ubuntu, macOS Intel และ Windows เท่านั้น ไม่ใช่การทดสอบ Antigravity host จริงหรือการทดสอบ Apple Silicon M-series แบบ native. ห้ามถือว่า Host QA หรือ Release Gate ผ่านจากผล CI เหล่านี้.

@@ -49,7 +49,7 @@ Upstream baseline: `41cc4817bf6da79688236f42905450bdf93f40b1`
 - Main UI consumers: `ui-runtime.js`, `settings-panel.js`, `home-studio-panel.js`, and `sidecars/daemon/main.mjs`; independent locale consumers `usage-core.js`, `conversation-archive.mjs`, and Pulse fallback now have Thai support too. Third-party Pulse compatibility UI and Antigravity host UI remain separate scope.
 - Main UI boot payload: 77 runtime keys, Thai slice JSON size 2,928 bytes (strings 2,901 bytes); Channel 1 generated payload 546,914 bytes (under the 546,954-byte hard limit).
 - Focused Thai/i18n regression run (2026-11-27): 28 passed, 0 failed, 0 skipped.
-- GitHub Actions CI matrix (2026-11-27, Node.js 22; 812 tests per runner): Ubuntu 24.04 — 794 passed, 0 failed, 18 skipped; macOS 26 Intel — 795 passed, 0 failed, 17 skipped; Windows — 810 passed, 1 failed, 1 skipped. The Windows-only failure is a wall-clock cache rebuild assertion (205.76 ms against a 150 ms limit); deterministic cache counters in that same test confirm no unified recompile, re-mangling, or CSS minification. CodeQL passed. The timing gate is being removed because shared-runner scheduling is not a stable correctness signal.
+- GitHub Actions CI matrix (2026-11-30, merge commit `f2b7ac7f84a8b91d472f5f3ecddc5bf4c039b1de`): Node.js 22 full test suite passed on Ubuntu 24.04, macOS 26 Intel, and Windows; CodeQL passed for JavaScript/TypeScript and GitHub Actions; Locale Validation passed. Workflow runs: CI `46364053300`, CodeQL `46364053235`, Locale Validation `46364053194`. This supersedes the earlier 2026-11-27 runner results. GitHub macOS runner is Intel and does not replace native Apple Silicon or Antigravity host QA.
 - Additional vendor-locale regression baseline: 124 passed, 0 failed. The known macOS universal Swift build limitation is unchanged.
 
 ## 4. Critical compatibility constraints
@@ -76,3 +76,8 @@ Upstream baseline: `41cc4817bf6da79688236f42905450bdf93f40b1`
 - Translating Antigravity's own host interface or third-party extension UI. The separate Pulse compatibility widget remains EN/Chinese-oriented and needs its own pass.
 - Translating user-authored prompts, chat content, code, model names, protocol identifiers or upstream technical identifiers.
 - Claiming production readiness before testing on the real host application.
+
+
+## CI refresh — 2026-11-30
+
+- GitHub Actions CI matrix (2026-11-30, merge commit `f2b7ac7f84a8b91d472f5f3ecddc5bf4c039b1de`): Node.js 22 full test suite passed on Ubuntu 24.04, macOS 26 Intel, and Windows; CodeQL passed for JavaScript/TypeScript and GitHub Actions; Locale Validation passed. Workflow runs: CI `46364053300`, CodeQL `46364053235`, Locale Validation `46364053194`. This supersedes the earlier 2026-11-27 runner results noted below. GitHub macOS runner is Intel and does not replace native Apple Silicon or Antigravity host QA.
