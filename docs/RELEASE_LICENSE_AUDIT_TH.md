@@ -105,3 +105,87 @@ The upstream `Andrew-liu/antigravity-prism-viewer` v2.0.1 `LICENSE` was fetched 
 MIT license files were also directly checked at the referenced versions for `ATtacK030130/antigrative-dashboard` v0.9.1, `LLYSH-HANNARI/antigravity-Codex-Claude-effort-slider` (main), `yiheng8023/antigravity-chinese` v3.3.63, and `wp3171216237/dsh-TUI` (main). Their LICENSE files declare MIT. This confirms those upstream license declarations, not that every local asset or every file in every vendor directory has been correctly mapped.
 
 **Still required:** inspect full diffs for modified CLI/vendor files, identify the origin and license of every embedded atlas/image/SVG, inspect file-level Git history and contributor records, and confirm corresponding source plus notices in the actual release bundle. Release status remains BLOCKED.
+
+
+## 8. Complete vendor-tree blob inventory — 2026-11-30
+
+A recursive Git tree comparison was run between local Integration commit `f156f29eb6461ba63492f9de834f4cc494c461ce` and upstream `RMvdesi/obsidian-prism` main commit `98eea61664169d719918ceed71491f00a58cdece`. The comparison covered all 63 regular files under `vendor/` and compared Git blob SHA values, not filenames alone.
+
+- **19/63 files (30.2%)** have a blob SHA identical to the same path in upstream main.
+- **44/63 files (69.8%)** have no matching blob SHA anywhere in the inspected upstream main tree. These may be modified files, later additions, or locally authored modules. A non-match is not evidence of independent authorship and does not establish license status.
+- The upstream branch can change; this is a snapshot of the exact commit above, not a timeless comparison.
+
+### 8.1 Exact same-path blob matches (19)
+
+- `vendor/clawd-mascot/octopath-stage-webgl.js`
+- `vendor/clawd-mascot/tavern-atlas-data.js`
+- `vendor/host-i18n/swarm-zh-CN.json`
+- `vendor/periodic-picker/model-catalog.js`
+- `vendor/pulse-dashboard/compat/platform.mjs`
+- `vendor/pulse-dashboard/sidecars/panel/background-statistics.mjs`
+- `vendor/pulse-dashboard/sidecars/panel/background-worker.mjs`
+- `vendor/pulse-dashboard/sidecars/panel/collection-state.mjs`
+- `vendor/pulse-dashboard/sidecars/panel/context.mjs`
+- `vendor/pulse-dashboard/sidecars/panel/delegated-usage.mjs`
+- `vendor/pulse-dashboard/sidecars/panel/delegation.mjs`
+- `vendor/pulse-dashboard/sidecars/panel/disk-statistics.mjs`
+- `vendor/pulse-dashboard/sidecars/panel/history.mjs`
+- `vendor/pulse-dashboard/sidecars/panel/local-conversations.mjs`
+- `vendor/pulse-dashboard/sidecars/panel/rate-quality.mjs`
+- `vendor/pulse-dashboard/sidecars/panel/task-usage.mjs`
+- `vendor/pulse-dashboard/sidecars/panel/trajectory-json.mjs`
+- `vendor/pulse-dashboard/sidecars/panel/transcript.mjs`
+- `vendor/sidebar-studio/live-host-adapter.mjs`
+
+### 8.2 No exact blob match anywhere in inspected upstream tree (44)
+
+- `vendor/effort-slider/slider-coexist.js`
+- `vendor/effort-slider/upstream-client.js`
+- `vendor/host-i18n/host-i18n-runtime.js`
+- `vendor/host-i18n/reverse-patterns.js`
+- `vendor/host-i18n/swarm-i18n-runtime.js`
+- `vendor/host-i18n/zh-CN.json`
+- `vendor/inline-diff/inline-diff-client.js`
+- `vendor/omni-viewer/omni-client.js`
+- `vendor/omni-viewer/omni-server.mjs`
+- `vendor/omni-viewer/workbench-page.mjs`
+- `vendor/periodic-picker/audio-fx.js`
+- `vendor/periodic-picker/bento-ui.js`
+- `vendor/periodic-picker/host-bridge.js`
+- `vendor/periodic-picker/keyboard-3d-gl.js`
+- `vendor/periodic-picker/oled-cyber-screen.js`
+- `vendor/periodic-picker/pbr-grain-assets.js`
+- `vendor/periodic-picker/periodic-picker.js`
+- `vendor/prompt-suggester/suggester-client.js`
+- `vendor/prompt-suggester/suggester-service.mjs`
+- `vendor/prompt-suggester/suggester-settings-ui.js`
+- `vendor/pulse-dashboard/compat/inline-widget.cjs`
+- `vendor/pulse-dashboard/compat/runtime-ui.mjs`
+- `vendor/pulse-dashboard/compat/usage-ui.cjs`
+- `vendor/pulse-dashboard/inline-fallback.js`
+- `vendor/pulse-dashboard/sidecars/panel/client.mjs`
+- `vendor/pulse-dashboard/sidecars/panel/discovery.mjs`
+- `vendor/pulse-dashboard/sidecars/panel/format.mjs`
+- `vendor/pulse-dashboard/sidecars/panel/metrics.mjs`
+- `vendor/pulse-dashboard/sidecars/panel/renderer-rpc-adapter.mjs`
+- `vendor/pulse-dashboard/sidecars/panel/request-analytics.mjs`
+- `vendor/pulse-dashboard/sidecars/panel/sdk.mjs`
+- `vendor/pulse-dashboard/sidecars/panel/store.mjs`
+- `vendor/pulse-dashboard/sidecars/panel/trajectory-reader.mjs`
+- `vendor/pulse-dashboard/sidecars/panel/usage-disk-worker.mjs`
+- `vendor/pulse-dashboard/sidecars/panel/usage.mjs`
+- `vendor/sidebar-studio/sidebar-client.js`
+- `vendor/sidebar-studio/sidebar-service.mjs`
+- `vendor/sidebar-studio/state-machine.mjs`
+- `vendor/thought-translator/thought-client.js`
+- `vendor/thought-translator/thought-settings-ui.js`
+- `vendor/thought-translator/translator-service.mjs`
+- `vendor/wallpaper/wallpaper-client.js`
+- `vendor/wallpaper/wallpaper-service.mjs`
+- `vendor/wallpaper/wallpaper-settings-ui.js`
+
+### 8.3 Provenance work still required
+
+For every one of the 44 non-matching files, classify it using file-level history and source evidence as one of: (a) modified from a named upstream source, (b) independently authored by an identifiable contributor, or (c) unknown/unverified. Record source repository, immutable tag/commit, applicable license, copyright owner, modification date and corresponding-source location. For binary/image/font/atlas/SVG content, record asset-level source and redistribution permission separately. The current NOTICE mappings for pulse-dashboard, effort-slider and host-i18n are directory-level origin statements; they do not by themselves prove the lineage of every individual file or generated asset.
+
+**Release status remains BLOCKED.** The 19 exact matches are source-lineage evidence only; neither those matches nor the 44 non-matches constitute legal clearance.
