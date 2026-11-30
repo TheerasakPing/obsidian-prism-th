@@ -20,7 +20,7 @@ module.exports = function installAgPulseInlineWidget() {
   // Host-specific discovery stays outside the shared widget. The IDE has no
   // /c/<id> URL, and must never inherit the desktop's conversation fallback.
   const surface=window.__agPulseSurface;
-  const setMarkup=(element,markup)=>{if(surface?.setMarkup)surface.setMarkup(element,markup);else element.innerHTML=markup;};
+  const setMarkup=(element,markup)=>{if(surface?.setMarkup)return surface.setMarkup(element,markup);const parsed=new DOMParser().parseFromString(markup,'text/html');element.replaceChildren(...parsed.head.childNodes,...parsed.body.childNodes);};
   const instances=[];
   let layoutFrame=null,disposed=false;
   const HOVER_DELAY=250,WARM_WINDOW=350,LEAVE_DELAY=120,QUOTA_HOVER_COOLDOWN=20000,MANUAL_REFRESH_COOLDOWN=5000;
