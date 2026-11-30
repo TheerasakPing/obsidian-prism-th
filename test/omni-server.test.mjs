@@ -315,14 +315,15 @@ test('OmniServer /sandbox-init and /sandbox/<tok>/<mountId>/... serve relative a
   }
 
   // Sliding TTL expiration evicts idle sandbox mounts
-  const ttlServer = new OmniServer({ rootDir: siteDir, sandboxTtlMs: 40 });
+  // Keep enough time for slower CI runners to make the first request before expiry.
+  const ttlServer = new OmniServer({ rootDir: siteDir, sandboxTtlMs: 500 });
   const ttlInfo = await ttlServer.start();
   try {
     const ttlInit = JSON.parse(
       (await httpGetRaw(`${ttlInfo.baseUrl}/sandbox-init?token=${ttlInfo.token}&path=${encodeURIComponent(htmlFile)}`)).text
     );
     assert.equal((await httpGetRaw(ttlInit.sandboxUrl)).statusCode, 200);
-    await new Promise((r) => setTimeout(r, 65));
+    await new Promise((r) => setTimeout(r, 650));
     assert.equal((await httpGetRaw(ttlInit.sandboxUrl)).statusCode, 404, 'Expired sandbox mount must return 404');
   } finally {
     await ttlServer.stop();
