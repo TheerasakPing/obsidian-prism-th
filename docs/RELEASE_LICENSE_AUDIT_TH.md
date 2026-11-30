@@ -419,3 +419,34 @@ Static source inspection of `vendor/pulse-dashboard/sidecars/panel/request-analy
 - Root `THIRD_PARTY_NOTICES.md` differs from upstream (local blob `2e48097be38109fc040481cb23f7fd90f64e3139`; upstream blob `f3fa1233d822c15c4aa455d84a4c2f715647dbb9`). The added and revised component credits still require a complete mapping against the actual release bundle.
 
 The legal wording issue remains a blocker for this derivative because it is retained in the current root notice. Escalate it to the upstream maintainer and obtain qualified legal review; do not silently rewrite upstream legal terms in this audit branch.
+
+
+## 14. Periodic Picker semantic diff pass B — focused review
+
+A full line-level comparison (not the §11 prefix/suffix boundary scan) was run for two history-backed files against the exact upstream revisions listed in §11.
+
+### 14.1 `vendor/periodic-picker/audio-fx.js`
+
+Compared local Integration file (715 lines) with upstream commit `57cc68232d6f` (722 lines).
+
+- 709 lines are identical; the diff is concentrated in the `isReducedMotion(doc, root)` resolver.
+- Upstream resolves a fallback runtime root (`root || window`), checks the optional host hook `__agPrismReducedMotion(doc, root)`, and honors `data-ag-cs-ignore-rm="1"` before consulting `matchMedia('(prefers-reduced-motion: reduce)')`.
+- The local version checks the explicit `data-ag-cs-motion="off"` override and then `matchMedia`, but does not retain the upstream host hook or the ignore-reduced-motion attribute behavior.
+- The inspected Periodic Picker test file has a `matchMedia` stub, but no targeted assertion was found for either removed host integration branch.
+
+**Semantic assessment:** this is a real behavior divergence, not formatting-only. It may be an intentional Thai Edition motion-policy decision, but the intended precedence between the app-level motion setting, host reduced-motion policy, and OS preference is not documented by the source diff alone. Add explicit tests for the desired precedence and document why the two upstream integration hooks are retained or intentionally omitted. Do not silently restore either branch without checking the product's motion settings contract.
+
+### 14.2 `vendor/periodic-picker/host-bridge.js`
+
+Compared local Integration file (1,761 lines) with upstream commit `ebd84b4722db` (1,752 lines).
+
+- 1,743 lines are identical. All substantive differences found in this focused diff are within `isModelTriggerLocked(triggerBtn, doc)`; the other changes in the hunk are formatting/line-wrapping.
+- Upstream combines the model trigger's `aria-label` and `title` into a hint, recognizes the existing “cannot be changed while running” message, and explicitly returns unlocked for hints matching `/btw`, `messages sent after this turn`, or `下一轮`.
+- The local implementation checks only `aria-label` for the running lock and does not include the title-based hint or the explicit “after this turn” unlock exception.
+- Existing local lock tests cover native `disabled`, `aria-disabled`, and `data-disabled` states, but the inspected tests do not cover title-only hints or the “after this turn” exception.
+
+**Semantic assessment:** the local behavior can differ when the host communicates lock state through a title tooltip or describes a future-turn model change. Whether this is a regression depends on the actual Antigravity host DOM and the intended lock semantics. Add focused tests for title-only running hints, aria-label/title precedence, “messages sent after this turn” and Chinese equivalent, plus the input-cancel-button fallback. Validate against a real host build before changing behavior.
+
+### Pass B conclusion
+
+These two files demonstrate why line-boundary similarity is insufficient: small diffs can change runtime behavior. The findings are recorded as review items, not as proven defects or license conclusions. The source files were not modified in this audit pass. Continue full semantic review of the remaining history-backed files, prioritizing large/low-boundary-similarity files and all runtime/security-sensitive modules. Provenance and legal release gates remain **BLOCKED**.
