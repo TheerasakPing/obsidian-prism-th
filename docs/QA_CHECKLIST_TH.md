@@ -6,9 +6,12 @@
 - [ ] locale parity validation ผ่าน
 - [ ] ไม่มี placeholder หายหรือเปลี่ยนชื่อ
 - [ ] ไม่มีข้อความ UI ที่ควรแปลหลุดเป็นภาษาที่ไม่คาดหมาย
+- [x] แก้ Mascot Stage canvas accessible name ให้เปลี่ยนตาม locale และเพิ่ม regression guard (PR #8)
+- [x] ปรับคำแปลไทยที่คลาดเคลื่อนใน Dashboard / Cache / Quota / Thought / Omni actions พร้อม assertions (PR #9)
 - [ ] glossary ใช้สม่ำเสมอ
 
 ## Thai typography / layout
+- [ ] Native visual review ของคำแปลที่แก้ไขบน Antigravity (ต้องใช้ Mac)
 - [ ] สระและวรรณยุกต์ไม่ชนกัน
 - [ ] line-height อ่านง่าย
 - [ ] ข้อความยาวไม่ทับปุ่มหรือ icon
