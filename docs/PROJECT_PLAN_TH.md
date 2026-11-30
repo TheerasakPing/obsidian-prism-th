@@ -169,9 +169,20 @@
 - [x] PR #9: Refined 24 Thai UI strings covering session/message metrics, cache/quota, Thought terminology, Omni actions, local session scope and empty states; assertions added.
 - [x] PR #10: Added Thai Prompt Suggester and Omni Workbench dictionary key/placeholder parity regression checks.
 - [x] Locale Validation run `46371105023` passed for Integration candidate `1625cf741a7fdc63993e2d1547d425601c9107ee`.
-- [ ] CI run `46371105084` and CodeQL run `46371105003` are the current candidate checks; verify final status before sign-off.
+- [ ] CI run `46371105084` passed on Ubuntu, macOS Intel and Windows; CodeQL run `46371105003` passed on Actions and JavaScript/TypeScript. Locale Validation run `46371105023` passed.
 - [ ] Native Thai reviewer sign-off and license/legal owner review remain external non-Mac gates.
 - [x] PR #11 added recursive vendor blob inventory for 63 files against immutable upstream commit; 19 exact matches and 44 files still need file-level classification.
 - [x] PR #12 enabled CI/CodeQL/Locale checks on Integration pushes.
 - [x] PR #14 restored Channel 1 payload budget without raising the hard limit.
 - [ ] Native Apple Silicon / Antigravity host QA is tracked in `docs/MAC_HOST_QA_CHECKLIST_TH.md`.
+
+
+## Latest CI results — candidate 1625cf7
+
+- Ubuntu 24.04: 822 tests, 804 passed, 0 failed, 18 skipped.
+- macOS 26 Intel: 822 tests, 805 passed, 0 failed, 17 skipped.
+- Windows: 822 tests, 821 passed, 0 failed, 1 skipped.
+- CodeQL Actions and JavaScript/TypeScript: PASS.
+- Locale Validation: PASS.
+
+GitHub macOS Intel is not native Apple Silicon M-series QA.
