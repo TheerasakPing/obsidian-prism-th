@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, integration/upstream-v1.0.8-beta.3]
   pull_request:
-    branches: [main, master]
+    branches: [main, master, integration/upstream-v1.0.8-beta.3]
 
 permissions:
   contents: read
