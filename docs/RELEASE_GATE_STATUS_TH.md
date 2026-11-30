@@ -16,9 +16,9 @@ Candidate commit ที่ตรวจ CI: `ad5f82349e9cc754d4e24aa46b5b9b565dc2
 | CodeQL — JavaScript/TypeScript | `46367069748` | PASS |
 | CI — Ubuntu 24.04 / Node 22 | `46367069772` | PASS |
 | CI — Windows / Node 22 | `46367069772` | PASS |
-| CI — macOS 26 Intel / Node 22 | `46367069772` | RUNNING ณ เวลาตรวจ |
+| CI — macOS 26 Intel / Node 22 | `46367069772` | PASS |
 
-CI ยังไม่ถือว่าผ่านครบ matrix จนกว่า macOS Intel job จะจบเป็น success. GitHub macOS Intel runner ไม่ใช่ native Apple Silicon validation.
+CI matrix บน Ubuntu 24.04, macOS 26 Intel และ Windows จบเป็น PASS ครบแล้ว. GitHub macOS Intel runner ไม่ใช่ native Apple Silicon validation.
 
 ## 2. Changes already integrated
 
