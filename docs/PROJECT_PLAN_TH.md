@@ -118,7 +118,7 @@
 ## Progress update — Thai locale runtime (2026-11-27)
 
 - [x] เพิ่ม locale `th-TH` เป็นภาษาที่ 9 และตั้งค่าเริ่มต้น Thai Edition
-- [x] แปล UI dictionary 333/345 keys (96.5%); 12 brand/theme/font/unit labels คงคำต้นฉบับ
+- [x] (บันทึกประวัติ 2026-11-27; superseded 2026-11-30) รายงานเดิม 333/345 keys; ตรวจ source ล่าสุดแล้วพบ Thai values ครบ 345/345 keys ตาม `THAI_UI`
 - [x] เพิ่ม Thai ใน Home Studio, Usage Analytics, Storage Archive Workbench, Pulse fallback, Omni Viewer, Prompt Suggester, Effort Slider และ Host Workbench; Antigravity host DOM translation เป็นขอบเขตแยก
 - [x] เพิ่ม regression tests; vendor/i18n targeted suite ผ่าน 124 tests (0 failures)
 - [x] Locale validation และ `git diff --check` ผ่าน
