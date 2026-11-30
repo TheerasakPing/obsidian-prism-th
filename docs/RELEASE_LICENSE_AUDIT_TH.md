@@ -189,3 +189,41 @@ A recursive Git tree comparison was run between local Integration commit `f156f2
 For every one of the 44 non-matching files, classify it using file-level history and source evidence as one of: (a) modified from a named upstream source, (b) independently authored by an identifiable contributor, or (c) unknown/unverified. Record source repository, immutable tag/commit, applicable license, copyright owner, modification date and corresponding-source location. For binary/image/font/atlas/SVG content, record asset-level source and redistribution permission separately. The current NOTICE mappings for pulse-dashboard, effort-slider and host-i18n are directory-level origin statements; they do not by themselves prove the lineage of every individual file or generated asset.
 
 **Release status remains BLOCKED.** The 19 exact matches are source-lineage evidence only; neither those matches nor the 44 non-matches constitute legal clearance.
+
+
+## 9. Upstream same-path history spot check — 2026-11-30
+
+A second provenance check queried Git commit history for each of the 44 paths listed in §8.2 against the immutable upstream snapshot `RMvdesi/obsidian-prism@98eea61664169d719918ceed71491f00a58cdece` (the same upstream commit used by the §8 tree comparison).
+
+### Result
+
+- **43/44 paths** have at least one commit-history entry for the same path in the pinned upstream repository.
+- **1/44 path** has no same-path history entry in that upstream snapshot: `vendor/pulse-dashboard/sidecars/panel/request-analytics.mjs`.
+- The local repository history for `request-analytics.mjs` shows its first/only path commit as `f2b7ac7f84a8b91d472f5f3ecddc5bf4c039b1de` (2026-11-30, author record: TheerasakPing). This is evidence of local introduction, **not independent proof of original authorship** or absence of borrowed algorithms.
+
+### Representative immutable upstream history references
+
+| Vendor area | Same-path history result | Representative upstream commit(s) |
+|---|---:|---|
+| `effort-slider` | 2/2 | `7e6089c23313`, `6665ab6b2db4` |
+| `host-i18n` | 4/4 | `f9d38654f12d`, `bd0c5ab47544` |
+| `inline-diff` | 1/1 | `7902aa823775` |
+| `omni-viewer` | 3/3 | `98eea6166416`, `14895f07661d` |
+| `periodic-picker` | 7/7 | `57cc68232d6f`, `7a2415d2bce0`, `ebd84b4722db`, `8b0230640ca4`, `213935344a38`, `6665ab6b2db4` |
+| `prompt-suggester` | 3/3 | `1414a50fbd0d`, `14895f07661d` |
+| `pulse-dashboard` | 14/15 | `b8ef5a6d2c7a`, `2fff38f75adf`, `24203f68d0d1`, `0e7ceaf999b7`, `1d601c3a80e0`, `4531d6f43747` |
+| `sidebar-studio` | 3/3 | `6665ab6b2db4`, `8329c4f10abb`, `14895f07661d` |
+| `thought-translator` | 3/3 | `54aa25cb0061`, `8329c4f10abb` |
+| `wallpaper` | 3/3 | `e0115147c80b` |
+
+The `pulse-dashboard` exception is the request-analytics file named above. The counts are based on per-path Git history queries, not inferred from filenames.
+
+### Interpretation and limitations
+
+1. The 43 history hits establish **same-path upstream lineage evidence**. They do not prove that the local blob is byte-identical to the upstream version, identify the exact source commit from which the local snapshot was copied, or establish that every local modification is license-compliant.
+2. The §8 blob comparison remains unchanged: 19/63 vendor files are exact same-path blob matches in the inspected tree; the 44 listed files do not have an exact blob match anywhere in that tree snapshot. A file can have upstream path history and still have no exact blob match because it was modified or because its local snapshot differs.
+3. For each of the 43 files, the next required step is a content-level comparison against the correct upstream historical commit at or before the local import point, followed by a complete diff review and license/notice mapping.
+4. For `request-analytics.mjs`, preserve the local commit and author metadata, inspect the full implementation history and design references, and document any borrowed algorithms or third-party material before classifying it as original.
+5. This check does not address bundled image, SVG, atlas, or other asset rights. Those remain separate release blockers.
+
+**Updated assessment:** the earlier description “44 files with no exact blob match” remains accurate for the §8 blob snapshot. New history evidence narrows the unresolved provenance question: 43 files have same-path upstream history, while one file has no same-path upstream history in the pinned snapshot. None of the 44 files is legally cleared by this check. Release remains **BLOCKED**.
