@@ -83,13 +83,33 @@ test('Thai locale reaches independent vendor surfaces', async () => {
   require('../vendor/prompt-suggester/suggester-settings-ui.js');
   const suggester = globalThis.__agPrismSuggesterSettingsUi;
   assert.equal(suggester.normalizeLang('th_TH'), 'th-TH');
-  assert.equal(Object.keys(suggester.SUGGESTER_I18N['th-TH']).length, Object.keys(suggester.SUGGESTER_I18N.en).length);
-  assert.equal(suggester.SUGGESTER_I18N['th-TH'].title, 'แนะนำพรอมป์ต์ถัดไป (เบตา)');
+  const suggesterThai = suggester.SUGGESTER_I18N['th-TH'];
+  const suggesterEnglish = suggester.SUGGESTER_I18N.en;
+  assert.deepEqual(Object.keys(suggesterThai).sort(), Object.keys(suggesterEnglish).sort());
+  assert.equal(suggesterThai.title, 'แนะนำพรอมป์ต์ถัดไป (เบตา)');
+  for (const key of Object.keys(suggesterEnglish)) {
+    assert.deepEqual(
+      extractPlaceholders(suggesterThai[key]),
+      extractPlaceholders(suggesterEnglish[key]),
+      `Suggester Thai ${key} must preserve every interpolation placeholder`
+    );
+  }
 
   const omni = await import('../vendor/omni-viewer/workbench-page.mjs');
   assert.equal(Object.keys(omni.WORKBENCH_I18N).length, 46);
-  assert.equal(Object.keys(omni.THAI_WORKBENCH_I18N).length, 46);
+  assert.deepEqual(
+    Object.keys(omni.THAI_WORKBENCH_I18N).sort(),
+    Object.keys(omni.WORKBENCH_I18N).sort(),
+    'Omni Workbench Thai keys must match the source locale keys'
+  );
   assert.ok(Object.values(omni.THAI_WORKBENCH_I18N).every((value) => typeof value === 'string' && value.length > 0));
+  for (const [key, row] of Object.entries(omni.WORKBENCH_I18N)) {
+    assert.deepEqual(
+      extractPlaceholders(omni.THAI_WORKBENCH_I18N[key]),
+      extractPlaceholders(row[3]),
+      `Omni Workbench Thai ${key} must preserve every interpolation placeholder`
+    );
+  }
   const root = path.resolve(import.meta.dirname, '..');
   const omniClient = fs.readFileSync(path.join(root, 'vendor/omni-viewer/omni-client.js'), 'utf8');
   const omniServer = fs.readFileSync(path.join(root, 'vendor/omni-viewer/omni-server.mjs'), 'utf8');
