@@ -3,7 +3,7 @@
 - Repository: `TheerasakPing/obsidian-prism-th`
 - Upstream: `RMvdesi/obsidian-prism`
 - เป้าหมายภาษา: Thai-first (`th-TH`) พร้อม English (`en-US`)
-- สถานะ: Integration branch รวม Thai CLI Statusline และ Request Analytics แล้ว; GitHub CI (Ubuntu/macOS Intel/Windows), CodeQL และ Locale Validation ผ่านบน merge commit `f2b7ac7`; ยังเหลืองาน canonical locale source decision, localization coverage audit, Host QA และ Release Gates
+- สถานะ: Integration branch รวม Thai CLI Statusline และ Request Analytics แล้ว; กำหนด `i18n-locales.js` (`UI_TABLE` + `THAI_UI`) เป็น canonical runtime source สำหรับ beta.3 และยืนยัน structural Thai coverage 345/345 keys แล้ว; ยังเหลืองาน human linguistic review, hard-coded UI audit, vendor provenance, Host QA และ Release Gates
 
 ## 1. วิสัยทัศน์
 
@@ -70,7 +70,7 @@
 - [x] เพิ่ม fallback `en-US`
 - [ ] ย้ายข้อความ hard-coded เป็น locale keys ทีละส่วน
 - [ ] พิจารณา migration จาก JS locale source ไป JSON catalog เป็นงานแยก หลัง Host QA และมี generator/tests ที่ป้องกัน key/order/placeholder drift
-- [x] เพิ่ม locale parity validator สำหรับ locale JSON scaffold; ยังต้องตัดสินใจว่าจะเชื่อมเป็น canonical source หรือคงเป็น validation scaffold
+- [x] เพิ่ม locale parity validator สำหรับ locale JSON scaffold; คง JSON 18-key catalogs เป็น parity fixtures เท่านั้น ส่วน canonical runtime source ของ beta.3 คือ `i18n-locales.js` ตามการตัดสินใจวันที่ 2026-11-30
 
 ### Phase 3 — Thai localization
 - [x] เติมค่า Thai UI dictionary ครบ 345/345 keys ตาม `THAI_UI`; Locale Validator ยืนยันค่าไทยต่างจาก English ครบ 345 keys (ยังต้อง human linguistic review)
@@ -136,7 +136,7 @@
 - [x] Local test evidence ก่อน merge: 804 passed, 0 failed, 17 skipped; focused CLI/analytics tests 9/9; macOS installer tests 8/8; ARM64 app build และ codesign/plutil checks ผ่าน.
 - [ ] Sync และตรวจสอบ working tree บน Mac หลังเครื่องกลับมาใช้งานได้.
 - [ ] Host QA บน Antigravity จริง รวม Thai UI, CLI Statusline, Request Analytics, installer lifecycle และการคงอยู่ของ Sessions/Database.
-- [ ] ตัดสินใจ canonical locale source และตรวจ hard-coded strings / tooltip / notification / error coverage.
+- [x] ตัดสินใจ canonical locale source เป็น `i18n-locales.js` แล้ว; [ ] ตรวจ hard-coded strings / tooltip / notification / error coverage ให้ครบ
 - [ ] ตรวจ dependency/vendor license และจัดทำ release notes, checksums, provenance ก่อน Release.
 
 **ข้อจำกัดของหลักฐาน:** GitHub Actions ยืนยัน automated CI บน Ubuntu, macOS Intel และ Windows เท่านั้น ไม่ใช่การทดสอบ Antigravity host จริงหรือการทดสอบ Apple Silicon M-series แบบ native. ห้ามถือว่า Host QA หรือ Release Gate ผ่านจากผล CI เหล่านี้.
