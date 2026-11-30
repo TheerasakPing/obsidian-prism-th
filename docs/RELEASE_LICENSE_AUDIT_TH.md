@@ -632,4 +632,53 @@ Compared local Integration (468 lines; blob `c63a0651758d3b7430a8bfc8787e904ce0b
 
 ### Pass F conclusion
 
-Four more files have now received semantic review. Pass F records positive Thai localization adaptations in Omni Server and Workbench, a likely Thai service-message localization gap in Sidebar Studio, and a Windows process-discovery implementation divergence requiring real-platform validation. Cumulative semantic review is now **17/43 history-backed files**, leaving **26/43**. This is engineering review only: no vendor source changed and no provenance/license clearance is implied. Embedded asset rights, independent authorship review for `request-analytics.mjs`, legal/NOTICE review, runtime privacy verification and Mac/Antigravity host QA remain **BLOCKED**.
+Four more files have now received semantic review. Pass F records positive Thai localization adaptations in Omni Server and Workbench, a likely Thai service-message localization gap in Sidebar Studio, and a Windows process-discovery implementation divergence requiring real-platform validation. Cumulative semantic review was **17/43 history-backed files** at the end of Pass F, leaving 26/43 at that point. This is engineering review only: no vendor source changed and no provenance/license clearance is implied. Embedded asset rights, independent authorship review for `request-analytics.mjs`, legal/NOTICE review, runtime privacy verification and Mac/Antigravity host QA remain **BLOCKED**.
+
+
+## 19. Content-level semantic diff pass G — 2026-12-01
+
+This pass reviews four Pulse Dashboard data-acquisition and ledger modules against the exact upstream path commits in §11. No vendor source was changed.
+
+### 19.1 `vendor/pulse-dashboard/sidecars/panel/client.mjs`
+
+Compared local Integration (710 lines; blob `5835b7efd000ee73b8890f1b6c4d5becd530fbbe`) with upstream `2fff38f75adf` (796 lines; blob `d6dd584ca419decc883eed9294715e5d8255ebe7`).
+
+- Local proxy trajectory reads already enforce an 8 MiB limit, but do so by first running `JSON.stringify(data)` and then measuring the resulting string with `Buffer.byteLength`. Upstream adds an iterative, early-exit `estimateJsonBytes()` preflight with a narrow exact-size margin, avoiding construction of a potentially very large serialized string before rejecting an oversized renderer payload.
+- Upstream integrates `QuotaForceRefreshGuard` around `RetrieveUserQuotaSummary`, including prepare/cached-result behavior and success recording. The local client has no corresponding guard, so repeated forced quota refresh requests do not receive this guard's deduplication/cooldown behavior.
+- Upstream's proxy path also accepts `freshContext`, `lastStepCount` and `lastStepSig`, requests incremental trajectory data where valid, and preserves an `unchanged` response without rebuilding the full cache. Local requests the full trajectory and does not pass those incremental fields.
+
+**Semantic assessment:** the post-serialization 8 MiB check is a real resource-hardening difference, although not proof of a remotely exploitable issue. Add a bounded preflight test using a large synthetic renderer object and verify rejection occurs before full JSON serialization. Decide whether quota force-refresh suppression is required by the local UX; if so, port the guard as a tested contract rather than adding an ad hoc timer. Incremental trajectory support must be treated as a coordinated client/adapter/reader/store feature.
+
+### 19.2 `vendor/pulse-dashboard/sidecars/panel/trajectory-reader.mjs`
+
+Compared local Integration (150 lines; blob `bfd639b22b53b87d96ccc8cae39b5eeaa4d39c26`) with upstream `0e7ceaf999b7` (156 lines; blob `79c5e92f46edf0372a19393f8729801d9d18de74`).
+
+- Local reader supports bounded paginated acquisition, immutable-prefix reuse and retry/backoff. Upstream adds a `freshContext` option to both `summary()` and `read()`; it refreshes summary data on a shorter cadence and reduces the settled-history recheck window to 1.2 seconds when fresh context is explicitly requested.
+- Upstream also treats in-progress checkpoint/compaction steps as unresolved work when choosing the incremental restart offset. Local only searches for pending tool operations, so a checkpoint that is still pending/running may not force the reader to reacquire from that earlier point.
+- The inspected test tree did not expose a dedicated `TrajectoryReader` contract test for fresh-context refresh or pending-compaction restart behavior.
+
+**Semantic assessment:** this is an optional freshness/correctness contract for callers that need rapid context-window/compaction updates. Add tests with a settled conversation, a pending checkpoint, and a fresh-context refresh before wiring the option through `store.mjs`, `client.mjs`, and the renderer RPC adapter. Do not assume the isolated reader change alone enables the feature.
+
+### 19.3 `vendor/pulse-dashboard/sidecars/panel/usage-disk-worker.mjs`
+
+Compared local Integration (116 lines; blob `0e0d8997a7e282e48b0f03d59f782b1e47a68b7f`) with upstream `4531d6f43747` (114 lines; blob `f59a0bff3f370ce35a42ec279dd771f7373dd258`).
+
+- Local extends merged ledger rows with the optional one-way `conversation` hash and a boolean `compaction` marker, and integrates `buildRequestLog()` into the worker's summary result. Upstream's worker does not include these request-analytics additions.
+- The extension remains metadata-oriented in the inspected projection: it does not add prompt or response text fields. Stable hashes still permit correlation within the ledger and therefore remain privacy-relevant metadata.
+- The worker still creates the SQLite staging database by calling `new DatabaseSync(file)` before any explicit restrictive chmod/permission verification. This is the same source-level permission-policy gap tracked by Issue #21; no new filesystem-mode evidence was produced by this semantic comparison.
+
+**Semantic assessment:** retain the Request Log extension only with its existing text-free projection, bounded retention and hash-scope tests. Complete Issue #21 with actual POSIX mode/Windows ACL checks for the staging database, journal and published SQLite file; do not infer protection from the JSON writer's `0o600` option.
+
+### 19.4 `vendor/pulse-dashboard/sidecars/panel/usage.mjs`
+
+Compared local Integration (836 lines; blob `79baee7d8f7e4c3f0e7f6461bc2ffee3f36fa780`) with upstream `4531d6f43747` (806 lines; blob `25d53c5702b40d72d289373be8f865806ac51f5f`).
+
+- Local folds quota-model family / quota-group classification and date-key helpers into `usage.mjs` rather than importing the upstream `usage-keys.mjs` module. This is a module-boundary consolidation, not by itself a behavioral defect.
+- Local usage rows add the optional one-way conversation hash and compaction flag and use the Request Analytics projection when producing the usage summary. The merge logic preserves those fields across subsequent observations; upstream's row merge only preserves the base usage fields.
+- Existing source review and tests cover text-free Request Log projections and bounded records, but the directory/account creation and SQLite staging permission behavior remains as tracked in Issue #21.
+
+**Semantic assessment:** document the extended ledger schema and its hash-based correlation semantics in the privacy inventory. Keep prompt/response text excluded, and verify migrations preserve or safely default the optional fields. Resolve the directory/SQLite permission issue independently; do not treat the added JSON `0o600` mode as SQLite coverage.
+
+### Pass G conclusion
+
+Four more files have now received semantic review. Pass G confirms a proxy payload preflight difference, missing quota force-refresh guard, coordinated fresh-context/incremental trajectory gaps, and the local Request Analytics ledger extension. Cumulative semantic review is now **21/43 history-backed files**, leaving **22/43**. No vendor source changed; these findings are not legal clearance. Issue #21 filesystem permission verification, request-analytics authorship review, asset rights, legal/NOTICE review, runtime privacy verification and Mac/Antigravity host QA remain **BLOCKED**.
