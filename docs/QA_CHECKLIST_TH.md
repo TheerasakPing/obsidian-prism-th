@@ -6,6 +6,9 @@
 - [ ] locale parity validation ผ่าน
 - [ ] ไม่มี placeholder หายหรือเปลี่ยนชื่อ
 - [ ] ไม่มีข้อความ UI ที่ควรแปลหลุดเป็นภาษาที่ไม่คาดหมาย
+- [x] Mascot Stage canvas accessible name follows the active locale (PR #8)
+- [x] Thai dashboard, cache, quota, Thought and Omni wording corrections are covered by regression assertions (PR #9)
+- [x] Thai Prompt Suggester and Omni Workbench key/placeholder parity checks added (PR #10)
 - [ ] glossary ใช้สม่ำเสมอ
 
 ## Thai typography / layout
@@ -44,7 +47,13 @@
 - [ ] ยืนยัน Sessions / Database เดิมคงอยู่หลังติดตั้งและ rollback.
 - [ ] Thai typography, responsive layout, dialogs, tooltips และ notifications ผ่าน visual QA.
 
-**Evidence commit:** `f2b7ac7f84a8b91d472f5f3ecddc5bf4c039b1de`  
-**Workflow runs:** CI `46364053300`; CodeQL `46364053235`; Locale Validation `46364053194`.
+**Latest Locale Validation:** `46370010833` (PASS) on candidate `3ba7b5f1a48d01cf014f8a8fff8bdae5275480ac`. CI `46370010844` and CodeQL `46370010903` were in progress at the time of this update; verify final status before marking the latest candidate green.
 
 Automated CI success must not be interpreted as Host QA or Release approval.
+
+
+- [x] PR #11 vendor source lineage inventory (63 files; 19 exact blob matches, 44 unmatched) documented; legal classification of unmatched files remains open.
+
+## Native Mac / host checks
+
+- [ ] ทำตาม `docs/MAC_HOST_QA_CHECKLIST_TH.md` บน Apple Silicon และ Antigravity จริง; GitHub macOS Intel CI ไม่ทดแทนขั้นตอนเหล่านี้.
