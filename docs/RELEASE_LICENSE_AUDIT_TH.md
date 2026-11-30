@@ -583,4 +583,53 @@ Compared local Integration (1,495 lines; blob `a91f0f68f4d83834407f8cf8d060c5834
 
 ### Pass E conclusion
 
-Four more files have now received semantic review: Inline Diff payload/alignment and windowing, Omni Viewer host overlay/DOM-bus integration, Sidebar Studio greeting locale coverage (with permission isolation confirmed identical), and Pulse Dashboard incremental RPC / dispatcher behavior. The cumulative semantic review is **13/43 history-backed files**, leaving **30/43** for review. This is not vendor provenance or license clearance. No vendor source changed. Embedded asset rights, independent authorship review for `request-analytics.mjs`, legal/NOTICE review, runtime privacy verification and Mac/Antigravity host QA remain **BLOCKED**.
+Four more files have now received semantic review: Inline Diff payload/alignment and windowing, Omni Viewer host overlay/DOM-bus integration, Sidebar Studio greeting locale coverage (with permission isolation confirmed identical), and Pulse Dashboard incremental RPC / dispatcher behavior. The cumulative semantic review was **13/43 history-backed files** at the end of Pass E, leaving 30/43 at that point. This is not vendor provenance or license clearance. No vendor source changed. Embedded asset rights, independent authorship review for `request-analytics.mjs`, legal/NOTICE review, runtime privacy verification and Mac/Antigravity host QA remain **BLOCKED**.
+
+
+## 18. Content-level semantic diff pass F — 2026-12-01
+
+This pass reviewed four additional history-backed files against the exact upstream path commits recorded in §11. Findings distinguish deliberate Thai Edition adaptations from unresolved product/host contracts. No vendor source was changed.
+
+### 18.1 `vendor/omni-viewer/omni-server.mjs`
+
+Compared local Integration (1,396 lines; blob `11b23331d719b4179b75c981e019850ddb1db23a`) with upstream `98eea6166416` (1,410 lines; blob `89d049ed7ea6c571679b0fef5d7705f4348cc109`).
+
+- Local pins `OMNI_VERSION` to `1.0.8-beta.3`; upstream derives the version from the package manifest with a fallback to `1.0.9-beta.1`. The local pin is consistent with the repository's declared upstream base version and avoids silently reporting a newer upstream version.
+- Local viewer locale list is `zh-CN`, `zh-TW`, `yue`, `en`, `ja`, `ko`, `es`, `fr`, `de`, and `th-TH`; upstream includes Turkish instead of Cantonese and Thai. This is an intentional locale-scope adaptation supported by the current OmniServer test's ten-locale loop.
+- Existing server tests cover loopback binding, token authentication, bounded reads, Range streaming, sensitive-file rejection, UNC blocking, symlink escapes, origin/CSP policy, and the ten supported locales. These are strong automated checks, but they do not replace a real Antigravity host run.
+
+**Semantic assessment:** no new security defect was established in this comparison. Preserve the explicit version pin and Thai/Cantonese locale additions, and keep real-host HTTP/overlay integration in the release QA gate.
+
+### 18.2 `vendor/omni-viewer/workbench-page.mjs`
+
+Compared local Integration (2,935 lines; blob `120e823c691c8577b0492978e055b57e66428007`) with upstream `14895f07661d` (2,864 lines; blob `a46e08941a35912160cc44418f3b1acb7f1a2ef4`).
+
+- Upstream imports a separate Turkish translation module. Local replaces that import with an explicit `THAI_WORKBENCH_I18N` dictionary and a ten-locale index that includes `th-TH`; the render path applies Thai strings directly when `state.lang === 'th-TH'`.
+- The local implementation keeps the self-contained/no-CDN workbench and the safe SVG DOM construction/sanitization helpers. The added Thai override is a product localization adaptation, not a source-parity regression.
+- The inspected workbench tests cover server rendering and core workbench behavior; OmniServer tests exercise the ten locale options. A dedicated assertion that representative Thai labels are actually rendered was not identified in the inspected tests.
+
+**Semantic assessment:** retain the Thai override and add a small rendered-output test for representative Thai controls (view mode, copy, loading/error) so locale routing cannot pass while the actual labels silently fall back to another language.
+
+### 18.3 `vendor/sidebar-studio/sidebar-service.mjs`
+
+Compared local Integration (4,294 lines; blob `096d28ab4673dbc3ae2c90c14b6f416897be3cd9`) with upstream `8329c4f10abb` (4,240 lines; blob `e5694ac5760f7f0e74d3254e08dba64a013c8ef5`).
+
+- Upstream imports `service-locale.cjs` and `service-messages-core.cjs` for localized service messages and uses `validateSparkBoxName(rawName, lang = 'en')`. Local removes those imports and exposes `validateSparkBoxName(rawName)` with hard-coded Chinese validation messages. Several local RPC error messages are also literal Chinese strings.
+- This differs from the Thai-first UI goal: even if the sidebar chrome is translated, service-level validation and error responses can surface Chinese text. The current tests verify validation/security outcomes and picker invocation, but the inspected assertions do not verify Thai service-message selection.
+- Local Windows folder picking uses a static encoded PowerShell script and passes the script through an argument array; the test mocks the executable and validates path handling. This is not equivalent to testing the native Windows picker on a real host.
+
+**Semantic assessment:** treat service-message localization as a real product contract gap unless the UI intentionally maps every service error code to localized text before display. Prefer stable error codes plus locale-aware message resolution (or a Thai message adapter) rather than translating arbitrary error strings at the UI boundary. Add tests for Thai validation, picker cancellation/failure, and representative RPC errors. Keep the existing no-shell argument-array and path verification protections.
+
+### 18.4 `vendor/pulse-dashboard/sidecars/panel/discovery.mjs`
+
+Compared local Integration (468 lines; blob `c63a0651758d3b7430a8bfc8787e904ce0bfff9c`) with upstream `24203f68d0d1` (391 lines; blob `f9f07146e2f7d694bfebe1e0b73eda24ae3800ec`).
+
+- Upstream adds a CSV tasklist parser and documents a Windows discovery route based on native tasklist/netstat plus loopback probing, without PowerShell/WMI/Add-Type.
+- Local replaces that route with a PowerShell `Add-Type` C# P/Invoke fast path using `NtQueryInformationProcess` (to avoid WMI service hangs), and uses `Get-NetTCPConnection` as a port-discovery fallback after netstat. It also adds TUN fake-IP filtering, uncertain listener-state handling and multi-instance CDP-port lineage selection.
+- The local `usage-core.test.mjs` contains a mocked Windows discovery test that explicitly expects one PowerShell fast scan plus netstat for a single instance, and tests multi-instance CDP lineage. This is automated contract coverage, but not proof that the PowerShell/C# path works under real Windows policy, architecture, or constrained-language environments.
+
+**Semantic assessment:** this is a deliberate Windows implementation divergence with a larger PowerShell/.NET execution dependency than upstream, not a confirmed vulnerability. Before enabling it in a Windows release, run on supported x64 and ARM64 hosts with PowerShell constrained-language / AppLocker / endpoint-protection conditions, verify the fallback path and loopback-only port filtering, and document the operational dependency. The current project priority remains Mac QA first; do not claim Windows host validation from mocked tests.
+
+### Pass F conclusion
+
+Four more files have now received semantic review. Pass F records positive Thai localization adaptations in Omni Server and Workbench, a likely Thai service-message localization gap in Sidebar Studio, and a Windows process-discovery implementation divergence requiring real-platform validation. Cumulative semantic review is now **17/43 history-backed files**, leaving **26/43**. This is engineering review only: no vendor source changed and no provenance/license clearance is implied. Embedded asset rights, independent authorship review for `request-analytics.mjs`, legal/NOTICE review, runtime privacy verification and Mac/Antigravity host QA remain **BLOCKED**.
