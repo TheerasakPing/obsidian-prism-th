@@ -1377,7 +1377,7 @@
             },
             {
               title: 'capabilities',
-              content: `当前会话可用能力：${capSummary.join('；')}。请直接、清晰、真诚地回答问题，不虚构未开启的工具。`,
+              content: sbText('capabilityPrompt', `当前会话可用能力：${capSummary.join('；')}。请直接、清晰、真诚地回答问题，不虚构未开启的工具。`, { capabilities: capSummary.join('；') }),
             },
           ]
         : [
@@ -1388,7 +1388,7 @@
             },
             {
               title: 'capabilities',
-              content: `当前会话可用能力：${capSummary.join('；')}。${allowSandbox ? '安全确认模式已开启，高风险操作前须先征得用户同意。' : ''}`,
+              content: sbText('sandboxPrompt', `当前会话可用能力：${capSummary.join('；')}。${allowSandbox ? '安全确认模式已开启，高风险操作前须先征得用户同意。' : ''}`, { capabilities: capSummary.join('；'), safety: allowSandbox ? sbText('sandboxSafety', '安全确认模式已开启，高风险操作前须先征得用户同意。') : '' }),
             },
           ];
 
@@ -2156,7 +2156,7 @@
                     payload: { case: 'inlineData', value: att.bytes },
                   });
                 } else if (att && typeof att.textContent === 'string') {
-                  textParts.push(`\n\n[附件：${att.name || 'file'}]\n\`\`\`\n${att.textContent.slice(0, 24000)}\n\`\`\``);
+                  textParts.push(`\n\n[${sbText('attachmentPrefix', '附件')}: ${att.name || 'file'}]\n\`\`\`\n${att.textContent.slice(0, 24000)}\n\`\`\``);
                 }
               }
               const sendBase = {
@@ -3319,7 +3319,7 @@
           draft.showStarterChips = true;
           renderBody();
         });
-        const cancelBtn = el('button', 'ag-prism-modal-btn', '取消');
+        const cancelBtn = el('button', 'ag-prism-modal-btn', sbText('cancel', '取消'));
         cancelBtn.type = 'button';
         cancelBtn.setAttribute('data-variant', 'ghost');
         cancelBtn.addEventListener('click', () => close());
@@ -3817,7 +3817,7 @@
 
         const batchBtn = el('button', 'ag-prism-sb-icon-btn');
         batchBtn.type = 'button';
-        batchBtn.title = '多选批量管理';
+        batchBtn.title = sbText('batchManage', '多选批量管理');
         batchBtn.setAttribute('data-testid', 'prism-sb-batch-toggle');
         batchBtn.appendChild(makeMonoSvg('checklist', 14));
         batchBtn.addEventListener('click', () => {
@@ -3836,7 +3836,7 @@
         searchBox.appendChild(makeMonoSvg('search', 12.5));
         const searchInput = el('input', 'ag-prism-sb-search-input');
         searchInput.type = 'text';
-        searchInput.placeholder = '搜索 Chat 对话…';
+        searchInput.placeholder = sbText('searchChats', '搜索 Chat 对话…');
         searchInput.addEventListener('compositionstart', () => { searchComposing = true; });
         searchInput.addEventListener('compositionend', () => {
           searchComposing = false;
@@ -3859,10 +3859,10 @@
         batchBar.setAttribute('data-testid', 'prism-sb-batch-bar');
         batchBar.style.display = 'none';
         const batchTop = el('div', 'ag-prism-sb-batch-top');
-        const batchCountLbl = el('span', '', '已选 0 项');
+        const batchCountLbl = el('span', '', sbText('batchCount', '已选 0 项', { n: 0 }));
         const batchExitBtn = el('button', 'ag-prism-sb-act-btn');
         batchExitBtn.type = 'button';
-        batchExitBtn.title = '退出多选';
+        batchExitBtn.title = sbText('exitBatch', '退出多选');
         batchExitBtn.appendChild(makeMonoSvg('x', 13));
         batchExitBtn.addEventListener('click', () => {
           multiSelectMode = false;
@@ -3875,11 +3875,11 @@
         batchBar.appendChild(batchTop);
 
         const batchBtns = el('div', 'ag-prism-sb-batch-btns');
-        const bMove = el('button', 'ag-prism-sb-batch-btn', '移入');
+        const bMove = el('button', 'ag-prism-sb-batch-btn', sbText('move', '移入'));
         bMove.type = 'button';
-        const bArch = el('button', 'ag-prism-sb-batch-btn', '归档');
+        const bArch = el('button', 'ag-prism-sb-batch-btn', sbText('archive', '归档'));
         bArch.type = 'button';
-        const bDel = el('button', 'ag-prism-sb-batch-btn', '删除');
+        const bDel = el('button', 'ag-prism-sb-batch-btn', sbText('delete', '删除'));
         bDel.type = 'button';
         bDel.setAttribute('data-danger', '1');
 
@@ -3888,9 +3888,9 @@
           const ids = Array.from(selectedBatchIds);
           if (ids.length === 0) return;
           const pop = el('div', 'ag-prism-sidebar-popover');
-          pop.appendChild(el('div', 'ag-prism-menu-note', `批量移动 ${ids.length} 条对话至`));
+          pop.appendChild(el('div', 'ag-prism-menu-note', sbText('batchMoveTo', `批量移动 ${ids.length} 条对话至`, { n: ids.length })));
           pop.appendChild(
-            makeMenuItem('folderMove', 'Pure 根目录', () => {
+            makeMenuItem('folderMove', sbText('pureRoot', 'Pure 根目录'), () => {
               void runBatchChatOp('move', ids, { folderId: null });
             })
           );
@@ -3914,16 +3914,16 @@
           const ids = Array.from(selectedBatchIds);
           if (ids.length === 0) return;
           openModal((box, close) => {
-            box.appendChild(el('h3', 'ag-prism-modal-title', `批量永久删除 ${ids.length} 条对话`));
+            box.appendChild(el('h3', 'ag-prism-modal-title', sbText('deleteChatsTitle', `批量永久删除 ${ids.length} 条对话`, { n: ids.length })));
             box.appendChild(
-              el('p', 'ag-prism-modal-body', '将彻底删除所选对话及其消息记录（运行中的对话会自动跳过保护），删除后不可恢复。')
+              el('p', 'ag-prism-modal-body', sbText('deleteChatsBody', '将彻底删除所选对话及其消息记录（运行中的对话会自动跳过保护），删除后不可恢复。'))
             );
             const row = el('div', 'ag-prism-modal-actions-row');
-            const cBtn = el('button', 'ag-prism-modal-btn', '取消');
+            const cBtn = el('button', 'ag-prism-modal-btn', sbText('cancel', '取消'));
             cBtn.type = 'button';
             cBtn.setAttribute('data-variant', 'ghost');
             cBtn.addEventListener('click', () => close());
-            const dBtn = el('button', 'ag-prism-modal-btn', `永久删除 (${ids.length})`);
+            const dBtn = el('button', 'ag-prism-modal-btn', sbText('permanentDelete', `永久删除 (${ids.length})`, { n: ids.length }));
             dBtn.type = 'button';
             dBtn.setAttribute('data-variant', 'danger');
             dBtn.addEventListener('click', () => {
@@ -3947,7 +3947,7 @@
         policyBtn.type = 'button';
         policyBtn.setAttribute('data-testid', 'prism-sb-policy-btn');
         policyBtn.appendChild(makeMonoSvg('sliders', 13.5));
-        policyBtn.appendChild(el('span', 'ag-prism-sb-row-title', '能力与扩展'));
+        policyBtn.appendChild(el('span', 'ag-prism-sb-row-title', sbText('capabilities', '能力与扩展')));
         const policyCnt = el('span', 'ag-prism-sb-cnt', '');
         policyBtn.appendChild(policyCnt);
         policyBtn.addEventListener('click', () => {
@@ -3984,7 +3984,7 @@
         const inp = el('input', 'ag-prism-modal-input');
         inp.type = 'text';
         inp.value = initialValue || '';
-        inp.placeholder = placeholder || '输入新名称…';
+        inp.placeholder = placeholder || sbText('renamePlaceholder', '输入新名称…');
         box.appendChild(inp);
         const submit = () => {
           const v = inp.value.trim();
@@ -3997,11 +3997,11 @@
           else if (e.key === 'Escape') { e.preventDefault(); close(); }
         });
         const row = el('div', 'ag-prism-modal-actions-row');
-        const cancelBtn = el('button', 'ag-prism-modal-btn', '取消');
+        const cancelBtn = el('button', 'ag-prism-modal-btn', sbText('cancel', '取消'));
         cancelBtn.type = 'button';
         cancelBtn.setAttribute('data-variant', 'ghost');
         cancelBtn.addEventListener('click', () => close());
-        const okBtn = el('button', 'ag-prism-modal-btn', '保存');
+        const okBtn = el('button', 'ag-prism-modal-btn', sbText('save', '保存'));
         okBtn.type = 'button';
         okBtn.setAttribute('data-variant', 'primary');
         okBtn.addEventListener('click', submit);
@@ -4469,7 +4469,7 @@
       const refs = host.chatPaneRefs;
       refs.batchBar.style.display = multiSelectMode ? 'flex' : 'none';
       const n = selectedBatchIds.size;
-      refs.batchCountLbl.textContent = `已选 ${n} 项`;
+      refs.batchCountLbl.textContent = sbText('batchCount', `已选 ${n} 项`, { n });
       refs.bMove.disabled = n === 0;
       refs.bArch.disabled = n === 0;
       refs.bDel.disabled = n === 0;
@@ -4632,10 +4632,10 @@
         const pinDropEl = el('div', 'ag-prism-sb-pin-drop');
         pinDropEl.style.display = draggingCid ? 'flex' : 'none';
         pinDropEl.appendChild(makeMonoSvg('pin', 11));
-        pinDropEl.appendChild(el('span', '', '拖到此处快速置顶'));
+        pinDropEl.appendChild(el('span', '', sbText('pinDrop', '拖到此处快速置顶')));
         bindChatDropZone(pinDropEl, (cid) => {
           void callDaemonRpc('pin-chat-session', { cascadeId: cid, pinned: true });
-          showToast('已置顶该对话');
+          showToast(sbText('pinnedToast', '已置顶该对话'));
         });
         host.chatPaneRefs.pinDropEl = pinDropEl;
         list.appendChild(pinDropEl);
@@ -4644,7 +4644,7 @@
           const box = el('div', 'ag-prism-sb-inline-box');
           const inp = el('input', 'ag-prism-sb-inline-input');
           inp.type = 'text';
-          inp.placeholder = '输入文件夹名回车创建…';
+          inp.placeholder = sbText('createFolderPlaceholder', '输入文件夹名回车创建…');
           inp.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' && inp.value.trim()) {
               inlineFolderOpen = false;
@@ -4663,11 +4663,11 @@
         if (kRoot.length > 0) {
           const nowMs = Date.now();
           const groupMeta = [
-            { key: 'pinned', label: '置顶' },
-            { key: 'today', label: '今天' },
-            { key: 'yesterday', label: '昨天' },
-            { key: 'week', label: '7 天内' },
-            { key: 'earlier', label: '更早' },
+            { key: 'pinned', label: sbText('pinned', '置顶') },
+            { key: 'today', label: sbText('today', '今天') },
+            { key: 'yesterday', label: sbText('yesterday', '昨天') },
+            { key: 'week', label: sbText('week', '7 天内') },
+            { key: 'earlier', label: sbText('earlier', '更早') },
           ];
           const buckets = { pinned: [], today: [], yesterday: [], week: [], earlier: [] };
           for (let i = 0; i < kRoot.length; i++) {
@@ -4683,7 +4683,7 @@
             if (gm.key === 'pinned') {
               bindChatDropZone(lbl, (cid) => {
                 void callDaemonRpc('pin-chat-session', { cascadeId: cid, pinned: true });
-                showToast('已置顶该对话');
+                showToast(sbText('pinnedToast', '已置顶该对话'));
               });
             }
             list.appendChild(lbl);
@@ -4779,7 +4779,7 @@
         sRight.appendChild(el('span', 'ag-prism-sb-cnt', String(sProjects.length)));
         const addBox = el('button', 'ag-prism-sb-icon-btn');
         addBox.type = 'button';
-        addBox.title = '新建工作文件夹';
+        addBox.title = sbText('createWorkspaceFolder', '新建工作文件夹');
         addBox.appendChild(makeMonoSvg('plus', 12));
         addBox.addEventListener('click', () => {
           inlineBoxOpen = !inlineBoxOpen;
@@ -4793,7 +4793,7 @@
           const box = el('div', 'ag-prism-sb-inline-box');
           const inp = el('input', 'ag-prism-sb-inline-input');
           inp.type = 'text';
-          inp.placeholder = '输入工作文件夹名回车创建…';
+          inp.placeholder = sbText('createSparkFolderPlaceholder', '输入工作文件夹名回车创建…');
           inp.addEventListener('keydown', async (e) => {
             if (e.key === 'Enter' && inp.value.trim()) {
               const nm = inp.value.trim();
@@ -5247,7 +5247,7 @@
         if (refs.eyeTxt.textContent !== hero.eyebrow) refs.eyeTxt.textContent = hero.eyebrow;
         if (refs.h1.textContent !== hero.headline) refs.h1.textContent = hero.headline;
 
-        refs.input.setAttribute('data-placeholder', isSpark ? '交给我一件要处理的事务…' : '问点什么，或整理一份想法…');
+        refs.input.setAttribute('data-placeholder', isSpark ? sbText('sparkPlaceholder', '交给我一件要处理的事务…') : sbText('purePlaceholder', '问点什么，或整理一份想法…'));
         if (document.activeElement !== refs.input && refs.input.textContent !== composerText) {
           refs.input.textContent = composerText;
         }
@@ -5263,8 +5263,8 @@
         refs.sendBtn.disabled = !ready;
 
         const proj = (snapshot.sparkProjects || []).find((p) => p.id === snapshot.chatDraft?.sparkProjectId) || null;
-        refs.projLbl.textContent = proj ? proj.name : '工作文件夹';
-        refs.fenceLbl.textContent = proj && proj.sharedWithCode ? '共享目录 · 已保护' : '安全保护';
+        refs.projLbl.textContent = proj ? proj.name : sbText('workFolder', '工作文件夹');
+        refs.fenceLbl.textContent = proj && proj.sharedWithCode ? sbText('sharedProtected', '共享目录 · 已保护') : sbText('safeProtection', '安全保护');
 
         // 淡雅起手灵感胶囊（按 Pure / Spark 切换，可一键关闭持久化）
         const policy = getEffectiveChatPolicy();
