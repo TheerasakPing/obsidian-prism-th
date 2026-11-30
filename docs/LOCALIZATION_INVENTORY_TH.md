@@ -35,7 +35,7 @@ Upstream baseline: `41cc4817bf6da79688236f42905450bdf93f40b1`
 | Omni Viewer | `vendor/omni-viewer/workbench-page.mjs`, `omni-client.js`, `omni-server.mjs` | Independent 8+1 locale tables and server allowlist | เพิ่ม Thai Workbench dictionary, client fallback, server allowlist and tests |
 | Prompt Suggester | `vendor/prompt-suggester/suggester-settings-ui.js`, `suggester-service.mjs` | Independent 8-locale settings and service resolver | เพิ่ม Thai dictionary (38 keys) and service normalization |
 | Effort Slider / Host Workbench | `vendor/effort-slider/upstream-client.js`, `host-workbench-enhancer.js` | Separate fallback dictionaries for slider and sidebar controls | เพิ่ม Thai labels and locale normalization แล้ว |
-| Locale JSON scaffold | `locales/en-US/messages.json`, `locales/th-TH/messages.json` | 18 keys each; validated for parity but not imported by runtime | Either wire as canonical source/build input or remove duplication after architecture decision |
+| Locale JSON scaffold | `locales/en-US/messages.json`, `locales/th-TH/messages.json` | 18 keys each; validated for parity but not imported by runtime | Keep as parity fixture for 1.0.8-beta.3; do not treat as canonical runtime source |
 
 ## 3. Verified counts and behavior
 
@@ -91,3 +91,10 @@ Upstream baseline: `41cc4817bf6da79688236f42905450bdf93f40b1`
 - 23 property names occur more than once across the `THAI_UI` literal and its later `Object.assign` overrides. These may be intentional final wording overrides; they need a reviewer pass.
 - Structural completeness does not prove natural Thai, correct technical meaning, placeholder integrity in all dynamic contexts, or visual fit. Those remain open QA items.
 - License and vendor provenance findings are tracked in `docs/RELEASE_LICENSE_AUDIT_TH.md`.
+
+
+## Canonical source decision — 2026-11-30
+
+- Current canonical runtime source: `i18n-locales.js` (`UI_TABLE` + `THAI_UI`).
+- `locales/en-US/messages.json` and `locales/th-TH/messages.json` remain 18-key parity fixtures only; runtime does not import them.
+- No runtime migration is planned before Antigravity Host QA. A future JSON-first migration must include deterministic generation/loading, locale-order compatibility, placeholder checks, early-boot payload size gates, and regression tests.
