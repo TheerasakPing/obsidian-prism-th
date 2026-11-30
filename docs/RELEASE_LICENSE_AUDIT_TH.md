@@ -343,3 +343,34 @@ The boundary scan shows both small and very large divergence regions. Examples w
 5. Keep asset and license release gates blocked until complete review and notice verification.
 
 **Assessment:** this is a content-level comparison pass for 34/44 files, not a completed provenance clearance. All 44 remain legally uncleared; Release remains **BLOCKED**.
+
+
+## 12. Root license / notice consistency review — 2026-11-30
+
+### Files inspected
+
+- Root `LICENSE`: GNU General Public License version 3.
+- Root `NOTICE`: project-specific downstream attribution and redistribution conditions.
+- Root `THIRD_PARTY_NOTICES.md`: upstream project credits and preserved MIT license text, plus a separate GPL-3.0-only component entry for `Andrew-liu/antigravity-prism-viewer`.
+
+### Material inconsistency requiring correction
+
+The root `NOTICE` states that modified or derivative distributions MUST remain GPL-3.0 and be made publicly accessible “at no charge.” GPLv3 permits conveying copies for a fee and permits charging any price or no price for copies; its conditions concern license compliance, source availability, notices, and other terms, not a blanket prohibition on charging.
+
+**Finding:** the “at no charge” statement is not an accurate statement of a GPLv3 requirement and appears to impose an additional restriction inconsistent with GPLv3 permissions. Do not use this sentence as a legal summary or distribution condition without correction and qualified legal review. This audit does not edit the root legal files because changing legal terms requires maintainer/legal approval.
+
+### Other wording that requires legal review
+
+1. `NOTICE` describes attribution and modification-marking requirements as obligations under GPLv3 Sections 5 and 7. Verify that each additional condition is validly framed under Section 7 and does not impose a further restriction prohibited by the GPL.
+2. `NOTICE` says visible attribution must be preserved in interactive settings/About UI. Confirm the exact source license obligations and the implementation location that satisfies them.
+3. `THIRD_PARTY_NOTICES.md` says original notices and permission statements are preserved in full. Verify this claim against each listed upstream repository's actual license file and the shipped bundle, including the separately GPL-licensed CLI source.
+4. The current notices list five MIT-origin projects and one GPL CLI source. Map every vendor directory and every embedded asset to a source/license entry or explicitly document that it is an original project module. Do not assume that a `vendor/` path alone proves third-party origin or license.
+
+### Required action before release
+
+- Have the maintainer and/or qualified counsel correct the “at no charge” wording and validate all additional NOTICE conditions.
+- Build a per-directory/per-file source and license matrix, with exact upstream repository, revision, license file, copyright notice, modification status, and bundle destination.
+- Verify that the release archive contains the full GPL license, required upstream notices, corresponding source and any required license text for each included component.
+- Confirm interactive legal attribution placement in the actual application UI; this remains a Mac/runtime acceptance task.
+
+**Assessment:** root GPL-3.0 text is present, but NOTICE accuracy and component-level attribution coverage are not yet verified. License/notice gate remains **BLOCKED**.
