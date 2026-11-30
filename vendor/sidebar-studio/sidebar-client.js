@@ -854,7 +854,7 @@
 
     function sbText(key, fallback, vars) {
       const source = getCurrentLang() === 'th-TH' ? (SIDEBAR_TH[key] || fallback) : fallback;
-      return String(source).replace(/\\{([A-Za-z0-9_]+)\\}/g, (_match, name) => {
+      return String(source).replace(/\{([A-Za-z0-9_]+)\}/g, (_match, name) => {
         return vars && Object.prototype.hasOwnProperty.call(vars, name) ? String(vars[name]) : '';
       });
     }
