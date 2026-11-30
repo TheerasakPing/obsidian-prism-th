@@ -681,4 +681,53 @@ Compared local Integration (836 lines; blob `79baee7d8f7e4c3f0e7f6461bc2ffee3f36
 
 ### Pass G conclusion
 
-Four more files have now received semantic review. Pass G confirms a proxy payload preflight difference, missing quota force-refresh guard, coordinated fresh-context/incremental trajectory gaps, and the local Request Analytics ledger extension. Cumulative semantic review is now **21/43 history-backed files**, leaving **22/43**. No vendor source changed; these findings are not legal clearance. Issue #21 filesystem permission verification, request-analytics authorship review, asset rights, legal/NOTICE review, runtime privacy verification and Mac/Antigravity host QA remain **BLOCKED**.
+Four more files have now received semantic review. Pass G confirms a proxy payload preflight difference, missing quota force-refresh guard, coordinated fresh-context/incremental trajectory gaps, and the local Request Analytics ledger extension. Cumulative semantic review was **21/43 history-backed files** at the end of Pass G, leaving 22/43 at that point. No vendor source changed; these findings are not legal clearance. Issue #21 filesystem permission verification, request-analytics authorship review, asset rights, legal/NOTICE review, runtime privacy verification and Mac/Antigravity host QA remain **BLOCKED**.
+
+
+## 20. Content-level semantic diff pass H — 2026-12-01
+
+This pass reviews the prompt-suggestion service/client/settings and Sidebar Studio client against their exact upstream path commits in §11. No vendor source was changed.
+
+### 20.1 `vendor/prompt-suggester/suggester-client.js`
+
+Compared local Integration (1,409 lines; blob `bd06ffee2eaa1da0967b4e258b365efd5f963547`) with upstream `1414a50fbd0d` (1,327 lines; blob `646c832c5119fbef1e9b101ebf9d42446c21be3f`).
+
+- Local client expands the runtime with explicit localization ownership markers and language-aware UI behavior while preserving the same session-scoped isolation, exclusion of /btw and subagent panes, and zero-observer/zero-listener disabled-state contract.
+- The settings UI and client support the Thai locale path; the corresponding service-side language generation is reviewed separately below.
+- Existing `test/prompt-suggester.test.mjs` covers source hygiene, session isolation, one-shot suggestion lifecycle, Tab insertion safety, disabled-state zero overhead, style teardown and profile synchronization. It does not establish that Thai conversation content produces Thai suggestions.
+
+**Semantic assessment:** preserve the lifecycle and isolation protections. Add an end-to-end Thai-language test spanning client locale resolution through service prompt construction, rather than treating UI translation coverage as proof of output-language coverage.
+
+### 20.2 `vendor/prompt-suggester/suggester-service.mjs`
+
+Compared local Integration (1,006 lines; blob `6deb938edac15aa448512f84eb1b8183503ac995`) with upstream `14895f07661d` (1,004 lines; blob `ff781bf185eac163abeaf269d694eb830b9f3625`).
+
+- Local replaces the upstream Turkish locale in `normalizeSuggesterLang()` with `th-TH`, which is appropriate for the Thai Edition.
+- However, local `buildSamplingInstruction()` has no `th-TH` entry in `langLabelMap`; it falls back to English for the normalized Thai language. `detectConversationLang()` also has no Thai-script detector, and the current test explicitly covers eight languages without Thai.
+- Therefore the UI can be Thai while the model instruction still requests English, particularly when the conversation is Thai and language detection falls back to the selected locale.
+
+**Semantic assessment:** add a Thai language label and Thai-script detection (with a conservative minimum-letter threshold), then test Thai fallback and explicit `th-TH` selection through the final sampling instruction. Do not mark the feature localized based solely on the settings card.
+
+### 20.3 `vendor/prompt-suggester/suggester-settings-ui.js`
+
+Compared local Integration (1,077 lines; blob `d9a0b6f71c70e9ab9ddc4db225b1794ea3bbbaab`) with upstream `14895f07661d` (1,008 lines; blob `c1c3ae0d4a9dcd6c0c38c81f080d2e33b9cd8e02`).
+
+- Local adds a complete `th-TH` settings dictionary and locale normalization for Thai; the inspected UI resolves the Thai dictionary when the host language is Thai.
+- The existing test covers profile synchronization, fail-closed default-off behavior, model fetching, no-`innerHTML` construction, disabled lifecycle and multi-language UI structure. A focused assertion for representative Thai settings labels was not identified in the inspected test section.
+
+**Semantic assessment:** retain the Thai dictionary and add rendered-output assertions for title, enabled/disabled controls, API-key guidance, save/test feedback and TTL labels. Keep the default-off and no-unsafe-HTML guarantees unchanged.
+
+### 20.4 `vendor/sidebar-studio/sidebar-client.js`
+
+Compared local Integration (5,601 lines; blob `5a933b7754dded929eeeb683c073967ec6111a15`) with upstream `6665ab6b2db4` (5,524 lines; blob `23554b0aa42ad09a665c03676f744d958cc6ca6e`).
+
+- Upstream includes a translation resolver (`T()`) with an English minimum fallback, Chinese fallback dictionary, and starter-chip resolver. Local replaces this with a smaller hard-coded five-locale greeting pool and static Chinese starter-chip text; local `normalizeLang()` recognizes only `zh-TW`, `yue`, `ja`, and `en`, and falls back to `zh-CN` for Thai and other languages.
+- Local `HERO_GREETINGS` contains `zh-CN`, `zh-TW`, `yue`, `en`, and `ja`, but no Thai pool. A Thai host locale therefore displays Chinese greeting text.
+- Upstream also provides `openNewChatDraft()` and a `newChatInFolder` action for creating a new Chat draft inside a Knowledge folder (and a matching Spark workspace action). Those identifiers/actions are absent in the local client; the local context menu does not expose the same Knowledge-folder new-chat shortcut.
+- Existing Sidebar Studio tests are extensive for the service state machine, RPC, security and host adapter, but do not establish Thai client rendering or this missing folder-context action.
+
+**Semantic assessment:** this is a material Thai localization and UI-capability divergence. Add `th-TH` normalization and a Thai hero pool, move static labels/starter chips into a locale dictionary with safe fallback, and restore/test the new-chat-in-folder action if it remains a product requirement. Do not change the permission isolation or Code/Chat separation logic while addressing these UI differences.
+
+### Pass H conclusion
+
+Four more files have now received semantic review. Pass H identifies a Thai output-language gap in Prompt Suggester despite a translated settings card, and Thai localization / Knowledge-folder draft-action gaps in Sidebar Studio client; the suggester client lifecycle protections and Thai settings dictionary are positive adaptations. Cumulative semantic review is now **25/43 history-backed files**, leaving **18/43**. No vendor source changed. These findings are engineering review only, not license clearance; independent Thai linguistic review, vendor provenance/NOTICE/legal review, runtime privacy verification and Mac/Antigravity host QA remain **BLOCKED**.
