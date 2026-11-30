@@ -20,6 +20,8 @@ Candidate commit ที่ตรวจ CI: `ad5f82349e9cc754d4e24aa46b5b9b565dc2
 
 CI matrix บน Ubuntu 24.04, macOS 26 Intel และ Windows จบเป็น PASS ครบแล้ว. GitHub macOS Intel runner ไม่ใช่ native Apple Silicon validation.
 
+หมายเหตุ: workflow `ci.yml` และ `codeql.yml` ตั้ง `pull_request.branches` ไว้เฉพาะ `main`/`master`; PR #7 ซึ่ง target Integration จึงไม่มี workflow run ของตัวเองในขณะนี้. หลักฐาน CI ข้างต้นเป็นของ integration candidate ที่ถูกทดสอบผ่าน PR #1 ซึ่ง target `main` ไม่ใช่ผลทดสอบเฉพาะ PR #7.
+
 ## 2. Changes already integrated
 
 - PR #2: Thai CLI Statusline, Request Analytics และ ARM64 macOS build support — merged.
