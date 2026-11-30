@@ -72,3 +72,15 @@ NOTICE ระบุว่า `claude-web` เป็น clean-room independent im
 ณ วันที่ตรวจ พบว่า repository ประกาศ GPL-3.0-only, มี root license และเอกสาร attribution หลัก รวมทั้งไม่มี npm dependencies ที่ประกาศใน package manifest อย่างไรก็ตาม ยังไม่ควรระบุว่า license audit ผ่านหรือพร้อมแจกจ่าย เพราะ provenance ของ vendor modules และ asset บางกลุ่มยังไม่ได้รับการยืนยัน และยังไม่มี release artifact ให้ตรวจ
 
 **Release gate:** คงสถานะ `BLOCKED — license/provenance review incomplete` จนกว่ารายการในหัวข้อ 4 จะมีหลักฐานครบถ้วน
+
+
+## 6. Branding and asset provenance checks
+
+The current source tree also contains items that need explicit asset/source review before release:
+
+- `vendor/sidebar-studio/sidebar-client.js` embeds an SVG identified in its source as an official Gemini brand SVG. Confirm the origin, permitted use, attribution/brand guidelines, and whether distribution in the plugin is allowed.
+- `vendor/clawd-mascot/octopath-stage-webgl.js` uses the phrase “Octopath Traveler HD-2D” in its engine description. Confirm that the implementation and bundled atlas/assets are original or properly licensed, and avoid implying affiliation with the game publisher.
+- Review `assets/logo.svg` and all screenshot assets for ownership, third-party marks, and consent/permission to redistribute.
+- The repository tree currently contains these image formats: SVG, WebP and PNG; no font/audio/video/binary installer assets were listed in the inspected tree. Re-run this inventory when release packaging adds generated artifacts.
+
+These are provenance/branding checks, not findings of infringement.
