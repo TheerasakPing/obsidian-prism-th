@@ -62,18 +62,31 @@ find /tmp/Obsidian-Prism-M4-QA.app/Contents -type f -perm -111 -exec file {} \;
 ต้องปิด Antigravity ก่อนสำรอง:
 
 ```bash
+set -euo pipefail
 STAMP=$(date +%Y%m%d-%H%M%S)
 BACKUP="$HOME/Obsidian-Prism-QA-Backup-$STAMP"
 mkdir -p "$BACKUP"
-ditto "$HOME/.gemini/config/plugins/obsidian-prism" "$BACKUP/obsidian-prism" 2>/dev/null || true
-ditto "$HOME/.gemini/config/config.json" "$BACKUP/config.json" 2>/dev/null || true
-ditto "$HOME/.gemini/config/antigravity/sidecar_data/obsidian-prism" "$BACKUP/sidecar_data" 2>/dev/null || true
+if [ -d "$HOME/.gemini/config/plugins/obsidian-prism" ]; then
+  ditto "$HOME/.gemini/config/plugins/obsidian-prism" "$BACKUP/obsidian-prism"
+else
+  echo "ABSENT: plugin directory"
+fi
+if [ -f "$HOME/.gemini/config/config.json" ]; then
+  ditto "$HOME/.gemini/config/config.json" "$BACKUP/config.json"
+else
+  echo "ABSENT: host config.json"
+fi
+if [ -d "$HOME/.gemini/antigravity/sidecar_data/obsidian-prism" ]; then
+  ditto "$HOME/.gemini/antigravity/sidecar_data/obsidian-prism" "$BACKUP/sidecar_data"
+else
+  echo "ABSENT: Prism sidecar data directory"
+fi
 printf 'Backup: %s\n' "$BACKUP"
 ```
 
 - [ ] ตรวจว่า backup มีไฟล์จริงและเปิดอ่านได้
-- [ ] บันทึกขนาด, จำนวนไฟล์ และ manifest/hash ของ profile, database และ session data ก่อนเปลี่ยนแปลง
-- [ ] หาก path ใดไม่มีอยู่ ให้บันทึกว่า absent; อย่าสร้างไฟล์เปล่ามาแทนข้อมูลจริง
+- [ ] ค้นหาและสำรองตำแหน่ง host conversation database / session data จริงจาก host config และ diagnostics เพิ่มเติม (อย่าสมมติ path); บันทึกขนาด, จำนวนไฟล์ และ manifest/hash ก่อนเปลี่ยนแปลง
+- [ ] หาก path ใดไม่มีอยู่ ให้บันทึกว่า absent; อย่าสร้างไฟล์เปล่ามาแทนข้อมูลจริง; คำสั่งสำรองต้อง fail หาก `ditto` ล้มเหลว
 - [ ] เก็บ backup ไว้นอก repository และห้าม commit ขึ้น GitHub
 
 ## 4. Host status and controlled install
