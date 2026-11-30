@@ -566,7 +566,7 @@
     const createStageCanvas = () => {
       const cv = mk('canvas');
       sa(cv, 'data-ag-mascot-stage-canvas', '1');
-      sa(cv, 'aria-label', 'Mascot Casting Stage');
+      sa(cv, 'aria-label', (uiText(getLang()) || {}).mascotStageTitle || 'Mascot Casting Stage');
       cv.width = 0;
       cv.height = 0;
       if (cv.style) {
@@ -813,6 +813,7 @@
     const syncStageControls = () => {
       const l = getLang();
       const u = uiText(l) || {};
+      sa(canvas, 'aria-label', u.mascotStageTitle || 'Mascot Casting Stage');
       const r = readRoster();
       const encoded = encodeMascotSpec(r);
       const total = r.c + r.k + r.d + r.w;
