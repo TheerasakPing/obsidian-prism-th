@@ -95,7 +95,6 @@ MIT License
 Copyright (c) 2026 0DNANCY (agy-claude-style)
 Copyright (c) 2026 AG Pulse contributors (antigrative-dashboard)
 Copyright (c) 2026 wycocoyu (agy-context-dashboard)
-Copyright (c) 2026 Antigravity Prism Viewer contributors (antigravity-prism-viewer)
 Copyright (c) 2026 月上寒 / LLYSH-HANNARI (antigravity-Codex-Claude-effort-slider)
 Copyright (c) 2026 Antigravity Chinese Localization Contributors (yiheng8023/antigravity-chinese)
 Copyright (c) 2026 chimney / @wp3171216237 (dsh-TUI / Deepy mascot reference)
@@ -118,3 +117,15 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+
+## 4. GPL-licensed adapted component
+
+### 4.1 `Andrew-liu/antigravity-prism-viewer` (`v2.0.1`)
+- **Repository**: <https://github.com/Andrew-liu/antigravity-prism-viewer>
+- **Copyright**: `Copyright (c) 2026 Antigravity Prism Viewer contributors`
+- **Original License**: GNU General Public License v3.0 only (`GPL-3.0-only`), not MIT.
+- **Scope in Obsidian Prism Thai Edition**: Immediate source adapted in `cli/metrics.mjs`, `cli/render.mjs`, and `cli/statusline.mjs` for the Antigravity CLI Statusline. Thai localization and integration tests are original additions.
+- **Notice handling**: The GPL license text is provided by the repository's root `LICENSE`; this attribution is intentionally kept outside the MIT license-text block above. Verify the exact upstream version, corresponding-source contents, and release-bundle notice placement before distribution.
+
+The `wycocoyu/agy-context-dashboard` entry above remains an MIT-licensed origin attribution for CLI metrics concepts/code lineage; it is distinct from the immediate GPL-licensed source listed in section 4.1.
