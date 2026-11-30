@@ -950,7 +950,7 @@ Compared local Integration (1,796 lines; blob `1835f9b79f6bd4f4e69981f56d92f9ca5
 The final three history-backed paths have now been reviewed. The cumulative unique-path semantic review is **43/43 (100%)**. This means all 43 history-backed paths listed in §11 have received a content-level semantic review; it does **not** mean their provenance, authorship, license compatibility or redistribution rights are cleared.
 
 Outstanding non-semantic gates remain:
-- `vendor/pulse-dashboard/sidecars/panel/request-analytics.mjs` has no matching upstream history/tree in the audited lineage and still needs independent authorship/source review.
+- `vendor/pulse-dashboard/sidecars/panel/request-analytics.mjs` has no matching upstream history/tree in the audited lineage. A public-source search has now found a strong algorithmic similarity to the MIT-licensed `WhiteBr1ck/agy-powertools` cache-anomaly implementation; Issue #22 tracks independent authorship and notice disposition.
 - All 44 inventory paths still need complete source/license/NOTICE and redistribution-rights disposition; semantic diff does not replace legal review.
 - The changed Periodic Picker embedded asset payload needs per-asset source/author/license records.
 - Native Thai linguistic review and repo-wide rendered Thai UI review remain outstanding.
@@ -959,3 +959,64 @@ Outstanding non-semantic gates remain:
 - PR #1 must remain unmerged and no Release may be created until the release gates pass and the user explicitly approves.
 
 No vendor source changed in this pass.
+
+
+## 26. Independent authorship / external source-lineage review — Request Analytics
+
+A follow-up public-source search for the unique function name `annotateCacheAnomalies` identified a strong algorithmic match in `WhiteBr1ck/agy-powertools`. This is a provenance lead requiring author confirmation and independent legal review; it is not a finding of misconduct or a legal conclusion.
+
+### Local introduction
+
+- Local file: `vendor/pulse-dashboard/sidecars/panel/request-analytics.mjs`
+- Local blob on Integration: `cb83775e19ea443355a739ac02fce87d45291e37`
+- Introduced as a new 93-line file in commit `f2b7ac7f84a8b91d472f5f3ecddc5bf4c039b1de`
+- Commit date: 2026-11-30 06:06:34Z
+- GitHub commit author login: `TheerasakPing`; author name: `3aemon`
+- The commit also added `test/request-analytics.test.mjs` and updated the Usage UI / ledger / disk worker to expose the feature.
+
+GitHub commit attribution is useful traceability evidence, but it does not by itself prove who originally devised every algorithm in the new file.
+
+### External source candidate
+
+- Repository: `WhiteBr1ck/agy-powertools`
+- File: `lib/dashboard.mjs`
+- Source commit: `8c3642d7fbf236dabe43fbe2441a9fb27dec40f6`
+- Commit date: 2026-11-21 14:59:06Z
+- Commit message: `feat: release v2.13.2 with cache anomaly highlights...`
+- License: MIT
+- Copyright notice: `Copyright (c) 2026 WhiteBr1ck and contributors`
+- The source repository's root `LICENSE` contains the standard MIT permission and notice-retention terms.
+
+A second public repository, `L0user07/agy-toolkit`, contains the same `annotateCacheAnomalies()` lineage and a LICENSE that preserves the WhiteBr1ck copyright plus additional third-party attributions. Its file history contains the same WhiteBr1ck commits, so it is corroborating lineage evidence rather than a clearly independent origin.
+
+### Similarity assessment
+
+The local and external functions share the same default values and decision sequence:
+
+| Rule | External implementation | Local implementation |
+|---|---:|---:|
+| Maximum request gap | 180,000 ms | 180,000 ms |
+| Prior cached tokens | 4,000 | 4,000 |
+| Prior cache-hit threshold | 50% | 50% |
+| Current input minimum | 4,000 | 4,000 |
+| Previous total-input fallback | 16,000 | 16,000 |
+| Minimum retained input ratio | 0.6 | 0.6 |
+| State-update input floor | 2,000 | 2,000 |
+
+Both implementations sort by conversation/model/time, maintain prior request state, apply the same gap and total-input gates, and classify the same three outcomes: `cleared`, `dropped`, and `missed`. The local version adapts the data model and adds SHA-256 validation, one-way conversation hashes, partial-row rejection, compaction reset handling and a separate bounded Request Log projection. The external version uses `deviceId`, `conversationId`, `timestampMs`, normalized model identity and explicit checkpoint/compaction event kinds.
+
+This is more than a coincidental function-name match; the shared thresholds and control-flow structure are a strong algorithmic similarity. The available evidence does not establish whether the local author independently implemented the same design or adapted the MIT-licensed implementation.
+
+### Notice gap and required disposition
+
+The current `THIRD_PARTY_NOTICES.md` credits `ATtacK030130/antigrative-dashboard` as the Pulse Dashboard baseline but does not list `WhiteBr1ck/agy-powertools` or `L0user07/agy-toolkit`. The local `request-analytics.mjs` has no explicit attribution/source header.
+
+If the algorithm was adapted from the external implementation, the MIT copyright and permission notice must be retained in copies or substantial portions. MIT is compatible with the repository's GPL-3.0-only combined-work license, but that compatibility does not waive the notice requirement.
+
+**Required action:** Issue [#22](https://github.com/TheerasakPing/obsidian-prism-th/issues/22) tracks the author/source confirmation and disposition:
+1. Confirm whether `annotateCacheAnomalies()` was independently authored or adapted from `WhiteBr1ck/agy-powertools` / its `agy-toolkit` redistribution.
+2. If adapted, add the correct MIT attribution and license text to `THIRD_PARTY_NOTICES.md`, record the exact file/function scope, and verify the packaged notice.
+3. If independently authored, preserve design notes or prior work supporting that conclusion and document why the threshold/control-flow similarity arose.
+4. Do not rewrite or remove the function to evade the issue; preserve current tests and data behavior while the source decision is pending.
+
+No vendor source or third-party notice was changed during this review. Request Analytics remains **PROVENANCE / NOTICE REVIEW REQUIRED** and Release remains **BLOCKED** until Issue #22 is resolved.
