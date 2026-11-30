@@ -109,4 +109,4 @@ macOS CI ผ่านทั้ง suite แล้ว แต่ยังต้อ
 - สร้าง branch แยก `integration/upstream-v1.0.8-beta.3`
 - merge แบบไม่ commit เพื่อให้ตรวจและแก้ conflict ด้วยคนก่อน
 
-สคริปต์นี้ถูก execute แล้วบน local clone; merge conflict ถูกแก้ไขและ source import อยู่ใน integration branch โดยยังไม่ push หรือสร้าง release
+สคริปต์นี้ถูก execute แล้วบน local clone; merge conflict ถูกแก้ไขและ source import อยู่ใน `integration/upstream-v1.0.8-beta.3` ซึ่ง push ขึ้น GitHub แล้วตามข้อมูลในหัวข้อ 4; ยังไม่มีการ merge เข้า `main` และยังไม่มีการสร้าง release
