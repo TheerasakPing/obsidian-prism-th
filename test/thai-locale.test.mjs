@@ -47,6 +47,9 @@ test('Thai locale has complete table shape, translated UI coverage, and Thai dyn
   assert.equal(ui.setLanguageTitle, 'ภาษาของส่วนติดต่อ');
   assert.equal(ui.tabOverview, 'ภาพรวม');
   assert.equal(ui.kpiSessions, 'แชต');
+  assert.equal(ui.kpiDays, 'วัน');
+  assert.equal(ui.sessionsUnit, 'แชต');
+  assert.equal(ui.quotaLoading, 'กำลังโหลด');
   assert.equal(ui.kpiCalls, 'ข้อความ');
   assert.equal(ui.kpiFavModel, 'โมเดลโปรด');
   assert.equal(ui.noModelUsage, 'ไม่มีข้อมูลโมเดล');
