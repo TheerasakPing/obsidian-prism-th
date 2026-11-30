@@ -42,12 +42,12 @@
 - [x] Full automated test suite ผ่านบน Node.js 22 / Windows.
 - [x] CodeQL JavaScript/TypeScript ผ่าน.
 - [x] CodeQL GitHub Actions ผ่าน.
-- [ ] Native Apple Silicon build/install test บนเครื่อง M-series จริง.
+- [ ] Native Apple Silicon build/install test บนเครื่อง M-series จริง (GitHub macOS Intel ไม่ทดแทน).
 - [ ] Host-level E2E บน Antigravity จริง.
 - [ ] ยืนยัน Sessions / Database เดิมคงอยู่หลังติดตั้งและ rollback.
 - [ ] Thai typography, responsive layout, dialogs, tooltips และ notifications ผ่าน visual QA.
 
-**Latest Locale Validation:** `46371105023` (PASS) on candidate `1625cf741a7fdc63993e2d1547d425601c9107ee`. CI `46371105084` and CodeQL `46371105003` are running; verify final status before marking the latest candidate green.
+**Latest Locale Validation:** `46371105023` (PASS) on candidate `1625cf741a7fdc63993e2d1547d425601c9107ee`. CI `46371105084` passed on all three runners; CodeQL `46371105003` passed on Actions and JavaScript/TypeScript.
 
 Automated CI success must not be interpreted as Host QA or Release approval.
 
@@ -57,3 +57,9 @@ Automated CI success must not be interpreted as Host QA or Release approval.
 ## Native Mac / host checks
 
 - [ ] ทำตาม `docs/MAC_HOST_QA_CHECKLIST_TH.md` บน Apple Silicon และ Antigravity จริง; GitHub macOS Intel CI ไม่ทดแทนขั้นตอนเหล่านี้.
+
+
+**Latest candidate:** `1625cf741a7fdc63993e2d1547d425601c9107ee`
+- CI `46371105084`: Ubuntu 804/822 pass, macOS Intel 805/822 pass, Windows 821/822 pass; all 0 failures.
+- CodeQL `46371105003`: both analyzers pass.
+- Locale Validation `46371105023`: pass.
