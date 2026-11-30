@@ -57,6 +57,12 @@ test('Thai locale has complete table shape, translated UI coverage, and Thai dyn
   assert.equal(ui.showMoreN(2), 'แสดงเพิ่มอีก 2 รายการ');
 });
 
+test('Thai locale updates the mascot stage canvas accessible label', () => {
+  const source = fs.readFileSync(new URL('../settings-panel.js', import.meta.url), 'utf8');
+  assert.match(source, /sa\\(cv, 'aria-label', \\(uiText\\(getLang\\(\\)\\) \\|\\| \\{\\}\\)\\.mascotStageTitle \\|\\| 'Mascot Casting Stage'\\)/);
+  assert.match(source, /sa\\(canvas, 'aria-label', u\\.mascotStageTitle \\|\\| 'Mascot Casting Stage'\\)/);
+});
+
 test('Thai locale is accepted by settings schema and CDP validators', () => {
   assert.equal(cdp.DEFAULT_CONFIG.language, 'th-TH');
   assert.equal(cdp.DEFAULT_CONFIG.lang, 'th-TH');
