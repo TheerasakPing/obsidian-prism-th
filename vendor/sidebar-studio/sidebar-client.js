@@ -458,11 +458,11 @@
     'html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\\.agentSidePanelInputBox .surface-composer-card::before{display:none!important;content:none!important}',
     'html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\\.agentSidePanelInputBox .surface-composer-card:focus-within{border-color:color-mix(in srgb,var(--ag-sb-active-anchor) 42%,transparent)!important;box-shadow:var(--ag-sb-focus-shadow),0 0 0 1px color-mix(in srgb,var(--ag-sb-active-anchor) 20%,transparent),inset 0 1px 0 var(--ag-sb-specular)!important}',
     'html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\\.agentSidePanelInputBox .surface-composer-card [data-lexical-editor="true"]{min-height:44px!important;font-size:15px!important;line-height:1.56!important;padding-top:2px!important}',
-    'html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\\.agentSidePanelInputBox .surface-composer-card p[data-ag-cs-placeholder]::before{content:"问点什么…"!important;color:var(--ag-sb-dim)!important;font-size:15px!important;font-family:var(--ag-sb-font-display)!important}',
-    'html[data-ag-cs-style][data-ag-prism-mode="chat"][data-ag-prism-chat-kind="spark"] #antigravity\\.agentSidePanelInputBox .surface-composer-card p[data-ag-cs-placeholder]::before{content:"交给我一件要处理的事务…"!important}',
+    'html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\\.agentSidePanelInputBox .surface-composer-card p[data-ag-cs-placeholder]::before{content:attr(data-placeholder)!important;color:var(--ag-sb-dim)!important;font-size:15px!important;font-family:var(--ag-sb-font-display)!important}',
+    'html[data-ag-cs-style][data-ag-prism-mode="chat"][data-ag-prism-chat-kind="spark"] #antigravity\\.agentSidePanelInputBox .surface-composer-card p[data-ag-cs-placeholder]::before{content:attr(data-placeholder)!important}',
     'html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\\.agentSidePanelInputBox .surface-composer-card p.pointer-events-none.absolute:not([data-ag-cs-placeholder]){color:transparent!important}',
-    'html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\\.agentSidePanelInputBox .surface-composer-card p.pointer-events-none.absolute:not([data-ag-cs-placeholder])::before{content:"问点什么…";color:var(--ag-sb-dim);font-size:15px;font-family:var(--ag-sb-font-display)}',
-    'html[data-ag-cs-style][data-ag-prism-mode="chat"][data-ag-prism-chat-kind="spark"] #antigravity\\.agentSidePanelInputBox .surface-composer-card p.pointer-events-none.absolute:not([data-ag-cs-placeholder])::before{content:"交给我一件要处理的事务…"}',
+    'html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\\.agentSidePanelInputBox .surface-composer-card p.pointer-events-none.absolute:not([data-ag-cs-placeholder])::before{content:attr(data-placeholder);color:var(--ag-sb-dim);font-size:15px;font-family:var(--ag-sb-font-display)}',
+    'html[data-ag-cs-style][data-ag-prism-mode="chat"][data-ag-prism-chat-kind="spark"] #antigravity\\.agentSidePanelInputBox .surface-composer-card p.pointer-events-none.absolute:not([data-ag-cs-placeholder])::before{content:attr(data-placeholder)}',
     'html[data-ag-cs-style][data-ag-prism-mode="chat"] .z-10[data-ag-cs-input-layer="1"]{z-index:60!important}',
     'html[data-ag-cs-style][data-ag-prism-mode="chat"] [data-testid="toggle-overview-panel"],html[data-ag-cs-style][data-ag-prism-mode="chat"] [data-testid="titlebar-more-actions"]{display:none!important}',
     'html[data-ag-cs-style][data-ag-prism-mode="chat"][data-ag-prism-chat-kind="pure"] [data-testid="conversation-view"] button.tabular-nums{font-size:12.5px!important;min-height:26px!important;padding:2px 8px!important;color:var(--ag-sb-dim)!important;opacity:.84!important;border-radius:999px!important;transition:opacity 160ms ease,color 160ms ease,background-color 160ms ease!important}',
@@ -852,7 +852,20 @@
       return normalizeLang((typeof navigator !== 'undefined' && navigator.language) || 'zh-CN');
     }
 
-    // 动态读取宿主实时可见纯 Gemini 模型清单与真实模型枚举号（自动剔除 Orchestrator / Claude / GPT-OSS）
+    function sbText(key, fallback, vars) {
+      const source = getCurrentLang() === 'th-TH' ? (SIDEBAR_TH[key] || fallback) : fallback;
+      return String(source).replace(/\\{([A-Za-z0-9_]+)\\}/g, (_match, name) => {
+        return vars && Object.prototype.hasOwnProperty.call(vars, name) ? String(vars[name]) : '';
+      });
+    }
+
+    function getChatStarterChips(kind) {
+      const packs = getCurrentLang() === 'th-TH' ? CHAT_STARTER_CHIPS_TH : CHAT_STARTER_CHIPS;
+      return packs[kind] || packs.pure;
+    }
+
+    // Dynamic host model list and real model enums (exclude Orchestrator / Claude / GPT-OSS).
+与真实模型枚举号（自动剔除 Orchestrator / Claude / GPT-OSS）
     function refreshLiveGeminiModels() {
       if (!host.store || typeof host.store.getState !== 'function') return;
       try {
@@ -899,7 +912,7 @@
               const rawDesc = typeof m.tagDescription === 'string' && m.tagDescription.trim() ? m.tagDescription.trim() : '';
               grouped.set(key, {
                 id: preset ? preset.id : baseId,
-                desc: preset ? preset.desc : rawDesc || 'Google Gemini 对话与推理模型',
+                desc: preset ? (getCurrentLang() === 'th-TH' ? preset.descTh : getCurrentLang() === 'en' ? preset.descEn : preset.desc) : getCurrentLang() === 'th-TH' ? 'โมเดลสนทนาและการคิดของ Google Gemini' : rawDesc || 'Google Gemini 对话与推理模型',
                 descEn: rawDesc || (preset ? preset.descEn : 'Google Gemini conversational model'),
                 efforts: new Set(),
                 modelEnums: {},
@@ -5243,7 +5256,8 @@
         refs.kBtn.setAttribute('data-active', isSpark ? '0' : '1');
         refs.sBtn.setAttribute('data-active', isSpark ? '1' : '0');
 
-        const effShort = (CHAT_EFFORT_TIERS.find((t) => t.id === selectedEffort) || CHAT_EFFORT_TIERS[2]).label;
+        const effTier = CHAT_EFFORT_TIERS.find((t) => t.id === selectedEffort) || CHAT_EFFORT_TIERS[2];
+        const effShort = getCurrentLang() === 'th-TH' ? effTier.labelTh : effTier.label;
         refs.modelLbl.textContent = `${selectedModel} · ${effShort}`;
         const ready = Boolean(composerText.trim() || pendingAttachments.length > 0);
         refs.sendBtn.setAttribute('data-ready', ready ? '1' : '0');
@@ -5261,7 +5275,7 @@
         if (refs.starterRow.getAttribute('data-chips-kind') !== chipsKind) {
           refs.starterRow.setAttribute('data-chips-kind', chipsKind);
           clearNode(refs.starterRow);
-          const preset = CHAT_STARTER_CHIPS[chipsKind] || CHAT_STARTER_CHIPS.pure;
+          const preset = getChatStarterChips(chipsKind);
           for (let i = 0; i < preset.length; i++) {
             const item = preset[i];
             const cb = el('button', 'ag-prism-starter-chip', item.label);
