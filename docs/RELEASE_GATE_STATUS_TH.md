@@ -97,3 +97,8 @@ Repository inventory แสดง vendor directories ที่ยังต้อ
 7. ผู้ดูแลโครงการอนุมัติ PR #1 แยกต่างหาก
 
 ห้าม merge PR #1 เข้า `main` หรือสร้าง Release จนกว่า gate ข้างต้นจะมีหลักฐานและได้รับอนุมัติ.
+
+
+## 8. Latest Thai vendor localization regression
+
+PR #10 was merged into Integration as `f156f29eb6461ba63492f9de834f4cc494c461ce`. It adds exact dictionary key parity and interpolation placeholder parity checks for Thai Prompt Suggester and Omni Workbench surfaces. Locale Validation for this candidate passed in run `46369636879`; CI and CodeQL were still running at the time this snapshot was prepared. The tests have been merged but the full CI result must be recorded after run completion.
