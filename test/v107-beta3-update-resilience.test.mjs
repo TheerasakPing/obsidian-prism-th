@@ -844,7 +844,7 @@ test('任务 2 & 3: 四端 --purge-data 补齐 obsidian-prism-wallpaper.json（�
   const readmeEn = fs.readFileSync(path.join(ROOT_DIR, 'README.en.md'), 'utf8');
   assert.ok(readmeZh.includes('npm run install:plugin') && readmeZh.includes('node tools/install-plugin.cjs --status'));
   assert.ok(readmeZh.includes('ห้ามใช้ `npm run inject` เพียงอย่างเดียวในการติดตั้ง'));
-  assert.ok(readmeZh.includes('一键诊断'));
+  assert.ok(readmeZh.includes('วินิจฉัยในคลิกเดียว'), 'Thai README must document the one-click diagnostic action');
   assert.ok(readmeEn.includes('npm run install:plugin') && readmeEn.includes('node tools/install-plugin.cjs --status'));
   assert.ok(readmeEn.includes('Do NOT use `npm run inject`'));
   assert.ok(readmeEn.includes('1-Click Diagnose'));
