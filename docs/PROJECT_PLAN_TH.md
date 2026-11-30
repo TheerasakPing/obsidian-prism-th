@@ -3,7 +3,7 @@
 - Repository: `TheerasakPing/obsidian-prism-th`
 - Upstream: `RMvdesi/obsidian-prism`
 - เป้าหมายภาษา: Thai-first (`th-TH`) พร้อม English (`en-US`)
-- สถานะ: Upstream integration pushed; localization architecture inventory complete; Thai UI implementation not yet started
+- สถานะ: Upstream integration pushed; Thai locale runtime เปิดใช้งานแล้ว; UI dictionary แปลไทย 333/345 keys (96.5%); ยังเหลืองาน canonical locale source decision, coverage audit, host QA และ release gates
 
 ## 1. วิสัยทัศน์
 
@@ -65,17 +65,17 @@
 
 ### Phase 2 — Localization architecture
 - [x] ระบุ i18n runtime และจุดเรียกข้อความหลัก; บันทึก architecture map และ counts ใน `docs/LOCALIZATION_INVENTORY_TH.md`
-- [ ] ตัดสินใจ canonical locale source (JS table หรือ JSON catalog) และกำหนด fallback contract
-- [ ] เพิ่ม locale resolver โดย default เป็น `th-TH`
-- [ ] เพิ่ม fallback `en-US`
+- [ ] ตัดสินใจ canonical locale source (JS table หรือ JSON catalog); fallback `en-US` มี implementation แล้ว แต่ JSON scaffold ยังไม่ใช่ runtime source
+- [x] เพิ่ม locale resolver โดย default เป็น `th-TH`
+- [x] เพิ่ม fallback `en-US`
 - [ ] ย้ายข้อความ hard-coded เป็น locale keys ทีละส่วน
-- [ ] เพิ่ม locale parity validator
+- [x] เพิ่ม locale parity validator สำหรับ locale JSON scaffold; ยังต้องตัดสินใจว่าจะเชื่อมเป็น canonical source หรือคงเป็น validation scaffold
 
 ### Phase 3 — Thai localization
-- [ ] แปล UI หลักและ navigation
-- [ ] แปล Settings และ dialogs
-- [ ] แปล tooltips, notifications, errors และ empty states
-- [ ] แปล onboarding, documentation และ release notes
+- [x] แปล UI dictionary 333/345 keys (96.5%); 12 brand/theme/font/unit labels คงคำต้นฉบับตามเจตนา
+- [x] เพิ่ม Thai ใน Settings selector และ schema; ตรวจ dialogs ทั้งหมดต่อใน Host QA
+- [ ] ตรวจ coverage ของ tooltips, notifications, errors และ empty states ให้ครบทุกเส้นทาง
+- [x] มี README ไทย/อังกฤษและเอกสารโครงการ; release notes ภาษาไทยยังต้องทำก่อน release
 - [ ] ตรวจคำศัพท์และความสอดคล้องโดย reviewer ภาษาไทย
 
 ### Phase 4 — Visual and functional QA
@@ -117,8 +117,8 @@
 ## Progress update — Thai locale runtime (2026-11-27)
 
 - [x] เพิ่ม locale `th-TH` เป็นภาษาที่ 9 และตั้งค่าเริ่มต้น Thai Edition
-- [x] แปล UI dictionary 329/345 keys (95.4%); 16 brand/technical labels คงคำต้นฉบับ
-- [x] เพิ่ม Thai ใน Home Studio, Usage Analytics, Storage Archive Workbench, Pulse fallback, Omni Viewer, Prompt Suggester, Effort Slider และ Host Workbench
+- [x] แปล UI dictionary 333/345 keys (96.5%); 12 brand/theme/font/unit labels คงคำต้นฉบับ
+- [x] เพิ่ม Thai ใน Home Studio, Usage Analytics, Storage Archive Workbench, Pulse fallback, Omni Viewer, Prompt Suggester, Effort Slider และ Host Workbench; Antigravity host DOM translation เป็นขอบเขตแยก
 - [x] เพิ่ม regression tests; vendor/i18n targeted suite ผ่าน 124 tests (0 failures)
 - [x] Locale validation และ `git diff --check` ผ่าน
 - [ ] Full suite ล่าสุด 812 tests: 794 passed, 1 failed, 17 skipped; รายการที่ fail คือ macOS universal Swift build testที่ติดข้อจำกัด Command Line Tools SDK (x86_64 Swift compatibility libraries)
