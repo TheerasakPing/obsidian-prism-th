@@ -165,23 +165,20 @@ test('Thai Thought Translator format strings preserve English interpolation argu
   assert.ok(english && thai, 'English and Thai Thought Translator workbench dictionaries must be available');
 
   const formatters = [
-    ['savedKeyPh', ['__ARG0__']],
-    ['cacheBadge', ['__ARG0__']],
-    ['cacheDetail', ['__ARG0__', '__ARG1__', '__ARG2__']],
-    ['quickSelect', ['__ARG0__']],
-    ['fetchOk', ['__ARG0__', '__ARG1__']],
-    ['saveOk', ['__ARG0__', '__ARG1__']],
-    ['testOk', ['__ARG0__', '__ARG1__', '__ARG2__']],
+    ['savedKeyPh', ['__ARG0__'], ['__ARG0__']],
+    ['cacheBadge', ['__ARG0__'], ['__ARG0__']],
+    ['cacheDetail', ['__ARG0__', '__ARG1__', '__ARG2__'], ['__ARG0__', '__ARG1__', '__ARG2__']],
+    ['quickSelect', ['__ARG0__'], ['__ARG0__']],
+    ['fetchOk', ['__ARG0__', '__ARG1__'], ['__ARG0__', '__ARG1__']],
+    ['saveOk', ['__ARG0__', '__ARG1__'], ['__ARG0__', '__ARG1__']],
+    ['testOk', ['__ARG0__', '__ARG1__', '__ARG2__'], ['__ARG0__', '__ARG2__']],
   ];
 
-  const extractArguments = (value) => [...String(value).matchAll(/__ARG(\\d+)__/g)].map((match) => match[0]);
-  for (const [key, args] of formatters) {
+  const extractArguments = (value) => [...String(value).matchAll(/__ARG(\d+)__/g)].map((match) => match[0]);
+  for (const [key, args, expected] of formatters) {
     assert.equal(typeof english[key], 'function', `English ${key} formatter must exist`);
     assert.equal(typeof thai[key], 'function', `Thai ${key} formatter must exist`);
-    assert.deepEqual(
-      extractArguments(thai[key](...args)),
-      extractArguments(english[key](...args)),
-      `Thai ${key} must preserve the same interpolation arguments as English`
-    );
+    assert.deepEqual(extractArguments(english[key](...args)), expected, `English ${key} argument contract must remain stable`);
+    assert.deepEqual(extractArguments(thai[key](...args)), expected, `Thai ${key} must preserve every expected interpolation argument`);
   }
 });
