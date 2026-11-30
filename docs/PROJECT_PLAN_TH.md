@@ -65,10 +65,11 @@
 
 ### Phase 2 — Localization architecture
 - [x] ระบุ i18n runtime และจุดเรียกข้อความหลัก; บันทึก architecture map และ counts ใน `docs/LOCALIZATION_INVENTORY_TH.md`
-- [ ] ตัดสินใจ canonical locale source (JS table หรือ JSON catalog); fallback `en-US` มี implementation แล้ว แต่ JSON scaffold ยังไม่ใช่ runtime source
+- [x] กำหนด canonical locale source สำหรับรุ่นปัจจุบันเป็น `i18n-locales.js` (`UI_TABLE` + `THAI_UI`) เพราะเป็น runtime source จริง; JSON scaffold 18 keys คงไว้เป็น parity fixture เท่านั้น ยังไม่ migrate runtime ก่อนผ่าน Host QA
 - [x] เพิ่ม locale resolver โดย default เป็น `th-TH`
 - [x] เพิ่ม fallback `en-US`
 - [ ] ย้ายข้อความ hard-coded เป็น locale keys ทีละส่วน
+- [ ] พิจารณา migration จาก JS locale source ไป JSON catalog เป็นงานแยก หลัง Host QA และมี generator/tests ที่ป้องกัน key/order/placeholder drift
 - [x] เพิ่ม locale parity validator สำหรับ locale JSON scaffold; ยังต้องตัดสินใจว่าจะเชื่อมเป็น canonical source หรือคงเป็น validation scaffold
 
 ### Phase 3 — Thai localization
@@ -153,3 +154,10 @@
 - [ ] ตรวจ legal wording ใน NOTICE โดยผู้รับผิดชอบด้านกฎหมาย/ใบอนุญาตก่อน release.
 
 **Evidence:** Integration branch commit `68ab944670897305421fac5e630bd308831c4569`; GitHub Locale Validation run `46364053194`. See `docs/RELEASE_LICENSE_AUDIT_TH.md`.
+
+
+## Locale source decision — 2026-11-30
+
+สำหรับรุ่น `1.0.8-beta.3` ให้ `i18n-locales.js` เป็น canonical runtime source (UI_TABLE + THAI_UI). เหตุผลคือทุก consumer ปัจจุบันอ่าน runtime module นี้โดยตรง ขณะที่ `locales/en-US/messages.json` และ `locales/th-TH/messages.json` มีเพียง 18 keys และยังไม่ถูก import เข้า runtime.
+
+คง JSON files ไว้เป็น parity/metadata fixture ในระยะนี้ ไม่ลบและไม่ทำ migration ก่อน Host QA. หากจะย้ายเป็น JSON-first ในอนาคต ต้องทำ generator หรือ loader ที่รักษา locale ordering, fallback, placeholders, early-boot byte budget และ regression tests ให้ครบ.
