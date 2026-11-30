@@ -75,8 +75,8 @@
 ### Phase 3 — Thai localization
 - [x] เติมค่า Thai UI dictionary ครบ 345/345 keys ตาม `THAI_UI`; Locale Validator ยืนยันค่าไทยต่างจาก English ครบ 345 keys (ยังต้อง human linguistic review)
 - [x] เพิ่ม Thai ใน Settings selector และ schema; ตรวจ dialogs ทั้งหมดต่อใน Host QA
-- [ ] ตรวจคุณภาพคำแปลและคำศัพท์โดย reviewer ภาษาไทย รวม 23 keys ที่มีการ override ภายหลัง
-- [ ] ตรวจ coverage ของ tooltips, notifications, errors, aria labels และ empty states ให้ครบทุกเส้นทาง
+- [x] แก้คำศัพท์/ข้อความที่คลาดเคลื่อนใน dashboard, quota, cache, Thought และ Omni actions ผ่าน PR #9; [ ] ให้ native Thai reviewer ตรวจรับคำแปลทั้ง 345 keys รวม 23 keys ที่มี override ภายหลัง
+- [x] แก้ aria-label ของ Mascot Stage ให้เปลี่ยนตาม locale และเพิ่ม regression guard ผ่าน PR #8; [ ] ตรวจ coverage ของ tooltips, notifications, errors, aria labels และ empty states ให้ครบทุกเส้นทาง
 - [x] มี README ไทย/อังกฤษและเอกสารโครงการ; release notes ภาษาไทยยังต้องทำก่อน release
 - [ ] ตรวจคำศัพท์และความสอดคล้องโดย reviewer ภาษาไทย
 
@@ -123,7 +123,7 @@
 - [x] เพิ่ม Thai ใน Home Studio, Usage Analytics, Storage Archive Workbench, Pulse fallback, Omni Viewer, Prompt Suggester, Effort Slider และ Host Workbench; Antigravity host DOM translation เป็นขอบเขตแยก
 - [x] เพิ่ม regression tests; vendor/i18n targeted suite ผ่าน 124 tests (0 failures)
 - [x] Locale validation และ `git diff --check` ผ่าน
-- [ ] Full suite ล่าสุด 812 tests: 794 passed, 1 failed, 17 skipped; รายการที่ fail คือ macOS universal Swift build testที่ติดข้อจำกัด Command Line Tools SDK (x86_64 Swift compatibility libraries)
+- [x] Full suite evidence เดิมจาก 2026-11-27: 812 tests, 794 passed, 1 failed, 17 skipped (ข้อจำกัด Swift SDK x86_64 บนเครื่องเดิม); superseded by PR #2 full-suite evidence: 821 total, 804 passed, 0 failed, 17 skipped. ต้องรันซ้ำบนเครื่อง M-series ปัจจุบันก่อน Host QA
 - [ ] ทดสอบ UI บน Antigravity จริงและทำ build/install smoke test เมื่อมี Xcode เต็มชุด
 
 
@@ -161,3 +161,28 @@
 สำหรับรุ่น `1.0.8-beta.3` ให้ `i18n-locales.js` เป็น canonical runtime source (UI_TABLE + THAI_UI). เหตุผลคือทุก consumer ปัจจุบันอ่าน runtime module นี้โดยตรง ขณะที่ `locales/en-US/messages.json` และ `locales/th-TH/messages.json` มีเพียง 18 keys และยังไม่ถูก import เข้า runtime.
 
 คง JSON files ไว้เป็น parity/metadata fixture ในระยะนี้ ไม่ลบและไม่ทำ migration ก่อน Host QA. หากจะย้ายเป็น JSON-first ในอนาคต ต้องทำ generator หรือ loader ที่รักษา locale ordering, fallback, placeholders, early-boot byte budget และ regression tests ให้ครบ.
+
+
+## Source QA completion update — 2026-11-30
+
+- [x] PR #8: Mascot Stage canvas `aria-label` follows active locale at creation and locale sync; regression guard added.
+- [x] PR #9: Refined 24 Thai UI strings covering session/message metrics, cache/quota, Thought terminology, Omni actions, local session scope and empty states; assertions added.
+- [x] PR #10: Added Thai Prompt Suggester and Omni Workbench dictionary key/placeholder parity regression checks.
+- [x] Locale Validation run `46371105023` passed for Integration candidate `1625cf741a7fdc63993e2d1547d425601c9107ee`.
+- [ ] CI run `46371105084` passed on Ubuntu, macOS Intel and Windows; CodeQL run `46371105003` passed on Actions and JavaScript/TypeScript. Locale Validation run `46371105023` passed.
+- [ ] Native Thai reviewer sign-off and license/legal owner review remain external non-Mac gates.
+- [x] PR #11 added recursive vendor blob inventory for 63 files against immutable upstream commit; 19 exact matches and 44 files still need file-level classification.
+- [x] PR #12 enabled CI/CodeQL/Locale checks on Integration pushes.
+- [x] PR #14 restored Channel 1 payload budget without raising the hard limit.
+- [ ] Native Apple Silicon / Antigravity host QA is tracked in `docs/MAC_HOST_QA_CHECKLIST_TH.md`.
+
+
+## Latest CI results — candidate 1625cf7
+
+- Ubuntu 24.04: 822 tests, 804 passed, 0 failed, 18 skipped.
+- macOS 26 Intel: 822 tests, 805 passed, 0 failed, 17 skipped.
+- Windows: 822 tests, 821 passed, 0 failed, 1 skipped.
+- CodeQL Actions and JavaScript/TypeScript: PASS.
+- Locale Validation: PASS.
+
+GitHub macOS Intel is not native Apple Silicon M-series QA.
