@@ -145,9 +145,6 @@ A recursive Git tree comparison was run between local Integration commit `f156f2
 - `vendor/host-i18n/reverse-patterns.js`
 - `vendor/host-i18n/swarm-i18n-runtime.js`
 - `vendor/inline-diff/inline-diff-client.js`
-- `vendor/host-i18n/zh-CN.json`
-- `vendor/inline-diff/inline-diff-client.js`
-- `vendor/omni-viewer/omni-client.js`
 - `vendor/omni-viewer/omni-server.mjs`
 - `vendor/omni-viewer/workbench-page.mjs`
 - `vendor/periodic-picker/audio-fx.js`
@@ -165,7 +162,6 @@ A recursive Git tree comparison was run between local Integration commit `f156f2
 - `vendor/pulse-dashboard/compat/usage-ui.cjs`
 - `vendor/pulse-dashboard/inline-fallback.js`
 - `vendor/pulse-dashboard/sidecars/panel/client.mjs`
-- `vendor/pulse-dashboard/sidecars/panel/discovery.mjs`
 - `vendor/pulse-dashboard/sidecars/panel/format.mjs`
 - `vendor/pulse-dashboard/sidecars/panel/metrics.mjs`
 - `vendor/pulse-dashboard/sidecars/panel/renderer-rpc-adapter.mjs`
@@ -275,7 +271,7 @@ Fetched the UTF-8 contents of the local Integration snapshot (`integration/upstr
 
 **Important limitation:** the leading/trailing-line scan is a boundary diagnostic, not a full unified diff and not a count of all changed lines. It does not align identical blocks that occur in the middle of files. Therefore it must not be interpreted as a patch-size estimate, a code-origin conclusion, or a license decision. It is useful for prioritizing full semantic diffs.
 
-### Files fetched and compared (34)
+### Files fetched and compared (38)
 
 | Path | Local lines | Upstream lines | Identical prefix | Identical suffix | Upstream path commit |
 |---|---:|---:|---:|---:|---|
@@ -284,8 +280,11 @@ Fetched the UTF-8 contents of the local Integration snapshot (`integration/upstr
 | `vendor/host-i18n/host-i18n-runtime.js` | 4060 | 3070 | 1 | 1 | `f9d38654f12d` |
 | `vendor/host-i18n/reverse-patterns.js` | 529 | 632 | 46 | 3 | `bd0c5ab47544` |
 | `vendor/host-i18n/swarm-i18n-runtime.js` | 1117 | 965 | 25 | 2 | `8b9f13fdec44` |
+| `vendor/host-i18n/zh-CN.json` | 2 | 2 | 0 | 1 | `bd0c5ab47544` |
 | `vendor/omni-viewer/omni-server.mjs` | 1396 | 1410 | 0 | 306 | `98eea6166416` |
 | `vendor/omni-viewer/workbench-page.mjs` | 2935 | 2864 | 0 | 73 | `14895f07661d` |
+| `vendor/inline-diff/inline-diff-client.js` | 1460 | 644 | 0 | 1 | `7902aa823775` |
+| `vendor/omni-viewer/omni-client.js` | 3240 | 2994 | 0 | 64 | `98eea6166416` |
 | `vendor/periodic-picker/audio-fx.js` | 715 | 722 | 62 | 638 | `57cc68232d6f` |
 | `vendor/periodic-picker/bento-ui.js` | 3138 | 2935 | 0 | 2210 | `7a2415d2bce0` |
 | `vendor/periodic-picker/host-bridge.js` | 1761 | 1752 | 1189 | 526 | `ebd84b4722db` |
@@ -298,6 +297,7 @@ Fetched the UTF-8 contents of the local Integration snapshot (`integration/upstr
 | `vendor/prompt-suggester/suggester-settings-ui.js` | 1077 | 1008 | 0 | 56 | `14895f07661d` |
 | `vendor/pulse-dashboard/inline-fallback.js` | 1319 | 868 | 0 | 2 | `c292d1b48ba5` |
 | `vendor/pulse-dashboard/sidecars/panel/client.mjs` | 710 | 796 | 10 | 17 | `2fff38f75adf` |
+| `vendor/pulse-dashboard/sidecars/panel/discovery.mjs` | 468 | 391 | 2 | 64 | `24203f68d0d1` |
 | `vendor/pulse-dashboard/sidecars/panel/metrics.mjs` | 593 | 600 | 289 | 295 | `0e7ceaf999b7` |
 | `vendor/pulse-dashboard/sidecars/panel/renderer-rpc-adapter.mjs` | 1495 | 1450 | 4 | 2 | `1d601c3a80e0` |
 | `vendor/pulse-dashboard/sidecars/panel/store.mjs` | 575 | 600 | 402 | 18 | `1d601c3a80e0` |
@@ -316,7 +316,7 @@ Fetched the UTF-8 contents of the local Integration snapshot (`integration/upstr
 
 ### Remaining content fetch gaps
 
-Ten files were not included in pass A:
+Six files were not included in pass A:
 
 - `vendor/host-i18n/zh-CN.json`
 - `vendor/omni-viewer/omni-client.js`
