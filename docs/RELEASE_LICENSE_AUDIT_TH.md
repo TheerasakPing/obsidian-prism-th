@@ -908,4 +908,54 @@ Local and upstream blobs are byte-identical: `d4c6d6d8475b4bebc2314576955a22fce6
 
 ### Pass L conclusion
 
-Four more paths have now been reconciled: the Host I18n dictionary's deliberate reduction is documented, and three Pulse Dashboard modules are confirmed exact upstream-blob matches. Cumulative unique-path semantic review is now **40/43 history-backed files**, leaving **3/43**: Pulse Dashboard `compat/usage-ui.cjs`, Pulse Dashboard `inline-fallback.js`, and Wallpaper `wallpaper-service.mjs`. No vendor source changed. This remains engineering review, not license clearance.
+Four more paths have now been reconciled: the Host I18n dictionary's deliberate reduction is documented, and three Pulse Dashboard modules are confirmed exact upstream-blob matches. Cumulative unique-path semantic review was **40/43 history-backed files** at the end of Pass L, leaving these three paths for Pass M: Pulse Dashboard `compat/usage-ui.cjs`, Pulse Dashboard `inline-fallback.js`, and Wallpaper `wallpaper-service.mjs`. No vendor source changed. This remains engineering review, not license clearance.
+
+
+## 25. Content-level semantic diff pass M — 2026-12-01
+
+This pass completes the semantic comparison of the final three history-backed paths in §11. No vendor source was changed.
+
+### 25.1 `vendor/pulse-dashboard/compat/usage-ui.cjs`
+
+Compared local Integration (434 lines; blob `1bd4200ce5840ef5fc5501c993a4d2bb7821d584`) with the upstream parent snapshot `50712e0174890f77da9a673dfa0a0195eed61473` (400 lines; blob `fede35fb019284af45864a072d63f6bb78665082`). The path was removed by upstream commit `b8ef5a6d2c7a1bc9ab6d5a673a45ba68f4b45808`, so the parent is the correct comparison point.
+
+- Local adds a Request Log tab, search and anomaly filters, bounded 50-row pagination over a maximum 500-row projection, cache anomaly labels and Thai strings. These features are absent from the upstream parent; they are a local functional addition.
+- The rendered table displays timestamp, model label, input tokens, cache-read tokens, output tokens and status. It does not display request/conversation hashes, prompt text or response text. The dynamic model/status/time values are assigned through `textContent`; the only inspected `setMarkup()` use creates a static year-menu span/SVG skeleton and writes the year label separately as text.
+- `test/request-analytics.test.mjs` checks the projected log omits prompt fields and conversation identifiers, checks that provider response IDs are not persisted, verifies JSON/SQLite summaries, and asserts the UI does not assign `.innerHTML`. This is strong source/test evidence, but not a real browser visual/accessibility test of the complete Request Log.
+
+**Semantic assessment:** retain the feature with its current text-free projection, 500-record cap, 50-row pagination and textContent-only dynamic rendering. Add a DOM-backed UI test for filtering, pagination, empty/error states, Thai labels, keyboard navigation and focus restoration. Continue to treat one-way hashes in the underlying ledger as privacy-relevant even though the UI does not expose them.
+
+### 25.2 `vendor/pulse-dashboard/inline-fallback.js`
+
+Compared local Integration (1,319 lines; blob `3b706eb70f65b133411175f6896fa13464e4af58`) with upstream `c292d1b48ba5` (868 lines; blob `d3bc10f03f71323f50280172403d3fff83bf746f`).
+
+- Local expands the fallback telemetry controller with per-host / per-conversation snapshots, multi-instance bar reconciliation, active-bar selection, pane-aware request deduplication and host ownership/yield handling. It also adds the Thai `th-TH` labels and normalizer, replacing the upstream Turkish locale mapping.
+- The inspected local implementation creates elements through DOM APIs and writes live values with `textContent`; no `.innerHTML` assignment exists in the file. It isolates its own shadow-root status bar, yields to an external telemetry provider in auto mode, and removes owned bars / observers / timers during teardown.
+- `test/usage-core.test.mjs` exercises the fallback controller and external-provider behavior, including forced-on takeover and auto-mode rescue of a blocked/parked external bar. The inspected tests also exercise related telemetry snapshots and multiple conversation panes. A focused Thai-label assertion and a real Antigravity multi-pane visual test were not identified.
+
+**Semantic assessment:** the local multi-pane expansion and Thai fallback labels are useful adaptations. Add a Thai rendered-label test and a real-host multi-pane smoke test proving one bar per intended conversation, active-bar routing, external-provider yield, no prompt/response content in the UI, and complete observer/timer cleanup after pane close and application destroy.
+
+### 25.3 `vendor/wallpaper/wallpaper-service.mjs`
+
+Compared local Integration (1,796 lines; blob `1835f9b79f6bd4f4e69981f56d92f9ca5bd0b0b9`) with upstream `e0115147c80b` (1,717 lines; blob `7a4b9a247001fcedd5a756fddaf0816d070d2ceb`).
+
+- Upstream defines `normalizeConvOverlay()`, includes `convOverlay` in the default config, and preserves/clamps it through stored-config sanitization. Local removes the normalizer and config field. This confirms the §16 / §21 client and settings findings: conversation-area overlay was removed across settings, client and service persistence, not just hidden from the UI.
+- Local uses a fixed UTF-16LE Base64 PowerShell `OpenFileDialog` script on Windows and passes it through `execFile` arguments with `-EncodedCommand`; it does not interpolate user-supplied path text into the script. The existing wallpaper test checks this parameterized invocation, picker single-flight/disposal, bounded Blob fallback and the path/magic-byte security policy.
+- Local retains atomic owner-only config writes, symlink/UNC/device-path checks, sensitive-directory blocks, media extension/magic-byte verification, loopback-only tokenized media serving, Range handling and bounded Blob fallback. No new security regression was established from the inspected service diff.
+
+**Semantic assessment:** explicitly decide whether `convOverlay` is an intentionally retired feature. If retired, document the migration behavior for existing config files and remove stale references consistently. If required, restore the field across service sanitization/defaults, settings UI and client CSS with light/dark defaults and migration tests. Keep the current path, magic-byte, symlink, token and file-size protections unchanged.
+
+### Pass M conclusion — history-backed semantic diff complete
+
+The final three history-backed paths have now been reviewed. The cumulative unique-path semantic review is **43/43 (100%)**. This means all 43 history-backed paths listed in §11 have received a content-level semantic review; it does **not** mean their provenance, authorship, license compatibility or redistribution rights are cleared.
+
+Outstanding non-semantic gates remain:
+- `vendor/pulse-dashboard/sidecars/panel/request-analytics.mjs` has no matching upstream history/tree in the audited lineage and still needs independent authorship/source review.
+- All 44 inventory paths still need complete source/license/NOTICE and redistribution-rights disposition; semantic diff does not replace legal review.
+- The changed Periodic Picker embedded asset payload needs per-asset source/author/license records.
+- Native Thai linguistic review and repo-wide rendered Thai UI review remain outstanding.
+- Issue #21 SQLite directory/staging/final/journal permission tests remain outstanding.
+- Mac M4 native install/upgrade/rollback, existing profile/database/session preservation and real Antigravity host E2E remain outstanding.
+- PR #1 must remain unmerged and no Release may be created until the release gates pass and the user explicitly approves.
+
+No vendor source changed in this pass.
