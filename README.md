@@ -73,9 +73,9 @@ npm test
 | ตรวจ dependencies และรันทดสอบ upstream | ดูผล CI matrix ล่าสุดใน `docs/UPSTREAM_AUDIT_TH.md` |
 | ตรวจสอบ i18n runtime และ locale call sites | เสร็จ — ดู `docs/LOCALIZATION_INVENTORY_TH.md` |
 | เพิ่มภาษาไทยใน UI runtime | เสร็จในระดับ code — 333/345 keys (96.5%); รอ host QA |
-| แปล UI เป็นภาษาไทย | ยังไม่เริ่ม |
+| แปล UI เป็นภาษาไทย | เสร็จบางส่วน — UI dictionary 333/345 keys; ตรวจข้อความที่เหลือใน host และ feature panels ต่อ |
 | ทดสอบบน Antigravity จริง | ยังไม่เริ่ม |
-| สร้างแพ็กเกจติดตั้ง | ยังไม่เริ่ม |
+| สร้างแพ็กเกจติดตั้ง | ยังไม่ยืนยัน — ต้องทดสอบ build/install บน host จริงก่อน release |
 
 ## เครดิตซอฟต์แวร์ต้นทางและ third-party
 
@@ -104,4 +104,4 @@ npm test
 โครงการนี้เป็นงานชุมชนที่พัฒนาแยกต่างหาก ไม่ใช่โครงการทางการ ไม่ได้รับการรับรอง หรือสนับสนุนโดย Google LLC หรือผู้พัฒนา upstream การกล่าวถึง Google และ Antigravity มีไว้เพื่ออธิบายความเข้ากันได้เท่านั้น
 
 
-**Thai Edition status:** locale `th-TH` is the default; 333/345 main UI strings are translated, with 16 brand/technical labels intentionally unchanged. Host-application QA is still pending.
+**Thai Edition status:** locale `th-TH` is the default; 333/345 main UI strings are translated, with 12 brand/theme/font/unit labels intentionally unchanged. Host-application QA is still pending.
