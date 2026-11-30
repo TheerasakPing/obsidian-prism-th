@@ -15,14 +15,18 @@ Latest Integration candidate: `1625cf741a7fdc63993e2d1547d425601c9107ee`
 |---|---:|---|
 | Locale Validation | `46371105023` | PASS |
 | CodeQL — Actions | `46371105003` | PASS |
-| CodeQL — JavaScript/TypeScript | `46371105003` | RUNNING ณ เวลาตรวจ |
-| CI — Ubuntu 24.04 / Node 22 | `46371105084` | RUNNING ณ เวลาตรวจ |
-| CI — Windows / Node 22 | `46371105084` | RUNNING ณ เวลาตรวจ |
-| CI — macOS 26 Intel / Node 22 | `46371105084` | RUNNING ณ เวลาตรวจ |
+| CodeQL — JavaScript/TypeScript | `46371105003` | PASS |
+| CI — Ubuntu 24.04 / Node 22 | `46371105084` | PASS — 804/822, 0 fail, 18 skipped |
+| CI — Windows / Node 22 | `46371105084` | PASS — 821/822, 0 fail, 1 skipped |
+| CI — macOS 26 Intel / Node 22 | `46371105084` | PASS — 805/822, 0 fail, 17 skipped |
 
-Locale Validation ผ่านบน latest candidate. CI matrix และ CodeQL JavaScript/TypeScript ยังทำงานอยู่; ต้องตรวจผลสุดท้ายก่อนระบุว่า candidate ผ่านครบ. GitHub macOS Intel runner ไม่ใช่ native Apple Silicon validation.
+Locale Validation, CI matrix และ CodeQL ผ่านครบสำหรับ candidate นี้. Full suite ผ่าน 822 tests โดยมี skip ตาม platform และไม่มี test failure. GitHub macOS Intel runner ไม่ใช่ native Apple Silicon validation.
 
 
+
+## 1A. Payload regression closure
+
+CI ก่อนแก้พบ Channel 1 boot payload 547,537 bytes เกิน hard cap 546,954 bytes อยู่ 583 bytes. PR #14 ลดข้อความใน boot slice และตัด 4 keys ที่ไม่มี consumer reference ออกจาก Channel 1 allowlist โดยยังคง keys ไว้ใน full locale dictionary; ไม่ได้เพิ่ม threshold. Latest full CI ผ่านครบทั้งสาม platform.
 
 ## 2. Changes already integrated
 
