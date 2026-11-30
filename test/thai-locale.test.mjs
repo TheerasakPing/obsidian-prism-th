@@ -151,3 +151,37 @@ test('Thai locale reaches the Wallpaper settings card', () => {
   assert.ok(values.every((value) => value.trim().length > 0), 'Thai wallpaper strings must not be empty');
   assert.ok(wallpaperUi.includes("if (/^th(?:-|$)/.test(s) || s === 'thai'"), 'Wallpaper language normalization must accept Thai');
 });
+
+test('Thai Thought Translator format strings preserve English interpolation arguments', () => {
+  const vm = require('node:vm');
+  const source = fs.readFileSync(new URL('../vendor/thought-translator/thought-settings-ui.js', import.meta.url), 'utf8');
+  const exposedSource = source.replace('const WORKBENCH_I18N =', 'root.WORKBENCH_I18N =');
+  const sandbox = { console };
+  sandbox.globalThis = sandbox;
+  vm.runInNewContext(exposedSource, sandbox, { filename: 'thought-settings-ui.js' });
+
+  const english = sandbox.WORKBENCH_I18N.en;
+  const thai = sandbox.WORKBENCH_I18N['th-TH'];
+  assert.ok(english && thai, 'English and Thai Thought Translator workbench dictionaries must be available');
+
+  const formatters = [
+    ['savedKeyPh', ['__ARG0__']],
+    ['cacheBadge', ['__ARG0__']],
+    ['cacheDetail', ['__ARG0__', '__ARG1__', '__ARG2__']],
+    ['quickSelect', ['__ARG0__']],
+    ['fetchOk', ['__ARG0__', '__ARG1__']],
+    ['saveOk', ['__ARG0__', '__ARG1__']],
+    ['testOk', ['__ARG0__', '__ARG1__', '__ARG2__']],
+  ];
+
+  const extractArguments = (value) => [...String(value).matchAll(/__ARG(\\d+)__/g)].map((match) => match[0]);
+  for (const [key, args] of formatters) {
+    assert.equal(typeof english[key], 'function', `English ${key} formatter must exist`);
+    assert.equal(typeof thai[key], 'function', `Thai ${key} formatter must exist`);
+    assert.deepEqual(
+      extractArguments(thai[key](...args)),
+      extractArguments(english[key](...args)),
+      `Thai ${key} must preserve the same interpolation arguments as English`
+    );
+  }
+});
