@@ -779,7 +779,7 @@ Compared local Integration (855 lines; blob `15f3358b7b163dc73c43943c7966fc34763
 
 ### Pass I conclusion
 
-Four more files have now received semantic review. Pass I identifies a consistent Thai-language coverage gap across Thought Translator client, settings and service, plus confirms the Wallpaper conversation-overlay feature is absent from the client as well as its settings UI. The previously recorded `mt_ratelimit` error-classification gap remains open. Cumulative semantic review was **29/43 history-backed files** at the end of Pass I, leaving 14/43 at that point. No vendor source changed. This is engineering review, not legal clearance; Thai linguistic review, asset rights, legal/NOTICE review, runtime privacy verification and Mac/Antigravity host QA remain **BLOCKED**.
+Four more files have now received semantic review. Pass I identifies a consistent Thai-language coverage gap across Thought Translator client, settings and service, plus confirms the Wallpaper conversation-overlay feature is absent from the client as well as its settings UI. The previously recorded `mt_ratelimit` error-classification gap remains open. Cumulative unique-path semantic review was **28/43 history-backed files** at the end of Pass I, leaving 15/43 at that point. Pass I revisits `thought-client.js`, already counted in §16, so that repeat review does not increase the unique-path total. No vendor source changed. This is engineering review, not legal clearance; Thai linguistic review, asset rights, legal/NOTICE review, runtime privacy verification and Mac/Antigravity host QA remain **BLOCKED**.
 
 
 ## 22. Content-level semantic diff pass J — 2026-12-01
@@ -827,7 +827,7 @@ Compared local Integration (1,117 lines; blob `a1a8c9848a1c1b203b2efb5d6d6a6e738
 
 ### Pass J conclusion
 
-Four more files have now received semantic review. Pass J records the Effort Slider's missing shared DOM-bus/cache optimizations, confirms Thai Effort Slider settings labels, documents the intentional full model-selector isolation choice, and identifies Swarm full-scan versus upstream dirty-batch behavior. Cumulative semantic review was **33/43 history-backed files** at the end of Pass J, leaving 10/43 at that point. No vendor source changed; this is engineering review only and does not grant provenance or license clearance.
+Four more files have now received semantic review. Pass J records the Effort Slider's missing shared DOM-bus/cache optimizations, confirms Thai Effort Slider settings labels, documents the intentional full model-selector isolation choice, and identifies Swarm full-scan versus upstream dirty-batch behavior. Cumulative unique-path semantic review was **32/43 history-backed files** at the end of Pass J, leaving 11/43 at that point. No vendor source changed; this is engineering review only and does not grant provenance or license clearance.
 
 
 ## 23. Content-level semantic diff pass K — 2026-12-01
@@ -876,4 +876,4 @@ Compared local Integration (138 lines; blob `e8abb910272d45f33e8ed7f79184a8f6779
 
 ### Pass K conclusion
 
-Four more files have now received semantic review. Pass K records the bento CSS selector differences, a material WebGL uniform/shadow scheduling change requiring Mac M4 profiling, OLED painter cache changes requiring lifecycle validation, and a materially changed embedded asset payload requiring explicit provenance. Cumulative semantic review is now **37/43 history-backed files**, leaving **6/43**. No vendor source changed. Asset rights and GPU host validation remain **BLOCKED**.
+Four more files have now received semantic review. Pass K records the bento CSS selector differences, a material WebGL uniform/shadow scheduling change requiring Mac M4 profiling, OLED painter cache changes requiring lifecycle validation, and a materially changed embedded asset payload requiring explicit provenance. Cumulative unique-path semantic review is now **36/43 history-backed files**, leaving **7/43**. No vendor source changed. Asset rights and GPU host validation remain **BLOCKED**.
