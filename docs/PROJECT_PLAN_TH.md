@@ -123,7 +123,7 @@
 - [x] เพิ่ม Thai ใน Home Studio, Usage Analytics, Storage Archive Workbench, Pulse fallback, Omni Viewer, Prompt Suggester, Effort Slider และ Host Workbench; Antigravity host DOM translation เป็นขอบเขตแยก
 - [x] เพิ่ม regression tests; vendor/i18n targeted suite ผ่าน 124 tests (0 failures)
 - [x] Locale validation และ `git diff --check` ผ่าน
-- [ ] Full suite ล่าสุด 812 tests: 794 passed, 1 failed, 17 skipped; รายการที่ fail คือ macOS universal Swift build testที่ติดข้อจำกัด Command Line Tools SDK (x86_64 Swift compatibility libraries)
+- [x] Full suite evidence เดิมจาก 2026-11-27: 812 tests, 794 passed, 1 failed, 17 skipped (ข้อจำกัด Swift SDK x86_64 บนเครื่องเดิม); superseded by PR #2 full-suite evidence: 821 total, 804 passed, 0 failed, 17 skipped. ต้องรันซ้ำบนเครื่อง M-series ปัจจุบันก่อน Host QA
 - [ ] ทดสอบ UI บน Antigravity จริงและทำ build/install smoke test เมื่อมี Xcode เต็มชุด
 
 
@@ -171,3 +171,13 @@
 - [x] เพิ่ม regression assertions สำหรับคำแปลสำคัญ และคง placeholder parity validation.
 - [ ] Native Thai reviewer sign-off สำหรับ dictionary ทั้ง 345 keys; AI-assisted editorial review ไม่ใช่การรับรองโดยเจ้าของภาษา.
 - [ ] Full repository-wide hard-coded string inventory remains open; source-level spot checks are not a complete scan of all dynamic surfaces.
+
+
+## Source QA completion update — 2026-11-30
+
+- [x] PR #8: Mascot Stage canvas `aria-label` follows active locale at creation and locale sync; regression guard added.
+- [x] PR #9: Refined 24 Thai UI strings covering session/message metrics, cache/quota, Thought terminology, Omni actions, local session scope and empty states; assertions added.
+- [x] Locale Validation run `46369439095` passed for Integration candidate `d96b1cc8057704c3aff2d5309419f0d2aa77273f`.
+- [ ] Latest CI run `46369439093` and CodeQL run `46369439296` were cancelled before completion; rerun required before considering this candidate validated.
+- [ ] Native Thai reviewer sign-off and legal/license owner review remain external non-Mac gates.
+- [ ] Native Apple Silicon / Antigravity host QA is tracked in `docs/MAC_HOST_QA_CHECKLIST_TH.md`.
