@@ -779,4 +779,52 @@ Compared local Integration (855 lines; blob `15f3358b7b163dc73c43943c7966fc34763
 
 ### Pass I conclusion
 
-Four more files have now received semantic review. Pass I identifies a consistent Thai-language coverage gap across Thought Translator client, settings and service, plus confirms the Wallpaper conversation-overlay feature is absent from the client as well as its settings UI. The previously recorded `mt_ratelimit` error-classification gap remains open. Cumulative semantic review is now **29/43 history-backed files**, leaving **14/43**. No vendor source changed. This is engineering review, not legal clearance; Thai linguistic review, asset rights, legal/NOTICE review, runtime privacy verification and Mac/Antigravity host QA remain **BLOCKED**.
+Four more files have now received semantic review. Pass I identifies a consistent Thai-language coverage gap across Thought Translator client, settings and service, plus confirms the Wallpaper conversation-overlay feature is absent from the client as well as its settings UI. The previously recorded `mt_ratelimit` error-classification gap remains open. Cumulative semantic review was **29/43 history-backed files** at the end of Pass I, leaving 14/43 at that point. No vendor source changed. This is engineering review, not legal clearance; Thai linguistic review, asset rights, legal/NOTICE review, runtime privacy verification and Mac/Antigravity host QA remain **BLOCKED**.
+
+
+## 22. Content-level semantic diff pass J — 2026-12-01
+
+This pass reviews Effort Slider coexistence/client and Host I18n reverse/Swarm runtimes against the exact upstream path commits in §11. No vendor source was changed.
+
+### 22.1 `vendor/effort-slider/slider-coexist.js`
+
+Compared local Integration (400 lines; blob `1913929b15b191ed0c68cb07cca0f981ee50bb91`) with upstream `7e6089c23313` (427 lines; blob `dbb129772aa13f343ee7e38ceeb569edb4a74342`).
+
+- Local `isIgnTarget()`, `isIgnRec()` and `touchesModel()` perform repeated ancestor/portal checks without a per-batch cache. Upstream passes a per-batch Map cache through these helpers to avoid repeated DOM ancestry/selector work.
+- Upstream `mkThrottledMO()` can subscribe to the shared `__agDomBus` and clean up its subscription; local uses only its private MutationObserver wrapper and has no shared-bus integration.
+- The current Effort Slider tests cover remembered effort, locked model selectors and the ten-language injection build budget. They do not directly assert shared DOM-bus subscription/disposal or the per-batch cache behavior.
+
+**Semantic assessment:** this is a host-coordination/performance divergence, not a proven functional defect. Measure observer scan cost with repeated hover-card and model-menu mutations; if the host-wide bus is enabled in Prism, add a coexistence test proving one shared subscription, correct filtering and teardown.
+
+### 22.2 `vendor/effort-slider/upstream-client.js`
+
+Compared local Integration (2,526 lines; blob `5ffd20e31f5dfa8d00744ca090f06a7c801cb48d`) with upstream `6665ab6b2db4` (2,506 lines; blob `d51000b30169bf5d2be723fe2c0a9f595fc22cb5`).
+
+- Local replaces upstream Turkish settings labels with Thai `th-TH` labels for the Effort Slider settings title, heading and fixed option; `_normSliderLang()` recognizes Thai and resolves it from the host language. This is an intentional Thai Edition localization adaptation.
+- The existing v2.35 test iterates `th-TH` as one of the supported language values when checking the injected bundle size. It does not assert the actual Thai settings text.
+
+**Semantic assessment:** retain the Thai labels and normalization. Add a small DOM assertion for Thai title, heading and fixed option, and ensure the external effort-i18n pack does not overwrite the Thai strings with English fallback.
+
+### 22.3 `vendor/host-i18n/reverse-patterns.js`
+
+Compared local Integration (529 lines; blob `b99b485356ef91ed17beece633f12ff4645069f9`) with upstream `bd0c5ab47544` (632 lines; blob `df3696436e24f8a3bd2e32ffc625e1ff132abf48`).
+
+- Upstream adds `MODEL_PANEL_MAX_LEN` and a bounded `MODEL_PANEL_RULES` allowlist for fixed model-panel labels, usage/quota copy and safe badges, while explicitly protecting model names and effort values.
+- Local has no corresponding model-panel reverse-pattern rules. The local Host I18n runtime contains model-selector isolation checks, and `test/host-i18n.test.mjs` explicitly asserts that model selector content remains untouched.
+- This appears to be an intentional policy choice: local isolates the entire model selector rather than selectively translating/restoring a safe subset. The upstream allowlist is not automatically a missing feature if strict model-selector isolation is the desired contract.
+
+**Semantic assessment:** document the policy explicitly. If model selector localization is ever enabled, port the bounded allowlist only with tests proving model names, model IDs, effort values and orchestrator state remain unchanged; otherwise retain the local full-isolation boundary.
+
+### 22.4 `vendor/host-i18n/swarm-i18n-runtime.js`
+
+Compared local Integration (1,117 lines; blob `a1a8c9848a1c1b203b2efb5d6d6a6e738a6a269c`) with upstream `8b9f13fdec44` (965 lines; blob `3e2fce13e10dc7d571cf5aa403f48a0a93815b77`).
+
+- Local adds custom View Copy protection and performs a full subtree walk for each scheduled scan. It rechecks external-localization markers at the beginning of each scan and rolls back/yields if another provider appears.
+- Upstream adds a dirty-node queue (`enqueueDirtyNode`, `clearDirtyQueue`) and `scanDirtyBatch()`, allowing mutation-driven incremental subtree work rather than rescanning the full Swarm document. It throttles late external-provider checks to a 1.5-second interval while preserving a forced check for full scans.
+- Local therefore retains late external-yield behavior, but lacks the upstream incremental dirty-node batching and throttled check. Existing Swarm tests cover OOPIF isolation, safe select handling, external-provider yield and lossless destroy; the inspected suite does not assert a dirty-node batching/performance budget.
+
+**Semantic assessment:** retain the stronger local View Copy and content-isolation guards. Add a large synthetic Swarm DOM test with repeated small mutations to measure visited-node counts and ensure the full scan does not cause host jank. If needed, port the dirty queue without weakening the dynamic external-provider yield or the strict OOPIF boundary.
+
+### Pass J conclusion
+
+Four more files have now received semantic review. Pass J records the Effort Slider's missing shared DOM-bus/cache optimizations, confirms Thai Effort Slider settings labels, documents the intentional full model-selector isolation choice, and identifies Swarm full-scan versus upstream dirty-batch behavior. Cumulative semantic review is now **33/43 history-backed files**, leaving **10/43**. No vendor source changed; this is engineering review only and does not grant provenance or license clearance.
