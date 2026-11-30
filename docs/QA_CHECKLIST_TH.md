@@ -47,7 +47,7 @@
 - [ ] ยืนยัน Sessions / Database เดิมคงอยู่หลังติดตั้งและ rollback.
 - [ ] Thai typography, responsive layout, dialogs, tooltips และ notifications ผ่าน visual QA.
 
-**Latest Locale Validation:** `46370010833` (PASS) on candidate `3ba7b5f1a48d01cf014f8a8fff8bdae5275480ac`. CI `46370010844` and CodeQL `46370010903` were in progress at the time of this update; verify final status before marking the latest candidate green.
+**Latest Locale Validation:** `46371105023` (PASS) on candidate `1625cf741a7fdc63993e2d1547d425601c9107ee`. CI `46371105084` and CodeQL `46371105003` are running; verify final status before marking the latest candidate green.
 
 Automated CI success must not be interpreted as Host QA or Release approval.
 
