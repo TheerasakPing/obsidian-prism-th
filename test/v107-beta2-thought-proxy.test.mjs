@@ -2416,7 +2416,7 @@ test('14) Conversation titles auto-translation: config persistence, safe filteri
       assert.ok(titlesDesc.textContent.length > 15, `titles desc must be non-empty for ${loc}`);
       seenDescs.add(titlesDesc.textContent);
     }
-    assert.equal(seenDescs.size, 8, 'All 8 locales must have distinct localized title-translation descriptions');
+    assert.equal(seenDescs.size, 9, 'All 9 locales must have distinct localized title-translation descriptions');
     const zhDesc = (() => {
       curLang = 'zh-CN';
       uiHandle.onLanguageChanged('zh-CN');

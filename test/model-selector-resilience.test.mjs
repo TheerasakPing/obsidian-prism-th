@@ -739,19 +739,29 @@ test('Scenario 5 (多触发器分屏 + 自定义模型 + 双 Observer 防互激 
   assert.equal(rCustom.nativeCalled, true);
 
   // 触发 50 次高频 DOM mutation（含 panel 内变化 + 被忽略的 glyph/caret 节点）-> 32ms 合并窗口内节流
+  // Pin Date.now during the synchronous burst: CI CPU contention must not turn this into multiple
+  // elapsed throttle windows. The real timeout still fires, so the test verifies one immediate
+  // scan plus one coalesced trailing scan deterministically on both Intel and Apple Silicon.
   const mo = env.observers[0];
-  const baseScans = ctl.getState().perfStats.executedScans;
-  const glyphNode = env.makeEl('span', { className: 'ag-cs-panel-row-glyph' });
-  panel.appendChild(glyphNode);
-  for (let i = 0; i < 20; i++) mo.trigger([{ type: 'childList', target: glyphNode, addedNodes: [] }]);
-  assert.equal(ctl.getState().perfStats.executedScans, baseScans, 'Ignored glyph mutations must execute 0 scans');
+  const realDateNow = Date.now;
+  const throttleClock = realDateNow();
+  try {
+    Date.now = () => throttleClock;
+    const baseScans = ctl.getState().perfStats.executedScans;
+    const glyphNode = env.makeEl('span', { className: 'ag-cs-panel-row-glyph' });
+    panel.appendChild(glyphNode);
+    for (let i = 0; i < 20; i++) mo.trigger([{ type: 'childList', target: glyphNode, addedNodes: [] }]);
+    assert.equal(ctl.getState().perfStats.executedScans, baseScans, 'Ignored glyph mutations must execute 0 scans');
 
-  for (let i = 0; i < 30; i++) mo.trigger([{ type: 'childList', target: flashRow.row, addedNodes: [] }]);
-  const afterImmediate = ctl.getState().perfStats.executedScans;
-  assert.ok(afterImmediate <= baseScans + 1, `Expected at most 1 immediate scan on open, got ${afterImmediate - baseScans}`);
-  await new Promise((r) => setTimeout(r, 60));
-  const afterWindow = ctl.getState().perfStats.executedScans;
-  assert.ok(afterWindow <= baseScans + 2, `30 burst mutations inside open menu must coalesce into <=2 scans, got ${afterWindow - baseScans}`);
+    for (let i = 0; i < 30; i++) mo.trigger([{ type: 'childList', target: flashRow.row, addedNodes: [] }]);
+    const afterImmediate = ctl.getState().perfStats.executedScans;
+    assert.ok(afterImmediate <= baseScans + 1, `Expected at most 1 immediate scan on open, got ${afterImmediate - baseScans}`);
+    await new Promise((r) => setTimeout(r, 60));
+    const afterWindow = ctl.getState().perfStats.executedScans;
+    assert.ok(afterWindow <= baseScans + 2, `30 burst mutations inside open menu must coalesce into <=2 scans, got ${afterWindow - baseScans}`);
+  } finally {
+    Date.now = realDateNow;
+  }
 
   // 2b) 菜单刚从 DOM 移除时（仅触发外层 body childList），节流器必须立即放行一次 flush 清理 data-ces-slider-ready
   assert.equal(env.html.getAttribute('data-ces-slider-ready'), '1', 'data-ces-slider-ready must be 1 while panel is mounted');
