@@ -876,4 +876,36 @@ Compared local Integration (138 lines; blob `e8abb910272d45f33e8ed7f79184a8f6779
 
 ### Pass K conclusion
 
-Four more files have now received semantic review. Pass K records the bento CSS selector differences, a material WebGL uniform/shadow scheduling change requiring Mac M4 profiling, OLED painter cache changes requiring lifecycle validation, and a materially changed embedded asset payload requiring explicit provenance. Cumulative unique-path semantic review is now **36/43 history-backed files**, leaving **7/43**. No vendor source changed. Asset rights and GPU host validation remain **BLOCKED**.
+Four more files have now received semantic review. Pass K records the bento CSS selector differences, a material WebGL uniform/shadow scheduling change requiring Mac M4 profiling, OLED painter cache changes requiring lifecycle validation, and a materially changed embedded asset payload requiring explicit provenance. Cumulative unique-path semantic review was **36/43 history-backed files** at the end of Pass K, leaving 7/43 at that point. No vendor source changed. Asset rights and GPU host validation remain **BLOCKED**.
+
+
+## 24. Content-level semantic diff pass L — 2026-12-01
+
+This pass reviews the remaining Host I18n dictionary and three Pulse Dashboard modules whose local blobs were suspected to match the upstream parent. Exact blob IDs were checked rather than inferred from filenames.
+
+### 24.1 `vendor/host-i18n/zh-CN.json`
+
+Compared local Integration blob `318d6c02450e4a0e77040bbe3808931dc4a85e2f` with upstream `bd0c5ab47544` blob `7ac5d9ba3d1590ef80db8fb6593d3f253a07b545`.
+
+- Local exact dictionary contains 4,763 entries versus upstream 4,804: 41 upstream exact keys are absent locally, no exact keys were added, and one shared value changed (`Explored`: local `已浏览`, upstream `已探索`).
+- Local regex pattern list contains 405 patterns versus upstream 466. Structural comparison found 66 upstream patterns absent locally and four local patterns not present upstream.
+- Removed patterns include Swarm/activity status forms such as `Waiting for user input`, `Read N messages from board`, `Posted X to board`, and compound `Explored / Ran / Edited` summaries, as well as model-panel labels and model-retirement/quota strings. Some may now be handled by the dedicated Swarm runtime or intentionally excluded to protect model selection; that ownership is not established for every removed string by the dictionary diff alone.
+- `test/host-i18n.test.mjs` explicitly pins 4,763 exact entries and 405 patterns, validates the local pattern corpus, checks regex safety and exercises performance. It does not provide a full mapping showing where all 41 exact keys and 66 removed patterns are handled or intentionally excluded.
+
+**Semantic assessment:** this is a deliberate dictionary scope reduction, not an accidental file truncation. Keep the model-selector isolation policy, but add a removal disposition list: each removed activity/Swarm/status pattern should be marked as (a) covered by a module-specific translator, (b) intentionally excluded, or (c) missing coverage. Add regression fixtures for the user-visible statuses that remain in scope. Native Chinese review is still required for the changed `Explored` wording and the curated corpus.
+
+### 24.2 `vendor/pulse-dashboard/compat/runtime-ui.mjs`
+
+Local and upstream blobs are byte-identical: `dc724e8737c7fb50a019769b1262c74fa3c32c2d` (367 lines). No content-level semantic divergence exists at the upstream parent revision.
+
+### 24.3 `vendor/pulse-dashboard/sidecars/panel/format.mjs`
+
+Local and upstream blobs are byte-identical: `db10ce920d59ed1a2a26999691e51a7507bfedbc` (30 lines). No content-level semantic divergence exists at the upstream parent revision.
+
+### 24.4 `vendor/pulse-dashboard/sidecars/panel/sdk.mjs`
+
+Local and upstream blobs are byte-identical: `d4c6d6d8475b4bebc2314576955a22fce6c0430c` (135 lines). No content-level semantic divergence exists at the upstream parent revision.
+
+### Pass L conclusion
+
+Four more paths have now been reconciled: the Host I18n dictionary's deliberate reduction is documented, and three Pulse Dashboard modules are confirmed exact upstream-blob matches. Cumulative unique-path semantic review is now **40/43 history-backed files**, leaving **3/43**: Pulse Dashboard `compat/usage-ui.cjs`, Pulse Dashboard `inline-fallback.js`, and Wallpaper `wallpaper-service.mjs`. No vendor source changed. This remains engineering review, not license clearance.
