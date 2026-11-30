@@ -7,6 +7,8 @@ Latest Integration candidate: `d96b1cc8057704c3aff2d5309419f0d2aa77273f`
 
 > เอกสารนี้เป็น engineering status snapshot ไม่ใช่การรับรองทางกฎหมายหรือการอนุมัติ Release
 
+> ขั้นตอนทดสอบบน Apple Silicon และ Antigravity จริงถูกรวมไว้ที่ [Mac / Host QA Checklist](./MAC_HOST_QA_CHECKLIST_TH.md).
+
 ## 1. Automated checks — latest candidate d96b1cc
 
 | Check | Run | ผลล่าสุด |
@@ -85,6 +87,13 @@ Repository inventory แสดง vendor directories ที่ยังต้อ
 - Installer, upgrade, uninstall และ rollback lifecycle
 - ยืนยันว่า profile, database และ sessions เดิมคงอยู่
 - ตรวจ runtime logs และ diagnostics โดยไม่ใช้ mock data
+
+## 6A. Remaining non-Mac sign-offs
+
+งาน source-level ที่ทำได้โดยไม่ใช้ Mac ได้ดำเนินการต่อแล้ว แต่ยังมีงานที่ไม่ใช่ Mac gate ซึ่งต้องอาศัยผู้รับผิดชอบภายนอก:
+- Native Thai reviewer ต้องตรวจรับคำแปล 345 keys และคำศัพท์/23 overrides; model-assisted review ไม่ใช่ human sign-off.
+- ผู้รับผิดชอบ license/legal ต้องยืนยัน source-to-vendor mapping, embedded asset rights, GPL corresponding source, SBOM/build tools และ notices ใน release bundle.
+- Full repository-wide hard-coded UI audit ยังต้องทำต่อ; การตรวจไฟล์หลักเป็น spot check ไม่ใช่ complete scan.
 
 ## 7. Release decision
 
