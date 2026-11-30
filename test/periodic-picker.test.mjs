@@ -1,3 +1,18 @@
+test('Periodic Picker has a complete Thai locale pack', () => {
+  const source = fs.readFileSync(PERIODIC_PICKER_FILE, 'utf8');
+  const i18nStart = source.indexOf('var PP_I18N = {');
+  const i18nEnd = source.indexOf('function getPpI18nPack', i18nStart);
+  assert.ok(i18nStart >= 0 && i18nEnd > i18nStart, 'PP_I18N locale table must exist');
+  const table = source.slice(i18nStart, i18nEnd);
+  const readPack = (name) => {
+    const match = table.match(new RegExp(`(?:'?${name}'?)\\s*:\\s*\\{([\\s\\S]*?)\\n\\s*\\},`));
+    assert.ok(match, `Periodic Picker must define the ${name} locale pack`);
+    return [...match[1].matchAll(/^\s*([A-Za-z][A-Za-z0-9_]*)\s*:/gm)].map((item) => item[1]).sort();
+  };
+  assert.deepEqual(readPack('th-TH'), readPack('en'), 'Thai pack must define every English pack key');
+  assert.ok(table.includes("pickerAria: 'ตัวเลือกโมเดล 3 มิติแบบตารางธาตุ'"));
+});
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

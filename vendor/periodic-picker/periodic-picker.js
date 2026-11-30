@@ -313,6 +313,23 @@
         resetTitle: '3D-Ansicht zurücksetzen (R)', resetLbl: 'Reset',
         muteOn: 'Stummgeschaltet (klicken für Ton)', muteOff: 'Mechanisches Tastenklicken umschalten', muteInit: 'Mechanisches Tastenklicken umschalten', closeLbl: 'Bestätigen und schließen',
       },
+      'th-TH': {
+        tierOrch: 'ย้ายงานขั้นตอนทั่วไปไปให้ 1H ประมวลผลเบื้องหลัง (~168 tok/s)', tierLocked: 'ปุ่มสำรองเคลือบอะโนไดซ์ · ล็อกที่ 0.00U', tierAuxSingle: '0.76U ลอยตัว + โหมดปรับการคิดตามงาน',
+        tierXHigh: 'Extra · 1.06U สนามโฮโลแกรม 3 วงเต็มกำลัง', tierHigh: 'High · 0.88U แกนคริสตัลหักเหแสง', tierMed: 'Medium · 0.64U วงแม่เหล็กคู่สมดุล', tierLow: 'Low · 0.40U โหมดเบาและตอบสนองไว',
+        sessPre: 'เซสชันปัจจุบัน: ', sessSuf: ' · คลิกปุ่มที่สว่างเพื่อสลับ',
+        nonPlanner: 'ไม่รองรับโหมดวางแผน', reserved: 'สำรอง', clickOrch: 'คลิกเพื่อล็อก Orchestrator แบบสองแกน', compare: 'เลื่อนเมาส์เพื่อเปรียบเทียบ', active: 'กำลังใช้งาน', orchLatched: 'ล็อก Orchestrator แล้ว · คลิก #0 เพื่อปลดล็อก', standby: 'สแตนด์บาย',
+        effDefault: 'ค่าเริ่มต้น', notInOrch: 'โมเดลนี้ไม่อยู่ในรายการที่อนุญาตสำหรับ Orchestrator planner · ปลดล็อก #0 Orch เพื่อเรียกใช้แยก',
+        orch1HTagline: 'ในโหมด Orchestrator, 1H ทำงานเป็นตัวประมวลผลเบื้องหลังความเร็วสูง (~168 tok/s) ไม่สามารถตั้งเป็นแกนวางแผนหลักได้',
+        orchLockedTags: ['ล็อก Orchestrator', '1H ประมวลผลเบื้องหลัง', 'ปลดล็อกเพื่อใช้แยก'],
+        tierNonPlanner: 'NON-PLANNER · ล็อกในโหมด Orchestrator', tierOrchSwitch: '#0 สวิตช์ล็อก · Planner + 1H ทำงานพร้อมกัน',
+        unrelNonPlanner: 'NON-PLANNER · ใช้ไม่ได้ในโหมด Orchestrator', unrelAuxBlind: 'ยังไม่เปิดใช้งาน · ปุ่ม Macro สำรอง',
+        unrelNoModels: 'Host ยังไม่ส่งคืนโมเดลธาตุที่พร้อมใช้งาน', unrelStandby: 'ยังไม่เปิดตัว · ปุ่ม PBT สำหรับสแตนด์บาย',
+        thinkDepth: 'ระดับการคิด', thinkMode: 'โหมดการคิด', plannerStatus: 'สถานะตัววางแผน', elemStatus: 'สถานะธาตุ',
+        grpPre: 'หมู่ ', grpSuf: '', elemSeriesSuf: 'โมเดลเชื่อมต่อโดยตรงจาก Google Element', blindDescSuf: 'ปุ่มธาตุที่ยังไม่เปิดตัว', blindSubSuf: 'ปุ่มสำรองสำหรับสแตนด์บาย',
+        synced: 'ซิงก์เซสชันแล้ว', pickerAria: 'ตัวเลือกโมเดล 3 มิติแบบตารางธาตุ', hudAria: 'แถบรีเซ็ตมุมมอง 3 มิติและเครื่องมือช่วยการเข้าถึง',
+        resetTitle: 'รีเซ็ตมุมมอง 3 มิติ (R)', resetLbl: 'รีเซ็ต',
+        muteOn: 'ปิดเสียงแล้ว (คลิกเพื่อเปิดเสียง)', muteOff: 'สลับเสียงสวิตช์คีย์บอร์ดกลไก', muteInit: 'สลับเสียงสวิตช์คีย์บอร์ดกลไก', closeLbl: 'ยืนยันและปิด',
+      },
     };
     function getPpI18nPack(langOrZh) {
       if (typeof langOrZh === 'string') return PP_I18N[langOrZh] || PP_I18N.en;
