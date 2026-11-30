@@ -227,3 +227,40 @@ The `pulse-dashboard` exception is the request-analytics file named above. The c
 5. This check does not address bundled image, SVG, atlas, or other asset rights. Those remain separate release blockers.
 
 **Updated assessment:** the earlier description “44 files with no exact blob match” remains accurate for the §8 blob snapshot. New history evidence narrows the unresolved provenance question: 43 files have same-path upstream history, while one file has no same-path upstream history in the pinned snapshot. None of the 44 files is legally cleared by this check. Release remains **BLOCKED**.
+
+
+## 10. Tracked visual-asset provenance spot check — 2026-11-30
+
+A recursive tree comparison was run for the eight tracked image assets in the Integration tree against the same pinned upstream snapshot `RMvdesi/obsidian-prism@98eea61664169d719918ceed71491f00a58cdece`.
+
+### Exact image-asset blob matches
+
+All **8/8** tracked assets have the same Git blob SHA at the same path in the local Integration tree and the pinned upstream tree:
+
+| Asset | Blob SHA | Result |
+|---|---|---|
+| `assets/logo.svg` | `ba86eaa6bcbb0da454bc8e26fd5ca268ddbae954` | Exact match |
+| `assets/screenshots/chat-mode.webp` | `fe288775091f0caf5809c520b48c36afec5a3194` | Exact match |
+| `assets/screenshots/companions.webp` | `1ce20920d1d0b7b73637de39016630817ee2d501` | Exact match |
+| `assets/screenshots/hero-dark.webp` | `e4f9ea25d13ac9fe821f6ee4ba9d049ad25bf9fe` | Exact match |
+| `assets/screenshots/hero-light.webp` | `ddec505351058186aded53a5a064618b440f7321` | Exact match |
+| `assets/screenshots/optics.webp` | `d8c54fd0f5b86ca2e6c8c68b41a34104d6ce8f57` | Exact match |
+| `assets/screenshots/palettes.webp` | `9e3c519a0384654f498ca268733696732cb15d93` | Exact match |
+| `assets/screenshots/social-preview.png` | `45e85e4fb04d0ede2715c4d66ee06861cdda23f6` | Exact match |
+
+The local file history attributes the logo to upstream commit `b2b810614cd3` and the screenshot set to `6843cc19f854`; the pinned upstream path histories show the logo at `c440287a94f1` and screenshot assets at `e6c590a77027`. These are source-lineage records, not proof of ownership or third-party permissions.
+
+### Embedded visual assets requiring separate rights review
+
+- `vendor/sidebar-studio/sidebar-client.js` contains inline constants explicitly labelled in its source as the **official Gemini color SVG** and **official Antigravity color SVG**. The Gemini SVG is embedded as a literal SVG string. Confirm Google brand asset usage rights, trademark/brand guidelines, attribution requirements and redistribution permission before release.
+- `vendor/clawd-mascot/tavern-atlas-data.js` contains embedded `data:image/webp;base64,` atlas imagery and is an exact blob match to upstream. Its companion `vendor/clawd-mascot/octopath-stage-webgl.js` is also an exact upstream blob match. The source names “Octopath Traveler HD-2D”; confirm the artwork/atlas origin and redistribution rights, and avoid implying affiliation or endorsement by the game publisher.
+- The eight tracked image assets being exact upstream copies establishes where these bytes came from in this repository lineage, but does not establish that every depicted logo, application UI element, brand mark or third-party visual may be redistributed in a downstream fork.
+
+### Updated asset assessment
+
+- Tracked image assets: **8/8 exact upstream blob matches**.
+- Embedded Gemini / Antigravity SVGs: source identified by inline source comments; rights review still open.
+- Embedded Octopath-style atlas: exact upstream source blob identified; underlying artwork rights still open.
+- No release clearance is inferred from blob equality or commit authorship.
+
+**Release remains BLOCKED** until asset-level permissions, attribution, trademark presentation and release-bundle notices are confirmed.
