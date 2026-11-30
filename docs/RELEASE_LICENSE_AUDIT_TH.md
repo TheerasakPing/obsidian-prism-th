@@ -373,3 +373,37 @@ The root `NOTICE` states that modified or derivative distributions MUST remain G
 - Confirm interactive legal attribution placement in the actual application UI; this remains a Mac/runtime acceptance task.
 
 **Assessment:** root GPL-3.0 text is present, but NOTICE accuracy and component-level attribution coverage are not yet verified. License/notice gate remains **BLOCKED**.
+
+
+## 13. Pulse Dashboard semantic review — focused findings
+
+### 13.1 Inline widget markup helper divergence
+
+Compared `vendor/pulse-dashboard/compat/inline-widget.cjs` against upstream parent commit `50712e0174890f77da9a673dfa0a0195eed61473`:
+
+- The local file is 1,547 lines; upstream parent is 1,545 lines.
+- The focused diff shows the local helper assigns `element.innerHTML = markup` when the host surface does not provide `setMarkup`.
+- The upstream parent implementation parses the markup with `new DOMParser().parseFromString(markup, 'text/html')` and inserts the parsed head/body child nodes using `replaceChildren`.
+- The local file also removes an upstream comment explaining that host-specific discovery stays outside the shared widget and that the IDE must not inherit the desktop conversation fallback.
+
+**Finding:** the local markup helper diverges from the safer upstream implementation pattern by retaining a direct `innerHTML` assignment. Current call sites inspected pass mostly static template markup, with a theme-generated CSS fragment also interpolated. This is a security-hardening concern, not proof of an exploitable XSS vulnerability. Review all interpolated values and align with the upstream DOMParser/replaceChildren implementation where behavior permits. A targeted regression test should guard against reintroducing the direct sink.
+
+### 13.2 Request Log feature is a local functional addition
+
+The local `vendor/pulse-dashboard/compat/usage-ui.cjs` adds a Request Log tab, search/filter controls, bounded pagination, cache anomaly labels, and Thai strings. These elements are absent from the compared upstream parent version. This is an intentional-looking feature divergence that needs its own functional and privacy acceptance review.
+
+Static source inspection of `vendor/pulse-dashboard/sidecars/panel/request-analytics.mjs`, `usage.mjs`, and `test/request-analytics.test.mjs` found the following safeguards:
+
+- The analytics module accepts projected usage rows containing hashed request/conversation identifiers, timestamps, model labels, and numeric token/cache counters; it does not accept prompt or response text fields.
+- The request log is capped at 500 rows and analysis at 5,000 rows.
+- The public request-log projection omits the conversation hash and returns bounded model/token metadata plus optional heuristic anomaly labels.
+- `usage.mjs` constructs a one-way hash for the request identity and conversation ID before building the projected row; the source comment states that the local usage ledger does not store prompts, credentials, or raw request IDs.
+- `test/request-analytics.test.mjs` includes checks for bounded/newest-first output, omission of conversation hashes and prompt fields, hashed conversation IDs, removal of raw provider response IDs, and parity between JSON and SQLite summaries.
+
+**Limitations:** this is source/test inspection, not an executed test run or runtime disk-forensics result. The tests are evidence of intended safeguards, not proof that every ingestion path or legacy file is free of sensitive content. Keep a runtime privacy smoke test and a review of all persisted record schemas in the release checklist.
+
+### 13.3 Request analytics source status
+
+`vendor/pulse-dashboard/sidecars/panel/request-analytics.mjs` has no same-path history in the pinned upstream snapshot and is absent from the upstream tree. The local introduction commit `f2b7ac7f84a8b91d472f5f3ecddc5bf4c039b1de` adds both this module and `test/request-analytics.test.mjs`. The test coverage is useful evidence, but local commit authorship metadata alone does not establish original authorship. Retain the attribution and provenance investigation as open until source references and implementation ownership are documented.
+
+**Assessment:** the Pulse Dashboard comparison identified one markup-hardening divergence and one substantial local feature addition with explicit privacy tests. Neither finding is a release clearance. The markup helper should be hardened and regression-tested; request-log privacy requires runtime verification. Release remains **BLOCKED**.
