@@ -58,6 +58,13 @@ notices are preserved in full in `THIRD_PARTY_NOTICES.md`:
   - yiheng8023/antigravity-chinese v3.3.63 (https://github.com/yiheng8023/antigravity-chinese)
     Copyright (c) 2026 Antigravity Chinese Localization Contributors — MIT License (compatible with GPL-3.0-only),
     dictionary & DOM translation reference re-architected into pure CDP Channel 4 in `vendor/host-i18n/`
+  - wycocoyu/agy-context-dashboard (https://github.com/wycocoyu/agy-context-dashboard)
+    Copyright (c) 2026 wycocoyu — MIT License; retained as the CLI metrics origin attribution (see `THIRD_PARTY_NOTICES.md`).
+
+The immediate CLI Statusline source is separately licensed under GPL-3.0-only and is not an MIT component:
+  - Andrew-liu/antigravity-prism-viewer v2.0.1 (https://github.com/Andrew-liu/antigravity-prism-viewer)
+    Copyright (c) 2026 Antigravity Prism Viewer contributors — GPL-3.0-only;
+    adapted in `cli/metrics.mjs`, `cli/render.mjs`, and `cli/statusline.mjs`.
 
 Design & interaction inspiration is also gratefully credited to:
   - Nwflower/dsh-claude-style
