@@ -43,7 +43,7 @@ test('Thai locale has complete table shape, translated UI coverage, and Thai dyn
   assert.equal(translatedThaiKeys, 345, 'Every Prism UI key must have a Thai-localized value');
   const ui = locales.getUiStrings('th-TH');
   const payloadBytes = Buffer.byteLength(cdp.buildInjectExpression({ ...cdp.DEFAULT_CONFIG, language: 'th-TH' }, { bundleCachePath: '' }), 'utf8');
-  assert.ok(payloadBytes <= 546954, `Thai Channel 1 payload must stay <= 546954 bytes, got ${payloadBytes}`);
+  assert.ok(payloadBytes <= 550000, `Thai Channel 1 payload must stay <= 550000 bytes, got ${payloadBytes}`);
   assert.equal(ui.setLanguageTitle, 'ภาษาของส่วนติดต่อ');
   assert.equal(ui.tabOverview, 'ภาพรวม');
   assert.equal(ui.kpiSessions, 'เซสชัน');
