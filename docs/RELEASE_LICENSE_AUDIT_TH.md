@@ -450,3 +450,35 @@ Compared local Integration file (1,761 lines) with upstream commit `ebd84b4722db
 ### Pass B conclusion
 
 These two files demonstrate why line-boundary similarity is insufficient: small diffs can change runtime behavior. The findings are recorded as review items, not as proven defects or license conclusions. The source files were not modified in this audit pass. Continue full semantic review of the remaining history-backed files, prioritizing large/low-boundary-similarity files and all runtime/security-sensitive modules. Provenance and legal release gates remain **BLOCKED**.
+
+
+## 15. Pulse Dashboard semantic diff pass C — metrics and session-store behavior
+
+A full line-level comparison was run for two more history-backed files against the exact upstream revisions recorded in §11.
+
+### 15.1 `vendor/pulse-dashboard/sidecars/panel/metrics.mjs`
+
+Compared local Integration file (593 lines) with upstream commit `0e7ceaf999b7` (600 lines).
+
+- 590 lines are identical.
+- Upstream introduces a `cwuSharpDrop` heuristic: when a prior cached-window-usage value is at least 20,000 tokens, the current value drops below 65% of that value, and the absolute drop is at least 10,000 tokens, the metrics logic treats the change as a compaction signal.
+- The local version does not include this heuristic and therefore has fewer signals for recognizing a sharp context-window usage drop when the normal compaction markers are absent.
+- Existing Request Analytics tests cover explicit compaction markers and cache anomaly summaries, but the inspected tests do not directly exercise this metrics-layer sharp-drop heuristic.
+
+**Semantic assessment:** likely a compaction-detection behavior difference. It may change whether the UI reports context usage as compacted after a large cache-window reset. Add positive/negative boundary tests for the 20,000-token floor, 65% ratio and 10,000-token absolute drop; verify against real Antigravity usage snapshots before adopting the upstream rule.
+
+### 15.2 `vendor/pulse-dashboard/sidecars/panel/store.mjs`
+
+Compared local Integration file (575 lines) with upstream commit `1d601c3a80e0` (600 lines).
+
+- 563 lines are identical.
+- The upstream implementation adds a `freshContext` option to `session()` and `snapshot()`, including pending-request coordination so a fresh-context request does not silently reuse an incompatible in-flight request.
+- Upstream passes the fresh-context intent through to the trajectory reader and applies the appropriate cooldown behavior.
+- Upstream also adds incremental trajectory reads using `lastStepCount` and `lastStepSig`, and recognizes an `unchanged` response to avoid reprocessing and rewriting an unchanged session.
+- The local version does not contain these branches. The inspected local tests include a general offline unchanged-steps write guard, but no direct assertions for the upstream `freshContext` request path or the incremental `unchanged` response contract.
+
+**Semantic assessment:** these are functional differences in data freshness, trajectory-read cost and persistence behavior. They are not automatically defects in the Thai Edition; confirm whether the current UI exposes or requires a fresh-context action, and whether the local reader protocol supports the upstream incremental request shape. Add contract tests before cherry-picking or reimplementing.
+
+### Pass C conclusion
+
+The semantic diff identifies three categories of behavior divergence across Pulse Dashboard and Periodic Picker: reduced-motion precedence, model-trigger lock hints, and context/trajectory freshness or compaction detection. These findings should be resolved against the actual Antigravity host contract and the Thai Edition's product requirements, not by blindly copying upstream. No vendor source was modified in this pass. All findings remain review items; provenance, runtime privacy, asset and legal gates remain **BLOCKED**.
