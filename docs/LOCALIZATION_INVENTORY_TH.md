@@ -1,17 +1,17 @@
 # Source-to-Localization Inventory — Obsidian Prism Thai Edition
 
-ตรวจสอบเมื่อ: 2026-11-27
+ตรวจสอบเมื่อ: 2026-11-30
 Branch: `integration/upstream-v1.0.8-beta.3`
 Upstream baseline: `41cc4817bf6da79688236f42905450bdf93f40b1`
 
 ## 1. Executive summary
 
-**สถานะ: เปิดภาษาไทยเป็นค่าเริ่มต้นของ Thai Edition แล้ว — UI dictionary แปลไทย 333/345 keys (96.5%)** อีก 12 รายการเป็นชื่อแบรนด์ ชื่อธีม ชื่อฟอนต์ และหน่วย/ตัวเลขที่คงรูปเดิมโดยตั้งใจ
+**สถานะ: เปิดภาษาไทยเป็นค่าเริ่มต้นของ Thai Edition แล้ว — source ปัจจุบันมี Thai values ครบ 345/345 UI keys** โดย Locale Validator ยืนยันว่า Thai values ต่างจาก English ครบ 345 keys; ยังต้องทำ human linguistic review และตรวจ UI strings นอก dictionary
 
 - ระบบ UI localization เดิมใช้ JavaScript table ใน `i18n-locales.js` ไม่ได้อ่าน `locales/*/messages.json`
 - ระบบ locale metadata และ runtime รองรับ 9 ภาษาแล้ว: `zh-CN`, `zh-TW`, `en`, `ja`, `ko`, `es`, `fr`, `de`, `th-TH`
-- `UI_TABLE` มี 345 message keys; มีคอลัมน์ภาษาไทยครบ 345 แถว โดยแปลเป็นไทย 333 keys (96.5%); อีก 12 keys คงชื่อแบรนด์/ชื่อธีม/ชื่อฟอนต์/หน่วยเป็นภาษาเดิม
-- `th-TH` ถูก normalize เป็นภาษาไทยแล้ว; UI keys ที่แปลแล้วจะแสดงไทย ส่วนคีย์ที่ยังไม่แปลใช้ English fallback เพื่อป้องกันข้อความว่าง
+- `UI_TABLE` มี 345 message keys; runtime เติม Thai values จาก `THAI_UI` ให้ครบ 345 unique keys; Locale Validator ตรวจว่าค่า index 8 ต่างจาก English index 2 ครบ 345 keys
+- `th-TH` ถูก normalize เป็นภาษาไทยแล้ว; source ปัจจุบันมีค่า Thai ครบทุก key ใน `UI_TABLE`; fallback English ยังคงเป็น safety net เมื่อเกิด key ที่ไม่มีค่า
 - Settings language selector, settings schema, CDP config validators และ tests รองรับ locale ที่ 9 (`th-TH`) แล้ว
 - Runtime มี early-boot locale slice 77 keys; เพิ่ม Thai แล้วและผ่าน Channel 1 size gate (546,914 bytes จากเพดาน 546,954 bytes)
 
@@ -20,7 +20,7 @@ Upstream baseline: `41cc4817bf6da79688236f42905450bdf93f40b1`
 | Layer | Source files | Current behavior | Thai work required |
 |---|---|---|---|
 | Language metadata | `i18n-core.js` | 9 language IDs, labels, normalization, Intl/HTML lang mapping | เพิ่ม `th-TH`, label `ไทย`, metadata และ aliases แล้ว |
-| Main UI dictionary | `i18n-locales.js` | `UI_TABLE` มี 345 keys × 9 locales; 333 keys แปลไทย อีก 12 keys เป็นชื่อแบรนด์/ชื่อธีม/ชื่อฟอนต์/หน่วย | เพิ่ม Thai table, formatters และ helper formats แล้ว |
+| Main UI dictionary | `i18n-locales.js` | `UI_TABLE` มี 345 keys × 9 locales; `THAI_UI` เติม Thai values ครบ 345 unique keys | เพิ่ม Thai table, formatters และ helper formats แล้ว; ยังต้อง human review |
 | Settings selector | `settings-panel.js` | Language options sourced from `i18nCore.LANG_OPTIONS` | เพิ่ม Thai option แล้ว; ค่าเริ่มต้น Thai Edition เป็น `th-TH` |
 | Settings schema | `settings-panel.js` | `language` allowlist มี 9 locales; default เป็น `th-TH` | เพิ่ม `th-TH`; ตั้งค่า default Thai Edition เป็น `th-TH` แล้ว |
 | Config transport | `cdp.js` | `language` and `lang` validators รองรับ 9 locales | เพิ่ม Thai ใน validators และ boot config paths แล้ว |
@@ -40,7 +40,7 @@ Upstream baseline: `41cc4817bf6da79688236f42905450bdf93f40b1`
 ## 3. Verified counts and behavior
 
 - `i18n-core.js`: 9 `LANG_OPTIONS`; Thai (`th-TH`) is listed with label `ไทย` and is the Thai Edition default.
-- `i18n-locales.js`: `LANG_IDS` = 9; `UI_TABLE` = 345 keys; all rows contain 9 non-empty strings; 333/345 Thai translations (96.5%); 12 brand/theme/font/unit labels intentionally retain canonical terms.
+- `i18n-locales.js`: `LANG_IDS` = 9; `UI_TABLE` = 345 keys; source arrays are initialized for the original 8 locales and then extended with `THAI_UI`; `THAI_UI` has 345 unique keys. CI validator confirms all 345 Thai values differ from English. This is structural coverage, not linguistic sign-off.
 - `getUiStrings()` returns 349 keys because it adds derived/helper strings beyond `UI_TABLE`.
 - `RUNTIME_UI_KEYS`: 77 keys used for the early boot slice.
 - `DICT_ROWS`: empty; `resolveLocaleBundle()` returns no DOM dictionary for `en` and only exposes the supported CJK bundles.
@@ -65,7 +65,7 @@ Upstream baseline: `41cc4817bf6da79688236f42905450bdf93f40b1`
 
 1. [x] กำหนด locale contract และ fallback policy สำหรับ Thai Edition.
 2. [x] เพิ่ม Thai normalization, metadata และ unit tests.
-3. [x] เพิ่ม locale ที่ 9; แปล 333/345 UI keys (96.5%); คง 12 brand/theme/font/unit labels ตามต้นฉบับ.
+3. [x] เพิ่ม locale ที่ 9; เติม Thai values ครบ 345/345 UI keys; คง technical identifiers และ product terms ตามความเหมาะสม.
 4. [x] เพิ่ม Thai ใน early-boot 77-key slice และ compact formatters; ผ่าน Channel 1 byte gate.
 5. [x] เพิ่ม Thai ใน Settings, config schema, CDP validators, Home Studio และ daemon.
 6. [x] เพิ่ม Thai ใน Usage Analytics, Storage Archive Workbench และ Pulse fallback; มี regression tests.
@@ -81,3 +81,13 @@ Upstream baseline: `41cc4817bf6da79688236f42905450bdf93f40b1`
 ## CI refresh — 2026-11-30
 
 - GitHub Actions CI matrix (2026-11-30, merge commit `f2b7ac7f84a8b91d472f5f3ecddc5bf4c039b1de`): Node.js 22 full test suite passed on Ubuntu 24.04, macOS 26 Intel, and Windows; CodeQL passed for JavaScript/TypeScript and GitHub Actions; Locale Validation passed. Workflow runs: CI `46364053300`, CodeQL `46364053235`, Locale Validation `46364053194`. This supersedes the earlier 2026-11-27 runner results noted below. GitHub macOS runner is Intel and does not replace native Apple Silicon or Antigravity host QA.
+
+
+## Audit refresh — 2026-11-30
+
+- The earlier 333/345 (96.5%) statement was stale and has been superseded by source inspection.
+- `THAI_UI` contains 345 unique keys. The runtime appends `THAI_UI[key] || row[2]` into locale index 8 for each `UI_TABLE` row.
+- Locale Validation run `46364053194` reported 345 keys × 9 locales and 345 Thai values different from English.
+- 23 property names occur more than once across the `THAI_UI` literal and its later `Object.assign` overrides. These may be intentional final wording overrides; they need a reviewer pass.
+- Structural completeness does not prove natural Thai, correct technical meaning, placeholder integrity in all dynamic contexts, or visual fit. Those remain open QA items.
+- License and vendor provenance findings are tracked in `docs/RELEASE_LICENSE_AUDIT_TH.md`.

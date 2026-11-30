@@ -340,6 +340,7 @@ obsidian-prism-th/
 - [แผนโครงการและ PRD](docs/PROJECT_PLAN_TH.md)
 - [แนวทางการแปลภาษาไทย](docs/LOCALIZATION_GUIDE_TH.md)
 - [บัญชีรายการ localization และ runtime](docs/LOCALIZATION_INVENTORY_TH.md)
+- [ตรวจสอบใบอนุญาตและที่มาของส่วนประกอบก่อน Release](docs/RELEASE_LICENSE_AUDIT_TH.md)
 - [แนวทางการมีส่วนร่วม](docs/CONTRIBUTING_TH.md)
 - [QA Checklist](docs/QA_CHECKLIST_TH.md)
 - [การตรวจสอบ upstream](docs/UPSTREAM_AUDIT_TH.md)
