@@ -865,7 +865,6 @@
     }
 
     // Dynamic host model list and real model enums (exclude Orchestrator / Claude / GPT-OSS).
-与真实模型枚举号（自动剔除 Orchestrator / Claude / GPT-OSS）
     function refreshLiveGeminiModels() {
       if (!host.store || typeof host.store.getState !== 'function') return;
       try {
