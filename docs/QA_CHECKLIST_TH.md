@@ -47,10 +47,12 @@
 - [ ] ยืนยัน Sessions / Database เดิมคงอยู่หลังติดตั้งและ rollback.
 - [ ] Thai typography, responsive layout, dialogs, tooltips และ notifications ผ่าน visual QA.
 
-**Latest Locale Validation:** `46369636879` (PASS) on candidate `f156f29eb6461ba63492f9de834f4cc494c461ce`. CI `46369636964` and CodeQL `46369636896` were in progress at the time of PR #11; verify final status before marking the latest candidate green.
+**Latest Locale Validation:** `46370010833` (PASS) on candidate `3ba7b5f1a48d01cf014f8a8fff8bdae5275480ac`. CI `46370010844` and CodeQL `46370010903` were in progress at the time of this update; verify final status before marking the latest candidate green.
 
 Automated CI success must not be interpreted as Host QA or Release approval.
 
+
+- [x] PR #11 vendor source lineage inventory (63 files; 19 exact blob matches, 44 unmatched) documented; legal classification of unmatched files remains open.
 
 ## Native Mac / host checks
 
