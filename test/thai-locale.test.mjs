@@ -124,16 +124,17 @@ test('Thai locale reaches independent vendor surfaces', async () => {
   assert.match(hostEnhancer, /'th-TH'/);
 });
 
+
 test('Thai locale reaches the Thought Translator settings workbench', () => {
   const thoughtUi = fs.readFileSync(new URL('../vendor/thought-translator/thought-settings-ui.js', import.meta.url), 'utf8');
-  const keyMatch = thoughtUi.match(/const WB_STR_KEYS\\s*=\\s*'([^']+)'/);
-  const thaiRowMatch = thoughtUi.match(/'th-TH': \\[\\s*'([^']+)'/);
+  const keyMatch = thoughtUi.match(/const WB_STR_KEYS\s*=\s*'([^']+)'/);
+  const thaiRowMatch = thoughtUi.match(/'th-TH': \[\s*'([^']+)'/);
   assert.ok(keyMatch, 'Thought Translator workbench string-key schema must exist');
   assert.ok(thaiRowMatch, 'Thought Translator must define a Thai workbench row');
   const keys = keyMatch[1].split('|');
   const values = thaiRowMatch[1].split('|');
   assert.equal(values.length, keys.length, 'Thai workbench values must cover every declared string key');
   assert.ok(values.every((value) => value.trim().length > 0), 'Thai workbench strings must not be empty');
-  assert.match(thoughtUi, /if \\/\\^th\\(\\?:-\\|\\$\\)\\/.test\\(s\\)\\s*\\|\\|\\s*s === 'thai'/);
-  assert.match(thoughtUi, /'th-TH': \\{\\s*titlesLabel: 'แปลชื่อบทสนทนาอัตโนมัติ'/);
+  assert.ok(thoughtUi.includes("if (/^th(?:-|$)/.test(s) || s === 'thai'"), 'Thai locale codes must normalize to th-TH');
+  assert.ok(thoughtUi.includes("'th-TH': {\n      titlesLabel: 'แปลชื่อบทสนทนาอัตโนมัติ'"), 'Thai diagnostics and title strings must be defined');
 });
