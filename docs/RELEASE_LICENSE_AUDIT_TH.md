@@ -827,4 +827,53 @@ Compared local Integration (1,117 lines; blob `a1a8c9848a1c1b203b2efb5d6d6a6e738
 
 ### Pass J conclusion
 
-Four more files have now received semantic review. Pass J records the Effort Slider's missing shared DOM-bus/cache optimizations, confirms Thai Effort Slider settings labels, documents the intentional full model-selector isolation choice, and identifies Swarm full-scan versus upstream dirty-batch behavior. Cumulative semantic review is now **33/43 history-backed files**, leaving **10/43**. No vendor source changed; this is engineering review only and does not grant provenance or license clearance.
+Four more files have now received semantic review. Pass J records the Effort Slider's missing shared DOM-bus/cache optimizations, confirms Thai Effort Slider settings labels, documents the intentional full model-selector isolation choice, and identifies Swarm full-scan versus upstream dirty-batch behavior. Cumulative semantic review was **33/43 history-backed files** at the end of Pass J, leaving 10/43 at that point. No vendor source changed; this is engineering review only and does not grant provenance or license clearance.
+
+
+## 23. Content-level semantic diff pass K — 2026-12-01
+
+This pass reviews four Periodic Picker UI, WebGL and asset modules against the exact upstream path commits in §11. No vendor source was changed.
+
+### 23.1 `vendor/periodic-picker/bento-ui.js`
+
+Compared local Integration (3,138 lines; blob `d3986a0122d6e2fa34e8de35c59dcdd15fbc39a3`) with upstream `7a2415d2bce0` (2,935 lines; blob `dab6e3206d5cf286361c1456838e1dcf3f368602`).
+
+- Local expands the bento theme engine and includes the CNC theme/radar/telemetry presentation and theme-profile helpers. The main UI construction and SVG safety helpers remain present.
+- Upstream defines `DRAG_SEL` and `RM_SEL` CSS selector groups for drag/reduced-motion styling; these identifiers are absent locally. Local retains a JavaScript `isReducedMotion()` resolver, so reduced-motion behavior is not wholly absent, but the CSS-specific selector behavior is not established by that helper alone.
+- The Periodic Picker suite has broad drag, motion, theme, teardown and GPU budget tests. A direct assertion that the removed CSS selectors' intended behavior is preserved by the local CSS/JS path was not identified.
+
+**Semantic assessment:** preserve the local theme additions. Verify drag selection and reduced-motion CSS behavior under OS preference, Prism motion=off and window blur; add a rendered CSS contract test if the selectors are intentionally replaced.
+
+### 23.2 `vendor/periodic-picker/keyboard-3d-gl.js`
+
+Compared local Integration (12,818 lines; blob `8c329eabeb05a720c4f73accfa0afc7a9788b9df`) with upstream `8b0230640ca4` (12,520 lines; blob `25a8255a919d829a3c96e6186905aafc80568cbf`).
+
+- The local renderer removes the upstream `GLSL_FRAME_GLOBALS_UBO` / frame uniform-buffer-object path and its associated buffer/program bookkeeping, and uses a different direct uniform update path. This is a material GPU submission architecture change, not a formatting-only diff.
+- Local also lacks upstream `SHADOW_DRAG_THROTTLE_MS` / `shadowDeferredByDrag` identifiers and several drag-settle / performance-mode bookkeeping variables. The local renderer still has target-FPS, shadow-dirty and 0fps sleep contracts, but the exact shadow workload during active chassis drag differs.
+- Existing Periodic Picker tests mock WebGL2 allocation, raycast picking, 5 shader programs, one 1024px shadow FBO, target-FPS throttling, static shadow skips, GPU resource disposal and 0fps idle. The inspected tests do not exercise a real GPU driver, context-loss/recovery behavior or comparative frame cost for UBO versus direct uniforms.
+
+**Semantic assessment:** this is a high-impact rendering/performance divergence. Do not infer that direct uniforms are faster or safer from mocked WebGL tests. Profile on the target Mac M4 browser/WebGL2 stack with the same model count, drag interaction, shadow pass and idle transitions; add a context-loss/recovery test and verify all GL resources are deleted on both normal destroy and context loss. Preserve the existing 5-10-4-5-1 resource budget.
+
+### 23.3 `vendor/periodic-picker/oled-cyber-screen.js`
+
+Compared local Integration (3,174 lines; blob `c41c`) with upstream `213935344a38` (3,077 lines; blob `a0d9`).
+
+- Local changes the OLED screen painter's internal cache/geometry helpers (including cached metrics and safe radius calculations) while retaining the public `createOledScreenPainter` entry point used by the renderer.
+- The existing Periodic Picker tests verify day/night WebP wallpaper routing, the 200ms transition, 0fps sleep and painter teardown. They also verify the 4-tier OLED effort capsule layout and pick geometry.
+- The inspected tests do not directly exercise cache invalidation across DPR/theme/resize changes or prove that the cached geometry is released on repeated mount/destroy cycles.
+
+**Semantic assessment:** the refactor appears aimed at rendering efficiency and geometry safety, but verify cache invalidation on DPR, theme, size and mode changes. Add repeated mount/destroy and resize/theme-switch tests to ensure cached references do not retain old canvases or stale bounds.
+
+### 23.4 `vendor/periodic-picker/pbr-grain-assets.js`
+
+Compared local Integration (138 lines; blob `d7a9`) with upstream `213935344a38` (135 lines; blob `3ab5`).
+
+- This is a static asset/data module rather than a behavior-only source file. The local blob differs materially in payload size (304,925 bytes versus 280,436 bytes) and changes the environment texture dimension constant from the upstream `METAL_ENV_WIDTH` to local `ENV_H` while retaining the expected `ENV_W` / `ENV_H` data contract.
+- The Periodic Picker tests verify decoded grain dimensions, 128×64 RGB environment texture length (24,576 bytes), wallpaper/novelty key sets, SVG path payload shape and absence of C2PA/JUMBF/EXIF metadata in embedded WebP assets.
+- Those tests establish structural and metadata properties, not the origin, authorship or redistribution rights of the changed texture, WebP banners and vector paths.
+
+**Semantic assessment:** retain the structural tests, but add this asset blob to the per-asset provenance matrix with source/creation record, author, source license or original-work declaration, and shipped bundle mapping. A metadata-free WebP is not automatically an original or license-cleared asset.
+
+### Pass K conclusion
+
+Four more files have now received semantic review. Pass K records the bento CSS selector differences, a material WebGL uniform/shadow scheduling change requiring Mac M4 profiling, OLED painter cache changes requiring lifecycle validation, and a materially changed embedded asset payload requiring explicit provenance. Cumulative semantic review is now **37/43 history-backed files**, leaving **6/43**. No vendor source changed. Asset rights and GPU host validation remain **BLOCKED**.
