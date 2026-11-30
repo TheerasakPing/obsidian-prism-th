@@ -99,6 +99,59 @@
     ],
   };
 
+  const CHAT_STARTER_CHIPS_TH = {
+    pure: [
+      { label: 'ปรับสำนวน', prompt: 'ช่วยปรับข้อความต่อไปนี้ให้ชัดเจนและเป็นธรรมชาติ:\\n' },
+      { label: 'ค้นข้อมูลล่าสุด', prompt: 'ช่วยค้นหาข้อมูลล่าสุดจากเว็บและสรุปประเด็นสำคัญ:' },
+      { label: 'อธิบายแนวคิด', prompt: 'ช่วยอธิบายเรื่องนี้ด้วยภาษาง่าย ๆ พร้อมตัวอย่างในชีวิตประจำวัน:' },
+      { label: 'สร้างภาพประกอบ', prompt: 'ช่วยสร้างภาพประกอบตามเนื้อหาและสไตล์ต่อไปนี้:' },
+    ],
+    spark: [
+      { label: 'จัดระเบียบโฟลเดอร์', prompt: 'ช่วยตรวจดูไฟล์ในโฟลเดอร์งานปัจจุบัน แล้วจัดทำรายการไฟล์และข้อเสนอแนะในการจัดหมวดหมู่' },
+      { label: 'สรุปเอกสาร', prompt: 'ช่วยอ่านเอกสารหลักในโฟลเดอร์นี้ แล้วสรุปข้อค้นพบสำคัญและรายการงานที่ต้องทำ' },
+      { label: 'ตั้งเตือนนัดหมาย', prompt: 'ช่วยจัดกำหนดการหรือตั้งตัวเตือนสำหรับ:' },
+      { label: 'ร่างเอกสาร', prompt: 'ช่วยร่างเอกสารในโฟลเดอร์งานนี้ โดยใช้หัวข้อ:' },
+    ],
+  };
+
+  const SIDEBAR_TH = {
+    purePlaceholder: 'ถามอะไรดี…',
+    sparkPlaceholder: 'มอบหมายงานที่ต้องการให้ช่วย…',
+    searchChats: 'ค้นหาแชต…',
+    batchManage: 'เลือกหลายรายการเพื่อจัดการ',
+    batchCount: 'เลือกแล้ว {n} รายการ',
+    exitBatch: 'ออกจากโหมดเลือกหลายรายการ',
+    move: 'ย้าย',
+    archive: 'เก็บถาวร',
+    delete: 'ลบ',
+    batchMoveTo: 'ย้ายแชต {n} รายการไปที่',
+    pureRoot: 'โฟลเดอร์หลัก Pure',
+    deleteChatsTitle: 'ลบแชต {n} รายการอย่างถาวร',
+    deleteChatsBody: 'แชตและข้อความที่เลือกจะถูกลบถาวร (ข้ามแชตที่กำลังทำงาน) และไม่สามารถกู้คืนได้',
+    cancel: 'ยกเลิก',
+    permanentDelete: 'ลบถาวร ({n})',
+    capabilities: 'ความสามารถและส่วนขยาย',
+    renamePlaceholder: 'ป้อนชื่อใหม่…',
+    save: 'บันทึก',
+    pinDrop: 'ลากมาวางที่นี่เพื่อปักหมุด',
+    pinnedToast: 'ปักหมุดแชตแล้ว',
+    createFolderPlaceholder: 'ป้อนชื่อโฟลเดอร์แล้วกด Enter เพื่อสร้าง…',
+    pinned: 'ปักหมุด',
+    today: 'วันนี้',
+    yesterday: 'เมื่อวาน',
+    week: '7 วันล่าสุด',
+    earlier: 'ก่อนหน้านี้',
+    createWorkspaceFolder: 'สร้างโฟลเดอร์งานใหม่',
+    createSparkFolderPlaceholder: 'ป้อนชื่อโฟลเดอร์งานแล้วกด Enter เพื่อสร้าง…',
+    workFolder: 'โฟลเดอร์งาน',
+    sharedProtected: 'โฟลเดอร์ที่แชร์ · ป้องกันแล้ว',
+    safeProtection: 'พื้นที่ปลอดภัย',
+    attachmentPrefix: 'ไฟล์แนบ',
+    capabilityPrompt: 'ความสามารถที่ใช้ได้ในเซสชันนี้: {capabilities} โปรดตอบให้ตรงประเด็น ชัดเจน และจริงใจ ห้ามอ้างว่าใช้เครื่องมือที่ยังไม่ได้เปิดใช้งาน',
+    sandboxPrompt: 'ความสามารถที่ใช้ได้ในเซสชันนี้: {capabilities} {safety} โปรดตอบให้ตรงประเด็น ชัดเจน และจริงใจ ห้ามอ้างว่าใช้เครื่องมือที่ยังไม่ได้เปิดใช้งาน',
+    sandboxSafety: 'เปิดโหมดการยืนยันความปลอดภัยแล้ว ต้องขอความยินยอมก่อนดำเนินการที่มีความเสี่ยงสูง',
+  };
+
   const CHAT_PULSE_MINIMAL_STYLE_ID = 'ag-prism-chat-pulse-minimal-css';
   const CHAT_PULSE_MINIMAL_SHADOW_CSS = [
     ':host([data-ag-chat-minimal="1"]){z-index:80!important;opacity:1!important}',
@@ -120,6 +173,7 @@
     {
       id: 'Gemini 4 Neon',
       desc: '日常主力 · 适合大多数深度思考与复杂问答',
+      descTh: 'โมเดลหลักสำหรับงานทั่วไป เหมาะกับการคิดวิเคราะห์และคำถามที่ซับซ้อน',
       descEn: 'For most deep reasoning and complex questions',
       efforts: ['Low', 'Medium', 'High', 'XHigh'],
       defaultEffort: 'High',
@@ -127,6 +181,7 @@
     {
       id: 'Gemini 4 Carbon',
       desc: '高难度推理 · 适合复杂分析与长文写作',
+      descTh: 'เหมาะกับการให้เหตุผลระดับสูง การวิเคราะห์ซับซ้อน และการเขียนเนื้อหาขนาดยาว',
       descEn: 'For complex analysis and long-form tasks',
       efforts: ['Low', 'Medium', 'High'],
       defaultEffort: 'High',
@@ -134,6 +189,7 @@
     {
       id: 'Gemini 4 Argon',
       desc: '均衡稳健 · 适合综合分析与多步整理',
+      descTh: 'สมดุลและเสถียร เหมาะกับการวิเคราะห์ภาพรวมและงานหลายขั้นตอน',
       descEn: 'Balanced model for multi-step analysis',
       efforts: ['Low', 'Medium', 'High'],
       defaultEffort: 'High',
@@ -141,6 +197,7 @@
     {
       id: 'Gemini 4 Hydrogen',
       desc: '快速响应 · 兼顾响应速度与回答质量',
+      descTh: 'ตอบสนองรวดเร็ว โดยยังคงคุณภาพของคำตอบ',
       descEn: 'Fast and efficient for everyday tasks',
       efforts: ['Low', 'Medium', 'High', 'XHigh'],
       defaultEffort: 'High',
@@ -148,6 +205,7 @@
     {
       id: 'Gemini 3.8 Flash',
       desc: '轻快高效 · 适合日常问答与资料速读',
+      descTh: 'เบาและรวดเร็ว เหมาะกับคำถามทั่วไปและการอ่านข้อมูลอย่างรวดเร็ว',
       descEn: 'Lightweight and fast for daily Q&A and reading',
       efforts: ['Low', 'Medium', 'High'],
       defaultEffort: 'Medium',
@@ -157,10 +215,10 @@
   const MODEL_DESC_BY_ID = new Map(DEFAULT_GEMINI_MODELS.map((m) => [m.id.toLowerCase(), m]));
 
   const CHAT_EFFORT_TIERS = [
-    { id: 'Low', label: '低', fullLabel: '低 Low' },
-    { id: 'Medium', label: '中', fullLabel: '中 Medium' },
-    { id: 'High', label: '高', fullLabel: '高 High' },
-    { id: 'XHigh', label: '极高', fullLabel: '极高 XHigh' },
+    { id: 'Low', label: '低', fullLabel: '低 Low', labelTh: 'ต่ำ', fullLabelTh: 'ต่ำ Low' },
+    { id: 'Medium', label: '中', fullLabel: '中 Medium', labelTh: 'ปานกลาง', fullLabelTh: 'ปานกลาง Medium' },
+    { id: 'High', label: '高', fullLabel: '高 High', labelTh: 'สูง', fullLabelTh: 'สูง High' },
+    { id: 'XHigh', label: '极高', fullLabel: '极高 XHigh', labelTh: 'สูงมาก', fullLabelTh: 'สูงมาก XHigh' },
   ];
 
   const EFFORT_RANK = { Low: 0, Medium: 1, High: 2, XHigh: 3 };
@@ -191,6 +249,11 @@
       eyeUser: ['こんにちは、{user}さん', 'おかえりなさい、{user}さん'],
       eyeAnon: ['こんにちは', 'おかえりなさい', 'いつでも始められます'],
       heads: ['今日は何をお手伝いしましょうか？', 'どこから始めましょうか？', 'どんなアイデアでも気軽にどうぞ。'],
+    },
+    'th-TH': {
+      eyeUser: ['สวัสดี {user}', 'ยินดีต้อนรับกลับ {user}', 'ดีใจที่ได้พบกันอีก {user}'],
+      eyeAnon: ['สวัสดี', 'ยินดีต้อนรับกลับ', 'พร้อมเริ่มแล้ว'],
+      heads: ['วันนี้อยากให้ช่วยเรื่องอะไร?', 'อยากเริ่มจากตรงไหน?', 'มีไอเดียอะไรที่อยากลองทำไหม?'],
     },
   };
 
@@ -551,6 +614,7 @@
     const s = String(raw || 'zh-CN').trim().toLowerCase();
     if (s === 'zh-tw' || s === 'zh-hk' || s === 'zh-hant') return 'zh-TW';
     if (s === 'yue' || s === 'zh-yue') return 'yue';
+    if (s.startsWith('th')) return 'th-TH';
     if (s.startsWith('ja')) return 'ja';
     if (s.startsWith('en')) return 'en';
     return 'zh-CN';
