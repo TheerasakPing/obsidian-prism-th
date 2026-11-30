@@ -338,8 +338,8 @@ The boundary scan shows both small and very large divergence regions. Examples w
 
 ### Required next steps
 
-1. Resolve the nine fetch gaps against the upstream Git tree and raw blob endpoints.
-2. Generate full unified diffs for all 43 history-backed files against the correct upstream revision, not merely the latest same-path commit if a later commit is not the actual import source.
+1. The 43 history-backed paths have content-level upstream comparisons. One path, `vendor/pulse-dashboard/sidecars/panel/request-analytics.mjs`, has no same-path history and no corresponding file in the pinned upstream tree; review its local source history and authorship independently rather than treating it as an upstream fetch gap.
+2. Complete full semantic diffs for the remaining 38 of 43 history-backed files against the correct upstream revision, not merely the latest same-path commit if a later commit is not the actual import source. Focused full line-level semantic reviews are now recorded for `periodic-picker/audio-fx.js`, `periodic-picker/host-bridge.js`, `pulse-dashboard/sidecars/panel/metrics.mjs`, and `pulse-dashboard/sidecars/panel/store.mjs` (§§14–15), with the inline-widget helper reviewed separately in §13.
 3. Review each diff for functional changes, copied code, notices, license headers, and attribution.
 4. Review the no-history `request-analytics.mjs` independently for design/source references and author evidence.
 5. Keep asset and license release gates blocked until complete review and notice verification.
