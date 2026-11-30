@@ -271,7 +271,7 @@ Fetched the UTF-8 contents of the local Integration snapshot (`integration/upstr
 
 **Important limitation:** the leading/trailing-line scan is a boundary diagnostic, not a full unified diff and not a count of all changed lines. It does not align identical blocks that occur in the middle of files. Therefore it must not be interpreted as a patch-size estimate, a code-origin conclusion, or a license decision. It is useful for prioritizing full semantic diffs.
 
-### Files fetched and compared (38)
+### Files fetched and compared (43)
 
 | Path | Local lines | Upstream lines | Identical prefix | Identical suffix | Upstream path commit |
 |---|---:|---:|---:|---:|---|
@@ -295,11 +295,16 @@ Fetched the UTF-8 contents of the local Integration snapshot (`integration/upstr
 | `vendor/prompt-suggester/suggester-client.js` | 1409 | 1327 | 0 | 124 | `1414a50fbd0d` |
 | `vendor/prompt-suggester/suggester-service.mjs` | 1006 | 1004 | 0 | 617 | `14895f07661d` |
 | `vendor/prompt-suggester/suggester-settings-ui.js` | 1077 | 1008 | 0 | 56 | `14895f07661d` |
+| `vendor/pulse-dashboard/compat/inline-widget.cjs` | 1547 | 1545 | 19 | 1524 | `b8ef5a6d2c7a` (parent `50712e017489`) |
+| `vendor/pulse-dashboard/compat/runtime-ui.mjs` | 367 | 367 | 367 | 0 | `b8ef5a6d2c7a` (parent `50712e017489`) |
+| `vendor/pulse-dashboard/compat/usage-ui.cjs` | 434 | 400 | 29 | 140 | `b8ef5a6d2c7a` (parent `50712e017489`) |
 | `vendor/pulse-dashboard/inline-fallback.js` | 1319 | 868 | 0 | 2 | `c292d1b48ba5` |
 | `vendor/pulse-dashboard/sidecars/panel/client.mjs` | 710 | 796 | 10 | 17 | `2fff38f75adf` |
 | `vendor/pulse-dashboard/sidecars/panel/discovery.mjs` | 468 | 391 | 2 | 64 | `24203f68d0d1` |
+| `vendor/pulse-dashboard/sidecars/panel/format.mjs` | 30 | 30 | 30 | 0 | `b8ef5a6d2c7a` (parent `50712e017489`) |
 | `vendor/pulse-dashboard/sidecars/panel/metrics.mjs` | 593 | 600 | 289 | 295 | `0e7ceaf999b7` |
 | `vendor/pulse-dashboard/sidecars/panel/renderer-rpc-adapter.mjs` | 1495 | 1450 | 4 | 2 | `1d601c3a80e0` |
+| `vendor/pulse-dashboard/sidecars/panel/sdk.mjs` | 135 | 135 | 135 | 0 | `b8ef5a6d2c7a` (parent `50712e017489`) |
 | `vendor/pulse-dashboard/sidecars/panel/store.mjs` | 575 | 600 | 402 | 18 | `1d601c3a80e0` |
 | `vendor/pulse-dashboard/sidecars/panel/trajectory-reader.mjs` | 150 | 156 | 16 | 71 | `0e7ceaf999b7` |
 | `vendor/pulse-dashboard/sidecars/panel/usage-disk-worker.mjs` | 116 | 114 | 9 | 4 | `4531d6f43747` |
@@ -314,21 +319,15 @@ Fetched the UTF-8 contents of the local Integration snapshot (`integration/upstr
 | `vendor/wallpaper/wallpaper-service.mjs` | 1796 | 1717 | 0 | 366 | `e0115147c80b` |
 | `vendor/wallpaper/wallpaper-settings-ui.js` | 653 | 365 | 0 | 2 | `e0115147c80b` |
 
-### Remaining content fetch gaps
+### Remaining content fetch gap
 
-Six files were not included in pass A:
+One path remains without a content-level upstream comparison:
 
-- `vendor/host-i18n/zh-CN.json`
-- `vendor/omni-viewer/omni-client.js`
-- `vendor/pulse-dashboard/compat/inline-widget.cjs`
-- `vendor/pulse-dashboard/compat/runtime-ui.mjs`
-- `vendor/pulse-dashboard/compat/usage-ui.cjs`
-- `vendor/pulse-dashboard/sidecars/panel/discovery.mjs`
-- `vendor/pulse-dashboard/sidecars/panel/format.mjs`
-- `vendor/pulse-dashboard/sidecars/panel/sdk.mjs`
-- `vendor/pulse-dashboard/sidecars/panel/request-analytics.mjs`
+- `vendor/pulse-dashboard/sidecars/panel/request-analytics.mjs`: no same-path history entry exists in the pinned upstream history query, and the path is absent from the pinned upstream tree. Local history shows its introduction in commit `f2b7ac7f84a8b91d472f5f3ecddc5bf4c039b1de`. This is not proof of original authorship; review its complete local history, source references, and implementation independently.
 
-The three `pulse-dashboard/compat/*` paths plus `format.mjs` and `sdk.mjs` returned GitHub Contents API 404 when fetched at the pinned upstream snapshot/path commit even though path-history queries returned entries. This inconsistency must be resolved using the upstream tree/blob API before drawing any content conclusions. `request-analytics.mjs` remains the one path with no same-path upstream history hit. The two other files above have not yet been fetched in this pass.
+Five Pulse Dashboard paths (`compat/inline-widget.cjs`, `compat/runtime-ui.mjs`, `compat/usage-ui.cjs`, `sidecars/panel/format.mjs`, and `sidecars/panel/sdk.mjs`) were removed by upstream commit `b8ef5a6d2c7a1bc9ab6d5a673a45ba68f4b45808`. The contents were therefore compared against its parent `50712e0174890f77da9a673dfa0a0195eed61473`, the immediately preceding upstream snapshot where those paths existed. This resolved the earlier Contents API 404 rather than treating the paths as unknown.
+
+Three of those five files (`runtime-ui.mjs`, `format.mjs`, and `sdk.mjs`) are exact local/upstream blob matches at that parent commit. `inline-widget.cjs` has a small boundary divergence (19 leading and 1,524 trailing identical lines); `usage-ui.cjs` has a larger divergence (29 leading and 140 trailing identical lines). Full semantic review remains required.
 
 ### Triage
 
