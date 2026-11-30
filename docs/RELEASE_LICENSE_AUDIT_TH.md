@@ -482,3 +482,55 @@ Compared local Integration file (575 lines) with upstream commit `1d601c3a80e0` 
 ### Pass C conclusion
 
 The semantic diff identifies three categories of behavior divergence across Pulse Dashboard and Periodic Picker: reduced-motion precedence, model-trigger lock hints, and context/trajectory freshness or compaction detection. These findings should be resolved against the actual Antigravity host contract and the Thai Edition's product requirements, not by blindly copying upstream. No vendor source was modified in this pass. All findings remain review items; provenance, runtime privacy, asset and legal gates remain **BLOCKED**.
+
+
+## 16. Semantic diff pass D — high-divergence host, picker, translator and wallpaper modules
+
+This pass compared the current Integration snapshots with the exact same-path upstream history commits recorded in §11. Full line-level LCS alignment was used to locate shared blocks; line counts and LCS matches are diagnostics only, not a measure of authorship or legal status. The source files were not modified.
+
+### 16.1 `vendor/host-i18n/host-i18n-runtime.js`
+
+Compared local Integration (4,060 lines) with upstream `f9d38654f12d` (3,070 lines).
+
+- The files share only 16 exact lines under the line-level alignment. This is a major rearchitecture; the raw match count must not be interpreted as “only 16 lines of upstream code” because refactoring, renaming and formatting can defeat line alignment.
+- The local runtime explicitly describes four-layer external-localization yielding, a delayed recheck/conflict circuit breaker, reversible `destroy()` using WeakMap snapshots, and Prism-owned UI isolation. The source includes dedicated rollback routines and an `off`-mode sidebar-chrome restoration path.
+- The compared upstream runtime has a different detection/scan structure, including model-panel and step-path isolation helpers, Chrome-control matching, performance-mode scheduling and a different mutation/rollback pipeline.
+- Local `test/host-i18n.test.mjs` contains targeted tests for lossless `destroy()`, ping-pong conflict breaking, yielded/off state and dynamic attribute restoration. This is useful local evidence, but it does not establish parity with upstream or prove the four-layer behavior against a real Antigravity host.
+
+**Semantic assessment:** treat this as a substantial fork/rearchitecture rather than a small patch. Preserve a function-level design map and identify which upstream MIT dictionary/DOM-localization material remains in the implementation. Require tests for every host ownership boundary, mode transition, rollback conflict and external-localization layer, plus real-host validation. The MIT attribution currently present in the file header is relevant evidence but is not a substitute for a complete source and notice review.
+
+### 16.2 `vendor/periodic-picker/periodic-picker.js`
+
+Compared local Integration (6,931 lines) with upstream `6665ab6b2db4` (6,269 lines).
+
+- The line-level alignment matched 5,557 lines. The local file is a heavily expanded controller/orchestrator shell and resolves seven sibling modules.
+- The upstream revision includes optional integration points for `__agPeriodicOrchLiveBadge` and `__agPeriodicI18n9Loc`; these identifiers and the associated resolver paths are absent from the local file.
+- The upstream controller also contains named helpers for live orchestrator badge resolution, ultra-performance cache reset, standby-renderer disposal/reclaim and drawer-transition cleanup. Those exact helpers are absent from the local controller. The local version has its own lifecycle/cache-release implementation, so absence of the same helper names does not alone prove missing functionality.
+- Local `test/periodic-picker.test.mjs` has extensive lifecycle and teardown coverage, including timers, rAF, observers, listeners and cache release. The inspected test file does not explicitly cover the two upstream optional integration contracts above.
+
+**Semantic assessment:** validate whether live orchestrator badge and 9-locale localization integrations are intentionally excluded or have been replaced elsewhere in the modular sibling architecture. Add contract tests for the intended fallback when those optional modules are unavailable, and compare controller-level cleanup behavior under repeated open/close/destroy cycles. Do not copy upstream helpers without reconciling ownership with the local sibling modules.
+
+### 16.3 `vendor/thought-translator/thought-client.js`
+
+Compared local Integration (4,314 lines) with upstream `54aa25cb0061` (3,874 lines).
+
+- The local file has additional failure-message and trigger-badge helper functions and a local container-collection helper.
+- The upstream revision explicitly maps the `mt_ratelimit` reason to dedicated error and badge text indices (23 and 24). The local `ERR_REASON_IDX` and `BADGE_REASON_IDX` maps include proxy, ratelimit, auth, timeout, offline and generic, but do not include `mt_ratelimit`.
+- The upstream revision also contains a set of named failure-cooldown, panel-retry and scan-slicing helpers that are not present under those names in the local source. The local client may implement equivalent logic under different names; a name-only comparison is not sufficient to conclude those behaviors are absent.
+- The inspected local translator test file did not contain a direct `mt_ratelimit` assertion.
+
+**Semantic assessment:** this is a concrete error-classification divergence. Confirm whether the local service/host can emit `mt_ratelimit`; if yes, add a regression test that verifies both the visible error and trigger badge, and map it to an intentional localized message. Also trace the upstream cooldown/retry/scan-slicing behavior to local equivalents before deciding whether any scheduling safeguards were lost.
+
+### 16.4 `vendor/wallpaper/wallpaper-settings-ui.js`
+
+Compared local Integration (653 lines) with upstream `e0115147c80b` (365 lines).
+
+- The local UI has a substantially expanded five-locale settings/runtime presentation and explicit handle teardown. The local `destroy()` unsubscribes, removes the card and clears the slot handle.
+- The upstream revision exposes a conversation-area overlay control (`convOverlay`), computes a theme-dependent default through `isLightTheme()` / `defaultConvOverlay()`, and binds that control into the UI state. The local settings UI contains no `convOverlay` control or binding, although its state still carries `convOverlay: null`.
+- The local wallpaper test suite has broad client, security and teardown coverage; the inspected tests did not contain a direct assertion for the upstream conversation-overlay setting.
+
+**Semantic assessment:** confirm whether conversation-area overlay control was intentionally removed from the Thai Edition UI or whether this is an incomplete migration. If intentionally removed, remove or document the unused state contract and ensure the wallpaper client applies a safe default. If retained as a requirement, add a localized control and persistence/render tests, including light/dark theme defaults.
+
+### Pass D conclusion
+
+This pass identifies one conditional error-classification gap (`mt_ratelimit`), one removed wallpaper UI capability (`convOverlay`), two optional Periodic Picker integrations that need explicit product-contract decisions, and a major Host I18n rearchitecture requiring stronger provenance mapping. These are engineering review findings, not proof of defects or license compliance. No vendor source was changed. The remaining semantic review count is now 34 of 43 history-backed files (after the four Pass D reviews, four §14–15 reviews and the §13 inline-widget review). Provenance, embedded-asset rights, legal review and runtime privacy gates remain **BLOCKED**.
