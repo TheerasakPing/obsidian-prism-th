@@ -55,7 +55,7 @@ find /tmp/Obsidian-Prism-M4-QA.app/Contents -type f -perm -111 -exec file {} \;
 
 - [ ] ยืนยัน executable หลักและ native helpers เป็น arm64
 - [ ] ตรวจ bundle identifier, version, plist และ code-signature
-- [ ] เปิดแอป build ชั่วคราวได้โดยไม่กระทบ plugin/profile เดิม (หาก app เป็น installer/launcher ให้ตรวจตามพฤติกรรมจริงและหยุดก่อน deploy)
+- [ ] ตรวจ bundle structure และ helper binaries โดยยังไม่ launch installer/launcher; อย่าเปิดแอปที่อาจเปลี่ยน plugin/profile ก่อนทำ backup ในขั้นตอน 3
 
 ## 3. Backup before touching the real host
 
