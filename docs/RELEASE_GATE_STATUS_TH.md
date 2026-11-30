@@ -3,24 +3,26 @@
 ตรวจสอบล่าสุด: 2026-11-30  
 Repository: `TheerasakPing/obsidian-prism-th`  
 Integration branch: `integration/upstream-v1.0.8-beta.3`  
-Candidate commit ที่ตรวจ CI: `ad5f82349e9cc754d4e24aa46b5b9b565dc2ea86`
+Latest Integration candidate: `3ba7b5f1a48d01cf014f8a8fff8bdae5275480ac`
 
 > เอกสารนี้เป็น engineering status snapshot ไม่ใช่การรับรองทางกฎหมายหรือการอนุมัติ Release
 
-## 1. Automated checks — candidate ad5f823
+> ขั้นตอนทดสอบ Apple Silicon และ Antigravity จริงอยู่ใน [Mac / Host QA Checklist](./MAC_HOST_QA_CHECKLIST_TH.md).
+
+## 1. Automated checks — latest candidate 3ba7b5f
 
 | Check | Run | ผลล่าสุด |
 |---|---:|---|
-| Locale Validation | `46367069788` | PASS |
-| CodeQL — Actions | `46367069748` | PASS |
-| CodeQL — JavaScript/TypeScript | `46367069748` | PASS |
-| CI — Ubuntu 24.04 / Node 22 | `46367069772` | PASS |
-| CI — Windows / Node 22 | `46367069772` | PASS |
-| CI — macOS 26 Intel / Node 22 | `46367069772` | PASS |
+| Locale Validation | `46370010833` | PASS |
+| CodeQL — Actions | `46370010903` | PASS |
+| CodeQL — JavaScript/TypeScript | `46370010903` | RUNNING ณ เวลาตรวจ |
+| CI — Ubuntu 24.04 / Node 22 | `46370010844` | RUNNING ณ เวลาตรวจ |
+| CI — Windows / Node 22 | `46370010844` | RUNNING ณ เวลาตรวจ |
+| CI — macOS 26 Intel / Node 22 | `46370010844` | RUNNING ณ เวลาตรวจ |
 
-CI matrix บน Ubuntu 24.04, macOS 26 Intel และ Windows จบเป็น PASS ครบแล้ว. GitHub macOS Intel runner ไม่ใช่ native Apple Silicon validation.
+Locale Validation ผ่านบน latest candidate. CI matrix และ CodeQL JavaScript/TypeScript ยังทำงานอยู่; ต้องตรวจผลสุดท้ายก่อนระบุว่า candidate ผ่านครบ. GitHub macOS Intel runner ไม่ใช่ native Apple Silicon validation.
 
-หมายเหตุ: workflow `ci.yml` และ `codeql.yml` ตั้ง `pull_request.branches` ไว้เฉพาะ `main`/`master`; PR #7 ซึ่ง target Integration จึงไม่มี workflow run ของตัวเองในขณะนี้. หลักฐาน CI ข้างต้นเป็นของ integration candidate ที่ถูกทดสอบผ่าน PR #1 ซึ่ง target `main` ไม่ใช่ผลทดสอบเฉพาะ PR #7.
+
 
 ## 2. Changes already integrated
 
@@ -29,6 +31,11 @@ CI matrix บน Ubuntu 24.04, macOS 26 Intel และ Windows จบเป็�
 - PR #4: ปรับ Thai coverage และเพิ่ม license audit inventory — merged.
 - PR #5: กำหนด `i18n-locales.js` (`UI_TABLE` + `THAI_UI`) เป็น canonical runtime source สำหรับ beta.3 — merged.
 - PR #6: เพิ่ม regression check ให้ Thai interpolation placeholders ตรงกับ English — merged.
+- PR #7: แก้ GPL/MIT notice grouping และเพิ่ม release-gate/source-lineage evidence — merged.
+- PR #8: แก้ Mascot Stage canvas aria-label ให้เปลี่ยนตาม locale — merged.
+- PR #9: ปรับคำแปล Thai dashboard/cache/quota/Thought/Omni พร้อม regression assertions — merged.
+- PR #10: เพิ่ม Thai Prompt Suggester และ Omni Workbench key/placeholder parity tests — merged.
+- PR #11: เพิ่ม recursive vendor-tree blob inventory 63 files (19 exact matches, 44 non-matches) — merged.
 - PR #1 (Integration → main) ยังคงเปิดอยู่และยังไม่อนุมัติให้ merge.
 
 ## 3. License notice consistency finding
@@ -82,6 +89,13 @@ Repository inventory แสดง vendor directories ที่ยังต้อ
 - Installer, upgrade, uninstall และ rollback lifecycle
 - ยืนยันว่า profile, database และ sessions เดิมคงอยู่
 - ตรวจ runtime logs และ diagnostics โดยไม่ใช้ mock data
+
+## 6A. Non-Mac external sign-offs
+
+งานที่ไม่ต้องใช้ Mac แต่ยังไม่สามารถปิดด้วย automated tooling:
+- Native Thai reviewer ต้อง sign-off คำแปล 345 keys และ 23 override keys; model-assisted review เป็นเพียงการปรับแก้เบื้องต้น.
+- ผู้รับผิดชอบ legal/license ต้องยืนยัน asset rights, GPL corresponding source, SBOM/build tools และ release-bundle notices.
+- Full repository-wide hard-coded UI audit ยังเปิดอยู่; spot check ของไฟล์หลักไม่ใช่ complete scan.
 
 ## 7. Release decision
 
