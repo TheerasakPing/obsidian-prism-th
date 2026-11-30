@@ -3,24 +3,24 @@
 ตรวจสอบล่าสุด: 2026-11-30  
 Repository: `TheerasakPing/obsidian-prism-th`  
 Integration branch: `integration/upstream-v1.0.8-beta.3`  
-Candidate commit ที่ตรวจ CI: `ad5f82349e9cc754d4e24aa46b5b9b565dc2ea86`
+Latest Integration candidate: `d96b1cc8057704c3aff2d5309419f0d2aa77273f`
 
 > เอกสารนี้เป็น engineering status snapshot ไม่ใช่การรับรองทางกฎหมายหรือการอนุมัติ Release
 
-## 1. Automated checks — candidate ad5f823
+## 1. Automated checks — latest candidate d96b1cc
 
 | Check | Run | ผลล่าสุด |
 |---|---:|---|
-| Locale Validation | `46367069788` | PASS |
-| CodeQL — Actions | `46367069748` | PASS |
-| CodeQL — JavaScript/TypeScript | `46367069748` | PASS |
-| CI — Ubuntu 24.04 / Node 22 | `46367069772` | PASS |
-| CI — Windows / Node 22 | `46367069772` | PASS |
-| CI — macOS 26 Intel / Node 22 | `46367069772` | PASS |
+| Locale Validation | `46369439095` | PASS |
+| CodeQL — Actions | `46369439296` | PASS |
+| CodeQL — JavaScript/TypeScript | `46369439296` | RUNNING ณ เวลาตรวจ |
+| CI — Ubuntu 24.04 / Node 22 | `46369439093` | RUNNING ณ เวลาตรวจ |
+| CI — Windows / Node 22 | `46369439093` | RUNNING ณ เวลาตรวจ |
+| CI — macOS 26 Intel / Node 22 | `46369439093` | RUNNING ณ เวลาตรวจ |
 
-CI matrix บน Ubuntu 24.04, macOS 26 Intel และ Windows จบเป็น PASS ครบแล้ว. GitHub macOS Intel runner ไม่ใช่ native Apple Silicon validation.
+Locale Validation ผ่านบน latest candidate หลัง PR #8 และ #9. CI และ CodeQL JavaScript/TypeScript ยังทำงานอยู่ ณ เวลาปรับปรุงเอกสาร; ห้ามนำผล PASS จาก candidate เก่ามาแทนผลของ commit ปัจจุบัน. GitHub macOS Intel runner ไม่ใช่ native Apple Silicon validation.
 
-หมายเหตุ: workflow `ci.yml` และ `codeql.yml` ตั้ง `pull_request.branches` ไว้เฉพาะ `main`/`master`; PR #7 ซึ่ง target Integration จึงไม่มี workflow run ของตัวเองในขณะนี้. หลักฐาน CI ข้างต้นเป็นของ integration candidate ที่ถูกทดสอบผ่าน PR #1 ซึ่ง target `main` ไม่ใช่ผลทดสอบเฉพาะ PR #7.
+หมายเหตุ: workflow `ci.yml` และ `codeql.yml` ตั้ง `pull_request.branches` ไว้เฉพาะ `main`/`master`; การตรวจ latest Integration candidate เกิดผ่าน PR #1 ที่ target `main`.
 
 ## 2. Changes already integrated
 
@@ -29,6 +29,9 @@ CI matrix บน Ubuntu 24.04, macOS 26 Intel และ Windows จบเป็�
 - PR #4: ปรับ Thai coverage และเพิ่ม license audit inventory — merged.
 - PR #5: กำหนด `i18n-locales.js` (`UI_TABLE` + `THAI_UI`) เป็น canonical runtime source สำหรับ beta.3 — merged.
 - PR #6: เพิ่ม regression check ให้ Thai interpolation placeholders ตรงกับ English — merged.
+- PR #7: แยก GPL attribution ออกจาก MIT notice block, เพิ่ม source-lineage spot checks และ refresh release-gate docs — merged.
+- PR #8: แก้ Mascot Stage canvas aria-label ให้เปลี่ยนตาม locale — merged.
+- PR #9: ปรับ Thai terminology ใน dashboard, cache, quota, Thought และ Omni actions พร้อม assertions — merged.
 - PR #1 (Integration → main) ยังคงเปิดอยู่และยังไม่อนุมัติให้ merge.
 
 ## 3. License notice consistency finding
