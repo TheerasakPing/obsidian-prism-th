@@ -144,6 +144,7 @@ A recursive Git tree comparison was run between local Integration commit `f156f2
 - `vendor/host-i18n/host-i18n-runtime.js`
 - `vendor/host-i18n/reverse-patterns.js`
 - `vendor/host-i18n/swarm-i18n-runtime.js`
+- `vendor/inline-diff/inline-diff-client.js`
 - `vendor/host-i18n/zh-CN.json`
 - `vendor/inline-diff/inline-diff-client.js`
 - `vendor/omni-viewer/omni-client.js`
@@ -283,7 +284,6 @@ Fetched the UTF-8 contents of the local Integration snapshot (`integration/upstr
 | `vendor/host-i18n/host-i18n-runtime.js` | 4060 | 3070 | 1 | 1 | `f9d38654f12d` |
 | `vendor/host-i18n/reverse-patterns.js` | 529 | 632 | 46 | 3 | `bd0c5ab47544` |
 | `vendor/host-i18n/swarm-i18n-runtime.js` | 1117 | 965 | 25 | 2 | `8b9f13fdec44` |
-| `vendor/inline-diff/inline-diff-client.js` |  |  |  |  | `7902aa823775` |
 | `vendor/omni-viewer/omni-server.mjs` | 1396 | 1410 | 0 | 306 | `98eea6166416` |
 | `vendor/omni-viewer/workbench-page.mjs` | 2935 | 2864 | 0 | 73 | `14895f07661d` |
 | `vendor/periodic-picker/audio-fx.js` | 715 | 722 | 62 | 638 | `57cc68232d6f` |
@@ -316,7 +316,7 @@ Fetched the UTF-8 contents of the local Integration snapshot (`integration/upstr
 
 ### Remaining content fetch gaps
 
-Nine files were not included in pass A:
+Ten files were not included in pass A:
 
 - `vendor/host-i18n/zh-CN.json`
 - `vendor/omni-viewer/omni-client.js`
