@@ -53,7 +53,7 @@
 ### Phase 0 — Repository foundation
 - [x] สร้าง public repository
 - [x] เพิ่มเอกสารและโครงสร้าง locale
-- [x] ตรวจสอบ license, NOTICE และ third-party notices เบื้องต้น; ต้องตรวจ dependency/vendor license เพิ่มก่อน release
+- [x] ตรวจสอบ license, NOTICE และ third-party notices เบื้องต้น; จัดทำ inventory แล้ว แต่ยังต้องยืนยัน provenance ของ vendor modules และตรวจเงื่อนไขแจกจ่ายก่อน release
 - [x] บันทึก upstream commit SHA และ release baseline ใน `docs/UPSTREAM_AUDIT_TH.md`
 
 ### Phase 1 — Upstream baseline
@@ -72,9 +72,10 @@
 - [x] เพิ่ม locale parity validator สำหรับ locale JSON scaffold; ยังต้องตัดสินใจว่าจะเชื่อมเป็น canonical source หรือคงเป็น validation scaffold
 
 ### Phase 3 — Thai localization
-- [x] แปล UI dictionary 333/345 keys (96.5%); 12 brand/theme/font/unit labels คงคำต้นฉบับตามเจตนา
+- [x] เติมค่า Thai UI dictionary ครบ 345/345 keys ตาม `THAI_UI`; Locale Validator ยืนยันค่าไทยต่างจาก English ครบ 345 keys (ยังต้อง human linguistic review)
 - [x] เพิ่ม Thai ใน Settings selector และ schema; ตรวจ dialogs ทั้งหมดต่อใน Host QA
-- [ ] ตรวจ coverage ของ tooltips, notifications, errors และ empty states ให้ครบทุกเส้นทาง
+- [ ] ตรวจคุณภาพคำแปลและคำศัพท์โดย reviewer ภาษาไทย รวม 23 keys ที่มีการ override ภายหลัง
+- [ ] ตรวจ coverage ของ tooltips, notifications, errors, aria labels และ empty states ให้ครบทุกเส้นทาง
 - [x] มี README ไทย/อังกฤษและเอกสารโครงการ; release notes ภาษาไทยยังต้องทำก่อน release
 - [ ] ตรวจคำศัพท์และความสอดคล้องโดย reviewer ภาษาไทย
 
@@ -138,3 +139,17 @@
 - [ ] ตรวจ dependency/vendor license และจัดทำ release notes, checksums, provenance ก่อน Release.
 
 **ข้อจำกัดของหลักฐาน:** GitHub Actions ยืนยัน automated CI บน Ubuntu, macOS Intel และ Windows เท่านั้น ไม่ใช่การทดสอบ Antigravity host จริงหรือการทดสอบ Apple Silicon M-series แบบ native. ห้ามถือว่า Host QA หรือ Release Gate ผ่านจากผล CI เหล่านี้.
+
+
+## Progress update — localization and license inventory (2026-11-30)
+
+- [x] ตรวจ source `i18n-locales.js`: `UI_TABLE` มี 345 keys และ `THAI_UI` มี 345 unique keys; runtime เติมค่า locale index 8 ให้ครบก่อน export.
+- [x] GitHub Locale Validation รายงาน `345 keys × 9 locales` และ Thai values ต่างจาก English ครบ 345 keys.
+- [x] แก้ข้อมูลเก่า 333/345 ในเอกสารให้ตรงกับ source ปัจจุบัน; ความครบถ้วนเชิงโครงสร้างไม่ใช่การรับรองคุณภาพภาษาโดยผู้เชี่ยวชาญ.
+- [ ] Human linguistic review สำหรับคำศัพท์, placeholders, tone และ 23 keys ที่มีการ override ซ้ำภายหลัง.
+- [ ] ตรวจ hard-coded strings, tooltip, aria-label, notification, error และ empty-state นอก UI dictionary.
+- [x] ตรวจ metadata: root project ระบุ GPL-3.0-only; package.json ไม่มี npm dependencies; repository tree ไม่มี package-lock / npm shrinkwrap.
+- [ ] ยืนยัน provenance และ license สำหรับทุก vendor module; ตรวจการเก็บ source, notices, attribution และเงื่อนไข GPL ก่อนเผยแพร่ artifact.
+- [ ] ตรวจ legal wording ใน NOTICE โดยผู้รับผิดชอบด้านกฎหมาย/ใบอนุญาตก่อน release.
+
+**Evidence:** Integration branch commit `68ab944670897305421fac5e630bd308831c4569`; GitHub Locale Validation run `46364053194`. See `docs/RELEASE_LICENSE_AUDIT_TH.md`.
