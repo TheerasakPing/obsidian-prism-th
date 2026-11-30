@@ -1,0 +1,74 @@
+# ตรวจสอบใบอนุญาตและที่มาของส่วนประกอบก่อน Release
+
+วันที่ตรวจสอบ: 2026-11-30  
+Repository: `TheerasakPing/obsidian-prism-th`  
+Branch ที่ตรวจ: `integration/upstream-v1.0.8-beta.3`  
+Commit ที่ตรวจ: `68ab944670897305421fac5e630bd308831c4569`
+
+> สถานะเอกสารนี้เป็น engineering inventory ไม่ใช่ legal opinion หรือการรับรองว่าปฏิบัติตามใบอนุญาตครบถ้วนแล้ว
+
+## 1. ผลตรวจเบื้องต้น
+
+| รายการ | สิ่งที่พบ | สถานะ |
+|---|---|---|
+| Project license | `package.json` ระบุ `GPL-3.0-only`; มี root `LICENSE` | พบหลักฐาน |
+| Upstream attribution | `NOTICE` และ `THIRD_PARTY_NOTICES.md` ระบุ RMvdesi / Obsidian Prism | พบหลักฐาน |
+| MIT notice | มีการรวบรวม MIT license text และ copyright notice ใน `THIRD_PARTY_NOTICES.md` | พบหลักฐานในเอกสาร |
+| GPL-derived code | Antigravity Prism Viewer ระบุ GPL-3.0-only; project package ก็ระบุ GPL-3.0-only | ต้องตรวจ corresponding source และ attribution ใน release bundle |
+| npm dependencies | `package.json` ไม่มี `dependencies` หรือ `devDependencies`; ไม่พบ package-lock / npm-shrinkwrap / pnpm-lock / yarn.lock ใน repository tree ที่ตรวจ | ไม่มี npm package dependency ที่ประกาศใน manifest ณ commit นี้ |
+| Vendor license files | Repository tree มี root LICENSE/NOTICE/THIRD_PARTY_NOTICES แต่ไม่พบไฟล์ LICENSE แยกภายใน vendor directories | ต้องยืนยันว่า notices ที่รวมไว้ครอบคลุมทุก imported component |
+| Binary / release bundle | ยังไม่มีการตรวจ artifact สำหรับ Release Candidate | ยังไม่ผ่าน |
+
+## 2. Third-party sources ที่ NOTICE ระบุ
+
+### Source ที่ระบุว่ามีการนำโค้ดหรือส่วนประกอบมาปรับใช้
+
+| Project | License ตาม NOTICE | Scope ที่ระบุใน NOTICE |
+|---|---|---|
+| `0DNANCY/agy-claude-style` | MIT | Optical UI / motion foundation และ bundle compiler |
+| `ATtacK030130/antigrative-dashboard` | MIT | `vendor/pulse-dashboard/` |
+| `LLYSH-HANNARI/antigravity-Codex-Claude-effort-slider` | MIT | `vendor/effort-slider/` |
+| `yiheng8023/antigravity-chinese` | MIT | `vendor/host-i18n/` reference and localization source |
+| `wycocoyu/agy-context-dashboard` | MIT | CLI metrics origin attribution |
+| `Andrew-liu/antigravity-prism-viewer` | GPL-3.0-only | Immediate source for `cli/metrics.mjs`, `cli/render.mjs`, `cli/statusline.mjs` |
+| `wp3171216237/dsh-TUI` | MIT | Deepy mascot visual/reference material; exact copied/adapted asset scope should be confirmed |
+
+### Projects ที่ NOTICE ระบุเป็น design / interaction inspiration
+
+- `Nwflower/dsh-claude-style`
+- `Microqian2th/dsh-codex-effort-slider`
+- `mobius/dsh-performance-slider`
+- `claudenoshujin/claude-web`
+
+NOTICE ระบุว่า `claude-web` เป็น clean-room independent implementation with zero source code copied. การจัดประเภทว่าเป็น inspiration หรือ copied/adapted component ต้องตรงกับประวัติจริงของไฟล์และ assets ก่อนเผยแพร่
+
+## 3. Vendor directories ที่ต้องยืนยัน provenance
+
+จาก repository tree ที่ตรวจ พบ vendor directories ต่อไปนี้ แต่ NOTICE ปัจจุบันไม่ได้ให้ mapping ชัดเจนว่าแต่ละ directory เป็น original implementation, adapted upstream code หรือ third-party asset:
+
+- `vendor/clawd-mascot/`
+- `vendor/inline-diff/`
+- `vendor/periodic-picker/`
+- `vendor/sidebar-studio/`
+- `vendor/thought-translator/`
+- `vendor/wallpaper/`
+
+การไม่มี LICENSE file แยกใน directory ไม่ได้แปลว่าไฟล์เป็น original work หรือไม่มี license obligation โดยอัตโนมัติ ต้องตรวจ commit history, source provenance, asset origin และ author contribution record แล้วเพิ่ม attribution/license notice หากจำเป็น
+
+## 4. Release checks ที่ยังต้องทำ
+
+- [ ] ทำ source-to-vendor mapping ระดับไฟล์หรือ directory ให้ครบทุก vendor module
+- [ ] ยืนยัน license ของ source และ assets ที่ใช้ใน mascot, periodic picker, wallpaper, inline diff, sidebar studio และ thought translator
+- [ ] ตรวจว่า MIT copyright / permission text ที่ต้องคงไว้ครบถ้วนและตรงกับ upstream versions ที่ใช้จริง
+- [ ] ตรวจ GPL-3.0-only obligations สำหรับโค้ดที่มาจาก Antigravity Prism Viewer และการแจกจ่าย combined work
+- [ ] ตรวจ corresponding source, build scripts และ notices ที่จะรวมในทุก release artifact
+- [ ] ตรวจว่า NOTICE / README / About UI ไม่ทำให้เข้าใจผิดว่าเป็น official upstream release หรือได้รับ endorsement
+- [ ] ให้ผู้รับผิดชอบด้านกฎหมาย/ใบอนุญาตตรวจเงื่อนไขเพิ่มเติมใน NOTICE โดยเฉพาะข้อความ attribution, non-endorsement และ downstream restrictions
+- [ ] สร้าง SBOM หรือ source inventory สำหรับ release artifact แม้ package.json จะไม่มี npm dependencies
+- [ ] ตรวจ license ของเครื่องมือ build, compiler และ binary components ที่ bundle หรือ distribute ไปกับ installer
+
+## 5. ข้อสรุป
+
+ณ วันที่ตรวจ พบว่า repository ประกาศ GPL-3.0-only, มี root license และเอกสาร attribution หลัก รวมทั้งไม่มี npm dependencies ที่ประกาศใน package manifest อย่างไรก็ตาม ยังไม่ควรระบุว่า license audit ผ่านหรือพร้อมแจกจ่าย เพราะ provenance ของ vendor modules และ asset บางกลุ่มยังไม่ได้รับการยืนยัน และยังไม่มี release artifact ให้ตรวจ
+
+**Release gate:** คงสถานะ `BLOCKED — license/provenance review incomplete` จนกว่ารายการในหัวข้อ 4 จะมีหลักฐานครบถ้วน
