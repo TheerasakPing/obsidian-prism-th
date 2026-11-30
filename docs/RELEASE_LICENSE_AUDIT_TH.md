@@ -184,8 +184,30 @@ A recursive Git tree comparison was run between local Integration commit `f156f2
 - `vendor/wallpaper/wallpaper-service.mjs`
 - `vendor/wallpaper/wallpaper-settings-ui.js`
 
-### 8.3 Provenance work still required
+### 8.3 Reclassification after file-level Git history review
 
-For every one of the 44 non-matching files, classify it using file-level history and source evidence as one of: (a) modified from a named upstream source, (b) independently authored by an identifiable contributor, or (c) unknown/unverified. Record source repository, immutable tag/commit, applicable license, copyright owner, modification date and corresponding-source location. For binary/image/font/atlas/SVG content, record asset-level source and redistribution permission separately. The current NOTICE mappings for pulse-dashboard, effort-slider and host-i18n are directory-level origin statements; they do not by themselves prove the lineage of every individual file or generated asset.
+The 44 non-matching blobs are no longer all classified as unknown:
 
-**Release status remains BLOCKED.** The 19 exact matches are source-lineage evidence only; neither those matches nor the 44 non-matches constitute legal clearance.
+- **43/44** have file-level Git history reaching commits authored by upstream maintainer `RMvdesi` in `RMvdesi/obsidian-prism`. These are upstream Prism files that were later modified, moved, or otherwise changed relative to the inspected upstream `main` tree snapshot.
+- **1/44** — `vendor/pulse-dashboard/sidecars/panel/request-analytics.mjs` — is a first-party addition introduced by local commit `f2b7ac7f84a8b91d472f5f3ecddc5bf4c039b1de`; it has no upstream Prism file history.
+- Local Thai adaptations are visible in commit `045e7126f74e39f1d4dd3941d3ff5b7ecdea5dbe` (Omni Viewer, effort-slider client, Prompt Suggester and Pulse fallback surfaces) and `f2b7ac7f84a8b91d472f5f3ecddc5bf4c039b1de` (Request Analytics and Pulse metrics/storage integrations). `vendor/wallpaper/wallpaper-service.mjs` also has local import commit `9465a30648c0a91266226d5bacb7849cc6b0979d` on top of upstream history.
+- File-level history was queried for every path in the 44-file list. Representative immutable upstream commit IDs were then checked directly against the public upstream repository and returned the same commit metadata/author.
+
+### 8.4 Upstream Prism history anchors
+
+| Vendor area | File-history evidence (upstream commits) | Local additions / adaptations |
+|---|---|---|
+| `effort-slider` | `b2b810614cd3c7a3162f07f500e3073aedc145f3` (v1.0.0 GPL-3.0 base); history continues through `bd0e1c93a9c6c13d903208b5eaf81db3f4125a20` | Thai adaptation in `045e7126f74e39f1d4dd3941d3ff5b7ecdea5dbe`; retain separate MIT origin attribution from LLYSH-HANNARI |
+| `host-i18n` | `0d9f6e45dda6b43a414632ffe666af0b0e818be9` (v1.0.5) through `bd0e1c93a9c6c13d903208b5eaf81db3f4125a20` | Retain separate MIT origin attribution from yiheng8023 |
+| `inline-diff` | `89e8334be1c56f6889e4b8c315a3848b8ce078ac` (v1.0.7-beta.1), `8d74c336f715c417cad8b1df5011c303b839d356` (v1.0.8-beta.1) | No separate local feature source identified in the checked file history |
+| `omni-viewer` | `96e84527353cea5632903e26d343c8ecf4d6bbb2` (v1.0.1) | Thai adaptations in `045e7126f74e39f1d4dd3941d3ff5b7ecdea5dbe` |
+| `periodic-picker` | `8d74c336f715c417cad8b1df5011c303b839d356` (v1.0.8-beta.1), `7cc059d5b549410cee3e9d70bc8577b3f21b1a06` (v1.0.8-beta.2) | File additions/changes are recorded in the same upstream history |
+| `prompt-suggester` | `8d74c336f715c417cad8b1df5011c303b839d356` and `bd0e1c93a9c6c13d903208b5eaf81db3f4125a20` | Thai adaptations in `045e7126f74e39f1d4dd3941d3ff5b7ecdea5dbe` |
+| `pulse-dashboard` | `b2b810614cd3c7a3162f07f500e3073aedc145f3` (v1.0.0) through `8d74c336f715c417cad8b1df5011c303b839d356` | Thai/local metrics work in `045e7126f74e39f1d4dd3941d3ff5b7ecdea5dbe` and `f2b7ac7f84a8b91d472f5f3ecddc5bf4c039b1de`; Request Analytics is first-party |
+| `sidebar-studio` | `a3f08c6326c225d65ebddd1ddee41c594a2fb4f6` (v1.0.2), `89e8334be1c56f6889e4b8c315a3848b8ce078ac`, `fb067dc57ffc943253a43738840b64fc508d4548` | No Thai locale support in this optional module yet; see Release Gate Status |
+| `thought-translator` | `b2b810614cd3c7a3162f07f500e3073aedc145f3`, `ceb360440f6ba39f5d7f4206de42ec917bfb755e`, `e6e8d214bd2b0d377263f3967fcdbb2000c825b4` | Upstream Prism history; no separate local source repository identified |
+| `wallpaper` | `512dc16701a9f0d38d95820c1eb5364d1a5f4a4b` (v1.0.7-beta.2) through `e6e8d214bd2b0d377263f3967fcdbb2000c825b4` | Local import/adaptation commit `9465a30648c0a91266226d5bacb7849cc6b0979d` |
+
+The upstream root commit `b2b810614cd3c7a3162f07f500e3073aedc145f3` explicitly declares the Obsidian Prism v1.0.0 source suite as GPL-3.0. The repository's root `LICENSE` and the separate MIT notices still need legal-owner review for the combined distribution. This history review improves code provenance but is not a license clearance.
+
+**Remaining license/provenance work:** verify asset-level rights for Gemini/Antigravity SVG, Octopath-related atlases/artwork, logo and screenshots; verify exact imported MIT code scope for pulse-dashboard, effort-slider and host-i18n; confirm GPL corresponding source, SBOM/build tools and release-bundle notices. Do not close the legal gate solely on Git history.
