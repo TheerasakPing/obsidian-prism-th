@@ -533,4 +533,54 @@ Compared local Integration (653 lines) with upstream `e0115147c80b` (365 lines).
 
 ### Pass D conclusion
 
-This pass identifies one conditional error-classification gap (`mt_ratelimit`), one removed wallpaper UI capability (`convOverlay`), two optional Periodic Picker integrations that need explicit product-contract decisions, and a major Host I18n rearchitecture requiring stronger provenance mapping. These are engineering review findings, not proof of defects or license compliance. No vendor source was changed. The remaining semantic review count is now 34 of 43 history-backed files (after the four Pass D reviews, four §14–15 reviews and the §13 inline-widget review). Provenance, embedded-asset rights, legal review and runtime privacy gates remain **BLOCKED**.
+This pass identifies one conditional error-classification gap (`mt_ratelimit`), one removed wallpaper UI capability (`convOverlay`), two optional Periodic Picker integrations that need explicit product-contract decisions, and a major Host I18n rearchitecture requiring stronger provenance mapping. These are engineering review findings, not proof of defects or license compliance. No vendor source was changed. The remaining semantic review count was 34 of 43 history-backed files at the end of Pass D; Pass E adds four reviewed files, leaving 30 of 43 (13 reviewed). Provenance, embedded-asset rights, legal review and runtime privacy gates remain **BLOCKED**.
+
+
+## 17. Content-level semantic diff pass E — 2026-12-01
+
+This pass reviewed four additional history-backed files against the exact upstream path commits recorded in §11. These are engineering behavior/provenance findings, not legal conclusions. No vendor source was changed.
+
+### 17.1 `vendor/inline-diff/inline-diff-client.js`
+
+Compared local Integration (1,460 lines; blob `d390c155f30f5c86237a048edc5b994df9fee7ac`) with upstream `7902aa823775` (644 lines; blob `8140020942f0208a64c906ae2ef62d02f599227c`).
+
+- Local has a smaller client-side payload path: JSON `lines`, `unified`, or `oldText/newText`, plus a narrower React-fiber `fileDiff` walk. Upstream additionally supports pair/chunk extraction from nested payloads, bounded recursive React-prop scanning, the optional `__agPrismResolveInlineDiff` resolver, explicit created-file state, and write-preview lines.
+- The local `buildPairDiffLines()` finds common prefix/suffix and emits the entire changed old block followed by the entire changed new block. Upstream uses a bounded LCS alignment when the changed region is within its work cap, preserving interleaved context/add/delete ordering. For multiple edits inside one changed region, local output can therefore be less faithful to the actual line alignment.
+- Local parser limits are 128 KiB and 160 rendered lines; upstream limits are 192 KiB and up to 1,200 lines before UI-specific focusing/windowing. This is a meaningful product/performance trade-off, not automatically a defect.
+- Existing daemon RPC tests exercise real temporary-Git modified/staged/untracked/binary/path-security cases and bounded output. The Channel 6 client test checks compilation, mount/teardown and source hygiene, but the inspected client tests do not directly assert LCS alignment, nested React payload extraction, created-file previews, or the optional resolver contract.
+
+**Semantic assessment:** add focused client tests for two separated edits, nested payload/chunk extraction, created-file rendering and the intended line/byte limits. Decide whether the Thai Edition intentionally uses the simpler extraction/windowing contract; do not import the upstream recursive scanner without reviewing its traversal bounds and data exposure.
+
+### 17.2 `vendor/omni-viewer/omni-client.js`
+
+Compared local Integration (3,240 lines; blob `3422a655f6fa6bdb4cebec3934748a812738ed83`) with upstream `98eea6166416` (2,994 lines; blob `393cb0c28cf02025fd03ebefcdea1a93a274a501`).
+
+- The local context menu appends directly to `document.body` (or `documentElement`). Upstream prefers a Prism-owned overlay portal and sets explicit `pointerEvents` / `contain` styles before placement. This may affect stacking, clipping and hit-testing when Antigravity overlays or transformed ancestors are present.
+- The local runtime always installs its own MutationObserver and scans each mutation directly. Upstream first attempts to subscribe to the shared `__agDomBus` at low priority, uses a filtered attribute observer, and batches ignored-node / Aux-pane ancestry checks per mutation batch. The local implementation retains the same broad DOM mutation responsibilities but drops this host-wide coordination and batching path.
+- Existing `test/omni-client.test.mjs` covers native browser-tab routing, CSS Highlights and fallback linkification, Aux-pane preview/switching, mutation-driven scanning and teardown. The inspected tests do not directly exercise shared DOM-bus subscription or overlay-portal stacking behavior.
+
+**Semantic assessment:** validate menu stacking/click-through behavior and shared-observer coexistence in the real Antigravity host before deciding whether these upstream integration hooks are required. Add deterministic tests for portal fallback and DOM-bus subscription/disposal if the contracts are retained.
+
+### 17.3 `vendor/sidebar-studio/state-machine.mjs`
+
+Compared local Integration (2,806 lines; blob `3181d6230690d583030ee39cf66f8a6fa1776b43`) with upstream `14895f07661d` (2,893 lines; blob `6bff6c721f2ab795136bee160d3cf70e634c3b6f`).
+
+- The project-permission isolation function `applyProjectPermissionIsolation()` is identical to the upstream revision after whitespace normalization (8,214 normalized characters); this pass found no new divergence in that security-sensitive function.
+- Greeting pools are intentionally narrowed from upstream's Chinese/English/Japanese/Korean/Spanish/French/German set plus the separately imported Turkish pool to five local pools: `zh-CN`, `zh-TW`, `yue`, `en`, and `ja`.
+- The local normalizer does not recognize `th-TH`; it falls back to `zh-CN`. The current test checks `zh-HK`, `zh-yue`, `en-US` and `ja-JP`, but does not assert Thai greeting selection. Thus a Thai-language UI can receive a Chinese greeting unless another caller overrides the greeting language or the product intentionally uses a separate language source.
+
+**Semantic assessment:** decide whether greeting language should follow the selected UI locale. For this Thai-first edition, add a Thai pool and `th-TH` normalization if that is the intended UX, and test that Thai never silently falls back to Chinese. Keep the permission-isolation parity finding as positive source evidence only; it is not a substitute for the existing runtime host tests.
+
+### 17.4 `vendor/pulse-dashboard/sidecars/panel/renderer-rpc-adapter.mjs`
+
+Compared local Integration (1,495 lines; blob `a91f0f68f4d83834407f8cf8d060c5834a0aecd5`) with upstream `1d601c3a80e0` (1,450 lines; blob `19c3efec6722c5153a7801da13375c80eb3359a9`).
+
+- Upstream's parameter builder supports bounded `lastStepCount` and `lastStepSig` values for `GetCascadeTrajectory`, enabling the reader's incremental/unchanged trajectory protocol. The local parameter builder forwards only the cascade ID for this method; the incremental fields are not accepted or serialized.
+- Upstream separates parameter construction from a reusable, version-hashed `__agPrismRendererRpc` dispatcher and provides a lightweight call expression. Local embeds the full async dispatcher in each generated expression. This is a material execution-size / repeated-evaluation difference; whether it is a runtime bottleneck needs measurement.
+- The allowlisted methods and read-only projection boundary remain present locally. The inspected repository test tree did not contain a dedicated renderer-RPC-adapter test file, so direct parameter-boundary, dispatcher-cache and generated-expression behavior coverage was not established in this pass.
+
+**Semantic assessment:** treat incremental trajectory support as an optional protocol capability that must be implemented together with the store/trajectory-reader caller; do not pass unsupported fields in isolation. Add adapter-level tests for GUID validation, `lastStepCount` / `lastStepSig` bounds, generated-expression execution, dispatcher version invalidation, and prompt/text exclusion before enabling the incremental path.
+
+### Pass E conclusion
+
+Four more files have now received semantic review: Inline Diff payload/alignment and windowing, Omni Viewer host overlay/DOM-bus integration, Sidebar Studio greeting locale coverage (with permission isolation confirmed identical), and Pulse Dashboard incremental RPC / dispatcher behavior. The cumulative semantic review is **13/43 history-backed files**, leaving **30/43** for review. This is not vendor provenance or license clearance. No vendor source changed. Embedded asset rights, independent authorship review for `request-analytics.mjs`, legal/NOTICE review, runtime privacy verification and Mac/Antigravity host QA remain **BLOCKED**.
