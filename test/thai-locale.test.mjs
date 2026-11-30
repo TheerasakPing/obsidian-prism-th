@@ -10,6 +10,12 @@ const locales = require('../i18n-locales.js');
 const cdp = require('../cdp.js');
 const settings = require('../settings-panel.js');
 
+function extractPlaceholders(value) {
+  return [...String(value).matchAll(/\{(?:\d+|[A-Za-z_][A-Za-z0-9_]*)\}|%[sdif]/g)]
+    .map((match) => match[0])
+    .sort();
+}
+
 test('Thai locale is normalized and exposed without CJK classification', () => {
   assert.equal(core.normalizeLanguage('th'), 'th-TH');
   assert.equal(core.normalizeLanguage('th_TH'), 'th-TH');
@@ -27,6 +33,11 @@ test('Thai locale has complete table shape, translated UI coverage, and Thai dyn
   for (const [key, row] of Object.entries(locales.UI_TABLE)) {
     assert.equal(row.length, 9, `${key} should have 9 locale slots`);
     assert.ok(row[8].trim(), `${key} Thai/fallback slot must not be empty`);
+    assert.deepEqual(
+      extractPlaceholders(row[8]),
+      extractPlaceholders(row[2]),
+      `${key} Thai translation must preserve every interpolation placeholder`
+    );
     if (row[8] !== row[2]) translatedThaiKeys++;
   }
   assert.equal(translatedThaiKeys, 345, 'Every Prism UI key must have a Thai-localized value');
