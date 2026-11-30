@@ -407,3 +407,12 @@ Static source inspection of `vendor/pulse-dashboard/sidecars/panel/request-analy
 `vendor/pulse-dashboard/sidecars/panel/request-analytics.mjs` has no same-path history in the pinned upstream snapshot and is absent from the upstream tree. The local introduction commit `f2b7ac7f84a8b91d472f5f3ecddc5bf4c039b1de` adds both this module and `test/request-analytics.test.mjs`. The test coverage is useful evidence, but local commit authorship metadata alone does not establish original authorship. Retain the attribution and provenance investigation as open until source references and implementation ownership are documented.
 
 **Assessment:** the Pulse Dashboard comparison identified one markup-hardening divergence and one substantial local feature addition with explicit privacy tests. Neither finding is a release clearance. The markup helper should be hardened and regression-tested; request-log privacy requires runtime verification. Release remains **BLOCKED**.
+
+
+### Local-vs-upstream notice comparison
+
+- Root `LICENSE` is an **exact blob match** to the pinned upstream license (`a0ca524c012903661255db341107ab0cc8230cad`). The Thai Edition did not alter the GPLv3 license text.
+- Root `NOTICE` differs from the pinned upstream file (local blob `6152aaee332cbda6b86215e7658696df96e9dd27`; upstream blob `3088df7e9a793fafb39d8595d89b294e88f6f89c`), but the specific “at no charge” sentence appears in both versions with the same wording. This is an **inherited upstream wording issue**, not a change introduced by this Thai Edition work.
+- Root `THIRD_PARTY_NOTICES.md` differs from upstream (local blob `2e48097be38109fc040481cb23f7fd90f64e3139`; upstream blob `f3fa1233d822c15c4aa455d84a4c2f715647dbb9`). The added and revised component credits still require a complete mapping against the actual release bundle.
+
+The legal wording issue remains a blocker for this derivative because it is retained in the current root notice. Escalate it to the upstream maintainer and obtain qualified legal review; do not silently rewrite upstream legal terms in this audit branch.
