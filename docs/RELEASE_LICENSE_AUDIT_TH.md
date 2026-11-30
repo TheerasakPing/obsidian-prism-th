@@ -264,3 +264,82 @@ The local file history attributes the logo to upstream commit `b2b810614cd3` and
 - No release clearance is inferred from blob equality or commit authorship.
 
 **Release remains BLOCKED** until asset-level permissions, attribution, trademark presentation and release-bundle notices are confirmed.
+
+
+## 11. Content-level comparison pass A — 2026-11-30
+
+### Method
+
+Fetched the UTF-8 contents of the local Integration snapshot (`integration/upstream-v1.0.8-beta.3`) and the corresponding upstream file at the latest same-path history commit reachable from the pinned upstream snapshot `98eea61664169d719918ceed71491f00a58cdece`. For each pair, recorded Git blob IDs, line counts, and the number of identical leading and trailing lines before the first/last divergence.
+
+**Important limitation:** the leading/trailing-line scan is a boundary diagnostic, not a full unified diff and not a count of all changed lines. It does not align identical blocks that occur in the middle of files. Therefore it must not be interpreted as a patch-size estimate, a code-origin conclusion, or a license decision. It is useful for prioritizing full semantic diffs.
+
+### Files fetched and compared (34)
+
+| Path | Local lines | Upstream lines | Identical prefix | Identical suffix | Upstream path commit |
+|---|---:|---:|---:|---:|---|
+| `vendor/effort-slider/slider-coexist.js` | 400 | 427 | 42 | 188 | `7e6089c23313` |
+| `vendor/effort-slider/upstream-client.js` | 2526 | 2506 | 1 | 17 | `6665ab6b2db4` |
+| `vendor/host-i18n/host-i18n-runtime.js` | 4060 | 3070 | 1 | 1 | `f9d38654f12d` |
+| `vendor/host-i18n/reverse-patterns.js` | 529 | 632 | 46 | 3 | `bd0c5ab47544` |
+| `vendor/host-i18n/swarm-i18n-runtime.js` | 1117 | 965 | 25 | 2 | `8b9f13fdec44` |
+| `vendor/inline-diff/inline-diff-client.js` |  |  |  |  | `7902aa823775` |
+| `vendor/omni-viewer/omni-server.mjs` | 1396 | 1410 | 0 | 306 | `98eea6166416` |
+| `vendor/omni-viewer/workbench-page.mjs` | 2935 | 2864 | 0 | 73 | `14895f07661d` |
+| `vendor/periodic-picker/audio-fx.js` | 715 | 722 | 62 | 638 | `57cc68232d6f` |
+| `vendor/periodic-picker/bento-ui.js` | 3138 | 2935 | 0 | 2210 | `7a2415d2bce0` |
+| `vendor/periodic-picker/host-bridge.js` | 1761 | 1752 | 1189 | 526 | `ebd84b4722db` |
+| `vendor/periodic-picker/keyboard-3d-gl.js` | 12818 | 12520 | 243 | 37 | `8b0230640ca4` |
+| `vendor/periodic-picker/oled-cyber-screen.js` | 3174 | 3077 | 1 | 2185 | `213935344a38` |
+| `vendor/periodic-picker/pbr-grain-assets.js` | 138 | 135 | 15 | 12 | `213935344a38` |
+| `vendor/periodic-picker/periodic-picker.js` | 6931 | 6269 | 0 | 3 | `6665ab6b2db4` |
+| `vendor/prompt-suggester/suggester-client.js` | 1409 | 1327 | 0 | 124 | `1414a50fbd0d` |
+| `vendor/prompt-suggester/suggester-service.mjs` | 1006 | 1004 | 0 | 617 | `14895f07661d` |
+| `vendor/prompt-suggester/suggester-settings-ui.js` | 1077 | 1008 | 0 | 56 | `14895f07661d` |
+| `vendor/pulse-dashboard/inline-fallback.js` | 1319 | 868 | 0 | 2 | `c292d1b48ba5` |
+| `vendor/pulse-dashboard/sidecars/panel/client.mjs` | 710 | 796 | 10 | 17 | `2fff38f75adf` |
+| `vendor/pulse-dashboard/sidecars/panel/metrics.mjs` | 593 | 600 | 289 | 295 | `0e7ceaf999b7` |
+| `vendor/pulse-dashboard/sidecars/panel/renderer-rpc-adapter.mjs` | 1495 | 1450 | 4 | 2 | `1d601c3a80e0` |
+| `vendor/pulse-dashboard/sidecars/panel/store.mjs` | 575 | 600 | 402 | 18 | `1d601c3a80e0` |
+| `vendor/pulse-dashboard/sidecars/panel/trajectory-reader.mjs` | 150 | 156 | 16 | 71 | `0e7ceaf999b7` |
+| `vendor/pulse-dashboard/sidecars/panel/usage-disk-worker.mjs` | 116 | 114 | 9 | 4 | `4531d6f43747` |
+| `vendor/pulse-dashboard/sidecars/panel/usage.mjs` | 836 | 806 | 8 | 401 | `4531d6f43747` |
+| `vendor/sidebar-studio/sidebar-client.js` | 5601 | 5524 | 0 | 87 | `6665ab6b2db4` |
+| `vendor/sidebar-studio/sidebar-service.mjs` | 4294 | 4240 | 12 | 53 | `8329c4f10abb` |
+| `vendor/sidebar-studio/state-machine.mjs` | 2806 | 2893 | 0 | 2527 | `14895f07661d` |
+| `vendor/thought-translator/thought-client.js` | 4314 | 3874 | 0 | 0 | `54aa25cb0061` |
+| `vendor/thought-translator/thought-settings-ui.js` | 2224 | 1816 | 0 | 2 | `54aa25cb0061` |
+| `vendor/thought-translator/translator-service.mjs` | 4453 | 4357 | 18 | 307 | `8329c4f10abb` |
+| `vendor/wallpaper/wallpaper-client.js` | 855 | 623 | 0 | 41 | `e0115147c80b` |
+| `vendor/wallpaper/wallpaper-service.mjs` | 1796 | 1717 | 0 | 366 | `e0115147c80b` |
+| `vendor/wallpaper/wallpaper-settings-ui.js` | 653 | 365 | 0 | 2 | `e0115147c80b` |
+
+### Remaining content fetch gaps
+
+Nine files were not included in pass A:
+
+- `vendor/host-i18n/zh-CN.json`
+- `vendor/omni-viewer/omni-client.js`
+- `vendor/pulse-dashboard/compat/inline-widget.cjs`
+- `vendor/pulse-dashboard/compat/runtime-ui.mjs`
+- `vendor/pulse-dashboard/compat/usage-ui.cjs`
+- `vendor/pulse-dashboard/sidecars/panel/discovery.mjs`
+- `vendor/pulse-dashboard/sidecars/panel/format.mjs`
+- `vendor/pulse-dashboard/sidecars/panel/sdk.mjs`
+- `vendor/pulse-dashboard/sidecars/panel/request-analytics.mjs`
+
+The three `pulse-dashboard/compat/*` paths plus `format.mjs` and `sdk.mjs` returned GitHub Contents API 404 when fetched at the pinned upstream snapshot/path commit even though path-history queries returned entries. This inconsistency must be resolved using the upstream tree/blob API before drawing any content conclusions. `request-analytics.mjs` remains the one path with no same-path upstream history hit. The two other files above have not yet been fetched in this pass.
+
+### Triage
+
+The boundary scan shows both small and very large divergence regions. Examples with substantial shared leading/trailing sections include `periodic-picker/audio-fx.js`, `periodic-picker/host-bridge.js`, `pulse-dashboard/sidecars/panel/metrics.mjs`, `store.mjs`, and `sidebar-studio/state-machine.mjs`. Other files have little or no identical boundary text and need priority semantic review, including `host-i18n/host-i18n-runtime.js`, `periodic-picker/periodic-picker.js`, `thought-translator/thought-client.js`, and `wallpaper/wallpaper-settings-ui.js`.
+
+### Required next steps
+
+1. Resolve the nine fetch gaps against the upstream Git tree and raw blob endpoints.
+2. Generate full unified diffs for all 43 history-backed files against the correct upstream revision, not merely the latest same-path commit if a later commit is not the actual import source.
+3. Review each diff for functional changes, copied code, notices, license headers, and attribution.
+4. Review the no-history `request-analytics.mjs` independently for design/source references and author evidence.
+5. Keep asset and license release gates blocked until complete review and notice verification.
+
+**Assessment:** this is a content-level comparison pass for 34/44 files, not a completed provenance clearance. All 44 remain legally uncleared; Release remains **BLOCKED**.
