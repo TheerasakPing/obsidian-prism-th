@@ -11,7 +11,7 @@ const cdp = require('../cdp.js');
 const settings = require('../settings-panel.js');
 
 function extractPlaceholders(value) {
-  return [...String(value).matchAll(/\\{(?:\\d+|[A-Za-z_][A-Za-z0-9_]*)\\}|%[sdif]/g)]
+  return [...String(value).matchAll(/\{(?:\\d+|[A-Za-z_][A-Za-z0-9_]*)\}|%[sdif]/g)]
     .map((match) => match[0])
     .sort();
 }
