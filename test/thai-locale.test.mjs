@@ -138,3 +138,16 @@ test('Thai locale reaches the Thought Translator settings workbench', () => {
   assert.ok(thoughtUi.includes("if (/^th(?:-|$)/.test(s) || s === 'thai'"), 'Thai locale codes must normalize to th-TH');
   assert.ok(thoughtUi.includes("'th-TH': {\n      titlesLabel: 'แปลชื่อบทสนทนาอัตโนมัติ'"), 'Thai diagnostics and title strings must be defined');
 });
+
+test('Thai locale reaches the Wallpaper settings card', () => {
+  const wallpaperUi = fs.readFileSync(new URL('../vendor/wallpaper/wallpaper-settings-ui.js', import.meta.url), 'utf8');
+  const keyMatch = wallpaperUi.match(/const I18N_KEYS\s*=\s*'([^']+)'/);
+  const thaiRowMatch = wallpaperUi.match(/'th-TH':\s*'([^']+)'/);
+  assert.ok(keyMatch, 'Wallpaper settings key schema must exist');
+  assert.ok(thaiRowMatch, 'Wallpaper settings must define a Thai row');
+  const keys = keyMatch[1].split('|');
+  const values = thaiRowMatch[1].split('|');
+  assert.equal(values.length, keys.length, 'Thai wallpaper strings must cover every declared key');
+  assert.ok(values.every((value) => value.trim().length > 0), 'Thai wallpaper strings must not be empty');
+  assert.ok(wallpaperUi.includes("if (/^th(?:-|$)/.test(s) || s === 'thai'"), 'Wallpaper language normalization must accept Thai');
+});
