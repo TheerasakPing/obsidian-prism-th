@@ -7982,14 +7982,14 @@ function resolveCurrentBundleCodeHash() {
 
 // Channel 1 自身实际消费的最小运行时 key 集（Omni / InlineDiff 均在各自独立通道内自带完整 8 语表，无需重复打入 Channel 1 bootCfg）
 const CH1_RUNTIME_UI_KEYS = Object.freeze([
-  'cacheRead', 'cacheShort', 'effortTitle', 'fiveHourLabel',
+  'cacheRead', 'cacheShort' 'fiveHourLabel',
   'homeLocalOnlyTag', 'homeLocalScopeNote', 'homeScopeActive', 'homeScopeActiveCount', 'homeScopeAll', 'homeScopeArchivedCount',
   'kpiCacheHit', 'kpiCalls', 'kpiDays', 'kpiFavModel', 'kpiSessions', 'kpiTokens',
   'noModelUsage',
   'optHost', 'optLightAlabaster', 'optLightCrystal', 'optMotionOff', 'optMotionStandard', 'optMotionSubtle',
   'optMotionUltra', 'optObsidian', 'optThoughtBilingual', 'optThoughtImmersive', 'optWarm',
-  'quotaEmptyHint', 'quotaJustNow', 'quotaLoading', 'quotaPoolsTitle', 'refreshBtnTitle', 'sessionsUnit',
-  'showLess', 'sidebarLessLabel', 'sidebarMoreLabel', 'studioPlaceholder', 'subagentsUnit', 'swarmBadge',
+  'quotaEmptyHint' 'quotaLoading', 'quotaPoolsTitle', 'refreshBtnTitle', 'sessionsUnit',
+  'showLess'  'studioPlaceholder', 'subagentsUnit', 'swarmBadge',
   'tabModels', 'tabOverview', 'tabQuotas', 'thinkingEllipsis', 'tokenUnit', 'tokensInShort', 'tokensOutShort',
   'weeklyLabel', 'workspaceAll', 'workspaceFilterAria',
 ]);
