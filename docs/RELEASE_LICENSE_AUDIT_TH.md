@@ -730,4 +730,53 @@ Compared local Integration (5,601 lines; blob `5a933b7754dded929eeeb683c073967ec
 
 ### Pass H conclusion
 
-Four more files have now received semantic review. Pass H identifies a Thai output-language gap in Prompt Suggester despite a translated settings card, and Thai localization / Knowledge-folder draft-action gaps in Sidebar Studio client; the suggester client lifecycle protections and Thai settings dictionary are positive adaptations. Cumulative semantic review is now **25/43 history-backed files**, leaving **18/43**. No vendor source changed. These findings are engineering review only, not license clearance; independent Thai linguistic review, vendor provenance/NOTICE/legal review, runtime privacy verification and Mac/Antigravity host QA remain **BLOCKED**.
+Four more files have now received semantic review. Pass H identifies a Thai output-language gap in Prompt Suggester despite a translated settings card, and Thai localization / Knowledge-folder draft-action gaps in Sidebar Studio client; the suggester client lifecycle protections and Thai settings dictionary are positive adaptations. Cumulative semantic review was **25/43 history-backed files** at the end of Pass H, leaving 18/43 at that point. No vendor source changed. These findings are engineering review only, not license clearance; independent Thai linguistic review, vendor provenance/NOTICE/legal review, runtime privacy verification and Mac/Antigravity host QA remain **BLOCKED**.
+
+
+## 21. Content-level semantic diff pass I — 2026-12-01
+
+This pass reviews the Thought Translator client/settings/service and Wallpaper client against the exact upstream path commits recorded in §11. No vendor source was changed.
+
+### 21.1 `vendor/thought-translator/thought-client.js`
+
+Compared local Integration (4,314 lines; blob `d17b9d2dccc9fbbc14f36c813e4c16e87700d675`) with upstream `54aa25cb0061` (3,874 lines; blob `c052ea12261ecef4e5cca533ed0afe3898892c74`).
+
+- Local client language normalization and `CLIENT_I18N` cover eight languages: `zh-CN`, `zh-TW`, `en`, `ja`, `ko`, `es`, `fr`, and `de`. There is no `th-TH` mapping or Thai UI string pack; a Thai host language is not recognized and falls through the existing default-language path.
+- The earlier §16 finding also remains: local `ERR_REASON_IDX` / `BADGE_REASON_IDX` do not map the upstream `mt_ratelimit` reason to its dedicated visible error and badge indices.
+- The existing thought-translator suite covers 8-locale switching, cache isolation, lifecycle, XSS-safe DOM construction, proxy/SSRF behavior and stream limits. It explicitly tests the eight target locales but has no Thai target/client locale assertion.
+
+**Semantic assessment:** add a complete Thai client pack and `th-TH` normalization, then verify locale refresh on a live mounted panel without clearing unsaved state or breaking cache isolation. Resolve the existing `mt_ratelimit` classification gap with a dedicated visible-error/badge test.
+
+### 21.2 `vendor/thought-translator/thought-settings-ui.js`
+
+Compared local Integration (2,224 lines; blob `b53dcc9e5e4afa1e4912e3a621137eb9f77f9136`) with upstream `54aa25cb0061` (1,816 lines; blob `873c488a3bf404c198aa6586c3323c3b9b679267`).
+
+- Local settings dictionary contains the same eight locale keys listed above and no `th-TH` entry. The header's local locale-count description is therefore not evidence of Thai support.
+- Local adds/expands the workbench and diagnostics presentation, but the visible profile, privacy, proxy, usage and diagnostics copy is not translated into Thai in the inspected dictionary.
+- Existing tests cover the eight locale settings UI, proxy controls, live bridge warnings, profile sync and configuration behavior; no Thai settings dictionary or Thai rendered-output assertion exists.
+
+**Semantic assessment:** add a full Thai dictionary for both primary and extra diagnostic strings, ensure all `WB_STR_KEYS` / extra keys have coverage, and test rendered Thai output for profile, privacy, proxy, diagnostics and cache controls. Keep credential masking and local-only configuration protections unchanged.
+
+### 21.3 `vendor/thought-translator/translator-service.mjs`
+
+Compared local Integration (4,453 lines; blob `f357baa496de61d11daa9b0342329b6e71c30201`) with upstream `8329c4f10abb` (4,357 lines; blob `09ba8f6f2e3bbb2cafaba736bee2b3dfd1da93ac`).
+
+- Local `SYSTEM_PROMPTS_BY_LANG`, `GTX_TARGET_LANG_MAP`, and `TOOL_SUMMARY_PROMPTS_BY_LANG` each contain the same eight language keys: `zh-CN`, `zh-TW`, `en`, `ja`, `ko`, `es`, `fr`, and `de`. No Thai prompt or machine-translation target mapping exists.
+- Local `normalizeTargetLang('th-TH')` falls through to `zh-CN`. Thus Thai is not merely missing from the settings UI; the service cannot select Thai as the translation target and can translate content into Simplified Chinese instead.
+- The test suite explicitly verifies the eight locale mappings and prompt packs, and asserts removal of the legacy Cantonese prompt slot. It does not test Thai; this confirms the current test contract intentionally stops at eight languages, not that Thai works.
+
+**Semantic assessment:** treat Thai target-language support as a release requirement for the Thai Edition. Add Thai system prompts, tool-summary prompt, machine-translation target mapping and normalization, then assert `normalizeTargetLang('th-TH') === 'th-TH'` and that every prompt pack includes Thai. Have a native Thai reviewer validate the prompts before release.
+
+### 21.4 `vendor/wallpaper/wallpaper-client.js`
+
+Compared local Integration (855 lines; blob `15f3358b7b163dc73c43943c7966fc347639c32a`) with upstream `e0115147c80b` (623 lines; blob `37e454cd24db688e2c34fc33bf815cd7791d8eb0`).
+
+- Upstream defines `CONV_SCRIM_VAR`, normalizes `convOverlay` in state/config, applies the conversation-area scrim CSS variable, and removes it during cleanup.
+- Local has no `CONV_SCRIM_VAR`, no `convOverlay` state/config field, and no conversation-area scrim application or cleanup. This confirms the §16 wallpaper settings finding is an end-to-end removal in the client, not merely a missing settings control.
+- Existing wallpaper client tests cover safe DOM construction, CSP Blob fallback, Browser Hole avoidance, video sleep and complete teardown; the inspected tests do not assert conversation-overlay behavior.
+
+**Semantic assessment:** decide whether the conversation-area overlay is a required Wallpaper capability. If intentionally removed, document the removal and delete stale state/UI references consistently. If retained, restore the config/state/CSS lifecycle with light/dark defaults and tests proving the CSS variable is removed on disable, preview reset and destroy. Do not reintroduce the feature without verifying that it does not tint the main Antigravity content unexpectedly.
+
+### Pass I conclusion
+
+Four more files have now received semantic review. Pass I identifies a consistent Thai-language coverage gap across Thought Translator client, settings and service, plus confirms the Wallpaper conversation-overlay feature is absent from the client as well as its settings UI. The previously recorded `mt_ratelimit` error-classification gap remains open. Cumulative semantic review is now **29/43 history-backed files**, leaving **14/43**. No vendor source changed. This is engineering review, not legal clearance; Thai linguistic review, asset rights, legal/NOTICE review, runtime privacy verification and Mac/Antigravity host QA remain **BLOCKED**.
