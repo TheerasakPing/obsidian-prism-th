@@ -3,22 +3,22 @@
 ตรวจสอบล่าสุด: 2026-11-30  
 Repository: `TheerasakPing/obsidian-prism-th`  
 Integration branch: `integration/upstream-v1.0.8-beta.3`  
-Latest Integration candidate: `3ba7b5f1a48d01cf014f8a8fff8bdae5275480ac`
+Latest Integration candidate: `1625cf741a7fdc63993e2d1547d425601c9107ee`
 
 > เอกสารนี้เป็น engineering status snapshot ไม่ใช่การรับรองทางกฎหมายหรือการอนุมัติ Release
 
 > ขั้นตอนทดสอบ Apple Silicon และ Antigravity จริงอยู่ใน [Mac / Host QA Checklist](./MAC_HOST_QA_CHECKLIST_TH.md).
 
-## 1. Automated checks — latest candidate 3ba7b5f
+## 1. Automated checks — latest candidate 1625cf
 
 | Check | Run | ผลล่าสุด |
 |---|---:|---|
-| Locale Validation | `46370010833` | PASS |
-| CodeQL — Actions | `46370010903` | PASS |
-| CodeQL — JavaScript/TypeScript | `46370010903` | RUNNING ณ เวลาตรวจ |
-| CI — Ubuntu 24.04 / Node 22 | `46370010844` | RUNNING ณ เวลาตรวจ |
-| CI — Windows / Node 22 | `46370010844` | RUNNING ณ เวลาตรวจ |
-| CI — macOS 26 Intel / Node 22 | `46370010844` | RUNNING ณ เวลาตรวจ |
+| Locale Validation | `46371105023` | PASS |
+| CodeQL — Actions | `46371105003` | PASS |
+| CodeQL — JavaScript/TypeScript | `46371105003` | RUNNING ณ เวลาตรวจ |
+| CI — Ubuntu 24.04 / Node 22 | `46371105084` | RUNNING ณ เวลาตรวจ |
+| CI — Windows / Node 22 | `46371105084` | RUNNING ณ เวลาตรวจ |
+| CI — macOS 26 Intel / Node 22 | `46371105084` | RUNNING ณ เวลาตรวจ |
 
 Locale Validation ผ่านบน latest candidate. CI matrix และ CodeQL JavaScript/TypeScript ยังทำงานอยู่; ต้องตรวจผลสุดท้ายก่อนระบุว่า candidate ผ่านครบ. GitHub macOS Intel runner ไม่ใช่ native Apple Silicon validation.
 
@@ -35,6 +35,8 @@ Locale Validation ผ่านบน latest candidate. CI matrix และ CodeQ
 - PR #8: แก้ Mascot Stage canvas aria-label ให้เปลี่ยนตาม locale — merged.
 - PR #9: ปรับคำแปล Thai dashboard/cache/quota/Thought/Omni พร้อม regression assertions — merged.
 - PR #10: เพิ่ม Thai Prompt Suggester และ Omni Workbench key/placeholder parity tests — merged.
+- PR #12: เปิด CI/CodeQL/Locale workflows ให้ตรวจ Integration โดยตรง และกระชับข้อความไทยใน settings — merged.
+- PR #14: ลด Channel 1 boot payload ให้กลับอยู่ใน hard byte budget โดยไม่เพิ่ม threshold — merged.
 - PR #11: เพิ่ม recursive vendor-tree blob inventory 63 files (19 exact matches, 44 non-matches) — merged.
 - PR #1 (Integration → main) ยังคงเปิดอยู่และยังไม่อนุมัติให้ merge.
 
