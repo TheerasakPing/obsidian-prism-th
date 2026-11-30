@@ -75,8 +75,8 @@
 ### Phase 3 — Thai localization
 - [x] เติมค่า Thai UI dictionary ครบ 345/345 keys ตาม `THAI_UI`; Locale Validator ยืนยันค่าไทยต่างจาก English ครบ 345 keys (ยังต้อง human linguistic review)
 - [x] เพิ่ม Thai ใน Settings selector และ schema; ตรวจ dialogs ทั้งหมดต่อใน Host QA
-- [ ] ตรวจคุณภาพคำแปลและคำศัพท์โดย reviewer ภาษาไทย รวม 23 keys ที่มีการ override ภายหลัง
-- [ ] ตรวจ coverage ของ tooltips, notifications, errors, aria labels และ empty states ให้ครบทุกเส้นทาง
+- [x] ตรวจแก้คำศัพท์/ข้อความที่คลาดเคลื่อนใน dashboard, quota, cache, Thought และ Omni actions ผ่าน PR #9; [ ] ให้ native Thai reviewer ตรวจรับคำแปลทั้ง 345 keys รวม 23 keys ที่มี override ภายหลัง
+- [x] แก้ aria-label ของ Mascot Stage ให้เปลี่ยนตาม locale และเพิ่ม regression guard ผ่าน PR #8; [ ] ตรวจ coverage ของ tooltips, notifications, errors, aria labels และ empty states ให้ครบทุกเส้นทาง
 - [x] มี README ไทย/อังกฤษและเอกสารโครงการ; release notes ภาษาไทยยังต้องทำก่อน release
 - [ ] ตรวจคำศัพท์และความสอดคล้องโดย reviewer ภาษาไทย
 
@@ -161,3 +161,13 @@
 สำหรับรุ่น `1.0.8-beta.3` ให้ `i18n-locales.js` เป็น canonical runtime source (UI_TABLE + THAI_UI). เหตุผลคือทุก consumer ปัจจุบันอ่าน runtime module นี้โดยตรง ขณะที่ `locales/en-US/messages.json` และ `locales/th-TH/messages.json` มีเพียง 18 keys และยังไม่ถูก import เข้า runtime.
 
 คง JSON files ไว้เป็น parity/metadata fixture ในระยะนี้ ไม่ลบและไม่ทำ migration ก่อน Host QA. หากจะย้ายเป็น JSON-first ในอนาคต ต้องทำ generator หรือ loader ที่รักษา locale ordering, fallback, placeholders, early-boot byte budget และ regression tests ให้ครบ.
+
+
+## Non-Mac source QA update — 2026-11-30
+
+- [x] ตรวจ DOM output points ใน `settings-panel.js`, `home-studio-panel.js`, `ui-runtime.js` และ `sidecars/daemon/main.mjs` สำหรับ aria-label, title, tooltip, notifications และข้อความที่สร้างแบบ dynamic.
+- [x] แก้ Mascot Stage canvas accessible name ให้ใช้ `mascotStageTitle` ตาม locale ตอนสร้างและตอน sync; PR #8 merged.
+- [x] แก้ Thai dictionary ที่มีความหมายผิด/ไม่ชัดเจน 24 keys (Sessions, Messages, Active days, Favorite model, subagents, Cache, Quota, Thought, Omni actions, local-session note และอื่น ๆ); PR #9 merged.
+- [x] เพิ่ม regression assertions สำหรับคำแปลสำคัญ และคง placeholder parity validation.
+- [ ] Native Thai reviewer sign-off สำหรับ dictionary ทั้ง 345 keys; AI-assisted editorial review ไม่ใช่การรับรองโดยเจ้าของภาษา.
+- [ ] Full repository-wide hard-coded string inventory remains open; source-level spot checks are not a complete scan of all dynamic surfaces.
