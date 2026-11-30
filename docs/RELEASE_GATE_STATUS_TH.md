@@ -62,6 +62,8 @@ Repository inventory แสดง vendor directories ที่ยังต้อ
 
 การค้น commit message ด้วยชื่อ vendor directory ไม่พบผลลัพธ์ที่ยืนยัน source lineage ได้ จึงไม่ใช้ absence of results เป็นหลักฐานว่าเป็น original code. ต้องใช้ upstream diff, file-level history, contributor records และ source license ที่ตรงรุ่นจริง.
 
+การตรวจ blob SHA เพิ่มเติมยืนยันว่า `vendor/clawd-mascot/octopath-stage-webgl.js` และ `tavern-atlas-data.js` ตรงกับไฟล์ใน upstream `RMvdesi/obsidian-prism` main ณ เวลาตรวจ; ส่วน `sidebar-client.js` และ `periodic-picker.js` มี blob SHA ต่างจาก upstream main จึงต้องตรวจ diff/history ต่อ. สำหรับ CLI พบว่า `cli/metrics.mjs` ตรงกับ `Andrew-liu/antigravity-prism-viewer` v2.0.1 ทุก byte; `cli/render.mjs` และ `cli/statusline.mjs` มีการแก้ไขจากต้นทาง. รายละเอียด SHA อยู่ใน `docs/RELEASE_LICENSE_AUDIT_TH.md`.
+
 ## 5. Thai localization quality
 
 - Structural dictionary coverage: 345/345 keys; Locale Validation ผ่าน.
