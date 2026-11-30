@@ -144,7 +144,9 @@ A recursive Git tree comparison was run between local Integration commit `f156f2
 - `vendor/host-i18n/host-i18n-runtime.js`
 - `vendor/host-i18n/reverse-patterns.js`
 - `vendor/host-i18n/swarm-i18n-runtime.js`
+- `vendor/host-i18n/zh-CN.json`
 - `vendor/inline-diff/inline-diff-client.js`
+- `vendor/omni-viewer/omni-client.js`
 - `vendor/omni-viewer/omni-server.mjs`
 - `vendor/omni-viewer/workbench-page.mjs`
 - `vendor/periodic-picker/audio-fx.js`
@@ -162,6 +164,7 @@ A recursive Git tree comparison was run between local Integration commit `f156f2
 - `vendor/pulse-dashboard/compat/usage-ui.cjs`
 - `vendor/pulse-dashboard/inline-fallback.js`
 - `vendor/pulse-dashboard/sidecars/panel/client.mjs`
+- `vendor/pulse-dashboard/sidecars/panel/discovery.mjs`
 - `vendor/pulse-dashboard/sidecars/panel/format.mjs`
 - `vendor/pulse-dashboard/sidecars/panel/metrics.mjs`
 - `vendor/pulse-dashboard/sidecars/panel/renderer-rpc-adapter.mjs`
