@@ -23,10 +23,13 @@ test('Thai locale is normalized and exposed without CJK classification', () => {
 test('Thai locale has complete table shape, translated UI coverage, and Thai dynamic formatters', () => {
   assert.ok(locales.LANG_IDS.includes('th-TH'));
   assert.equal(Object.keys(locales.UI_TABLE).length, 345);
+  let translatedThaiKeys = 0;
   for (const [key, row] of Object.entries(locales.UI_TABLE)) {
     assert.equal(row.length, 9, `${key} should have 9 locale slots`);
     assert.ok(row[8].trim(), `${key} Thai/fallback slot must not be empty`);
+    if (row[8] !== row[2]) translatedThaiKeys++;
   }
+  assert.equal(translatedThaiKeys, 345, 'Every Prism UI key must have a Thai-localized value');
   const ui = locales.getUiStrings('th-TH');
   const payloadBytes = Buffer.byteLength(cdp.buildInjectExpression({ ...cdp.DEFAULT_CONFIG, language: 'th-TH' }, { bundleCachePath: '' }), 'utf8');
   assert.ok(payloadBytes <= 546954, `Thai Channel 1 payload must stay <= 546954 bytes, got ${payloadBytes}`);

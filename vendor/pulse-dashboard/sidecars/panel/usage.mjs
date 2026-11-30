@@ -6,6 +6,7 @@ import {readFile,writeFile,mkdir,rename,readdir,unlink,open,stat,lstat} from 'no
 import {join} from 'node:path';
 import {createHash,randomUUID} from 'node:crypto';
 import {tokenCount,requestCacheMetrics} from './metrics.mjs';
+import {buildRequestLog} from './request-analytics.mjs';
 import {platformPaths} from '../../compat/platform.mjs';
 import {discoverLocalConversations,conversationId} from './local-conversations.mjs';
 import {setImmediate as yieldToLiveRequests} from 'node:timers/promises';
@@ -62,7 +63,7 @@ function finalizeQuotaWindows(specs,counts={}){
 const cleanModel=value=>String(value||'Unknown').replace(/[\x00-\x1f\x7f]/g,'').slice(0,120);
 const stamp=value=>typeof value==='string'&&/^20\d\d-\d\d-\d\dT/.test(value)&&Number.isFinite(Date.parse(value))?Date.parse(value):null;
 const sum=r=>keys.reduce((n,k)=>n+(r[k]??0),0);
-function mergeUsageRow(row,old){const record={...row,at:row.at??old?.at??null,timeBasis:row.at===null&&old?.at!==null&&old?.at!==undefined?old.timeBasis:row.timeBasis};for(const key of keys)record[key]=row[key]??old?.[key]??null;return record;}
+function mergeUsageRow(row,old){const record={...row,conversation:row.conversation??old?.conversation,compaction:row.compaction===true||old?.compaction===true,at:row.at??old?.at??null,timeBasis:row.at===null&&old?.at!==null&&old?.at!==undefined?old.timeBasis:row.timeBasis};for(const key of keys)record[key]=row[key]??old?.[key]??null;return record;}
 // Counts include an allowance for JS object and Map overhead, not just the
 // serialized projection. The original response and message text are never
 // retained by the live write queue.
@@ -112,6 +113,7 @@ export function dateKey(time,zone='Asia/Shanghai'){
 }
 export function usageRecords(raw,conversationId,{maxRows=Infinity,maxBytes=Infinity}={}){
   const trajectory=raw?.trajectory||{},rows=new Map(),steps=trajectory.steps||[];let bytes=0;
+  const compacted = new Set([...(Array.isArray(trajectory.compactedAtStepIndices)?trajectory.compactedAtStepIndices:[]), ...(Array.isArray(trajectory.compactionInfo?.compactedAtStepIndices)?trajectory.compactionInfo.compactedAtStepIndices:[])].filter(Number.isSafeInteger));
   for(const [index,g] of (trajectory.generatorMetadata||[]).entries()){
     const chat=g.chatModel,u=chat?.usage;if(!u)continue;
     const output=tokenCount(u.outputTokens),cache=requestCacheMetrics(u);
@@ -125,8 +127,9 @@ export function usageRecords(raw,conversationId,{maxRows=Infinity,maxBytes=Infin
     const at=stamp(chat.chatStartMetadata?.createdAt)??(times.length?Math.min(...times):null);
     const identity=u.responseId?`response:${u.apiProvider||''}:${u.responseId}`:u.messageId?`message:${u.apiProvider||''}:${u.messageId}`:
       `fallback:${conversationId}:${JSON.stringify(g.stepIndices||[index])}:${at??'undated'}`;
-    const row={id:hash(identity),at,model:cleanModel(chat.modelDisplayName||chat.responseModel||u.model||chat.model),
+    const row={id:hash(identity),conversation:typeof conversationId==='string'&&conversationId.trim()?hash(conversationId.trim().toLowerCase()):undefined,at,model:cleanModel(chat.modelDisplayName||chat.responseModel||u.model||chat.model),
       uncached,cacheRead:read,cacheWrite:write,output,partial:uncached===null||read===null||write===null||output===null||!cache&&uncached>0,
+      compaction:(Array.isArray(g.stepIndices)?g.stepIndices:[]).some(i=>compacted.has(i)),
       timeBasis:stamp(chat.chatStartMetadata?.createdAt)!==null?'request-start':at!==null?'planner-created':'unknown'};
     const old=rows.get(row.id);
     if(!old||sum(row)>sum(old)){
@@ -141,6 +144,7 @@ export function usageRecords(raw,conversationId,{maxRows=Infinity,maxBytes=Infin
   return [...rows.values()];
 }
 const validRow=r=>r&&HASH.test(r.id)&&typeof r.model==='string'&&r.model.length<=120&&
+  (r.conversation===undefined||HASH.test(r.conversation))&&(r.compaction===undefined||typeof r.compaction==='boolean')&&
   (r.at===null||Number.isSafeInteger(r.at)&&r.at>=0)&&keys.every(k=>r[k]===null||Number.isSafeInteger(r[k])&&r[k]>=0);
 export class UsageLedger{
   constructor(directory=join(platformPaths().data,'usage-v1'),{timeZone='Asia/Shanghai',source='desktop-local',maxFiles=256}={}){this.directory=directory;this.timeZone=timeZone;this.source=source;this.maxFiles=Number.isInteger(maxFiles)&&maxFiles>0?maxFiles:256;}
@@ -421,7 +425,7 @@ export class UsageLedger{
       weekTokens:days.filter(d=>d.date>=weekStart(today)&&d.date<=today).reduce((n,d)=>n+total(d),0),
       monthTokens:days.filter(d=>d.date.slice(0,7)===today.slice(0,7)&&d.date<=today).reduce((n,d)=>n+total(d),0),
       totalTokens:days.reduce((n,d)=>n+total(d),0)+unknownTokens,unknownTokens,unknownRequests,partialRequests,unreadableFiles:unreadable,
-      requests:seen.size,firstDate:days[0]?.date||null,updatedAt:new Date(now).toISOString(),source:this.source,...(allBuckets?{accountsCount:activeAccounts.size}:{})};
+      requests:seen.size,requestLog:buildRequestLog([...seen.values()]),firstDate:days[0]?.date||null,updatedAt:new Date(now).toISOString(),source:this.source,...(allBuckets?{accountsCount:activeAccounts.size}:{})};
     if(specs.length)Object.defineProperty(value,'_quotaWindowCounts',{value:windowCounts,enumerable:false,configurable:true});
     const stillWriting=allBuckets?this.usageWrites.size>0:Boolean(this.usageWrites.get(scope));
     if(this.revision===scanRevision&&!stillWriting){const entry={key:cacheKey,revision:scanRevision,value};this._cache=entry;this._setBounded(this.caches,cacheKey,entry,64);return finalize(value);}

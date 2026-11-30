@@ -1972,13 +1972,13 @@
     omniOpenPreview: 'ดูใน Workbench', omniRevealFolder: 'โฟลเดอร์', omniInsertMention: 'แทรก @mention',
     omniCopyAbsPath: 'คัดลอกพาธ', omniCopyRelPath: 'คัดลอกพาธ', omniZoomDiagram: 'ซูม',
     omniViewWorkbench: 'หน้าทำงาน', omniViewRaw: 'มุมมองดิบ',
-    swarmBadge: 'กลุ่ม AI', cacheShort: 'แคช', optStudio: 'สตูดิโอ', optObsidian: 'Obsidian',
-    optWarm: 'อุ่น', optClaude: 'Alabaster Warm', optLightCrystal: 'คริสตัล',
-    optLightAlabaster: 'อุ่น', optPlaceholderHost: 'โฮสต์', optFps60: '60 FPS',
-    optFps120: '120 FPS', optFps180: '180 FPS', thoughtFieldBaseUrl: 'URL พื้นฐาน',
+    swarmBadge: 'กลุ่ม AI', cacheShort: 'แคช', optStudio: 'สตูดิโอ', optObsidian: 'Obsidian (ธีมเข้ม)',
+    optWarm: 'อุ่น', optClaude: 'Alabaster Warm (โทนอุ่น)', optLightCrystal: 'คริสตัล',
+    optLightAlabaster: 'อุ่น', optPlaceholderHost: 'โฮสต์', optFps60: '60 FPS (เฟรม/วินาที)',
+    optFps120: '120 FPS (เฟรม/วินาที)', optFps180: '180 FPS (เฟรม/วินาที)', thoughtFieldBaseUrl: 'URL พื้นฐาน',
     thoughtFieldApiKey: 'คีย์ API', subTabInteraction: 'พื้นที่ทำงาน', subTabThought: 'การคิด',
-    optFontSfmono: 'SF Mono / Consolas', optAmb0: '0%', optAmb35: '35%', optAmb70: '70%',
-    optAmb100: '100%', optDarkAuraPrism: 'Polar Silk', optDarkAuraNeon: 'Abyssal Glow',
+    optFontSfmono: 'ฟอนต์ SF Mono / Consolas', optAmb0: 'ความเข้ม 0%', optAmb35: 'ความเข้ม 35%', optAmb70: 'ความเข้ม 70%',
+    optAmb100: 'ความเข้ม 100%', optDarkAuraPrism: 'Polar Silk (แพรไหมขั้วแสง)', optDarkAuraNeon: 'Abyssal Glow (แสงเรืองห้วงลึก)',
   });
   for (const [key, row] of Object.entries(UI_TABLE)) {
     if (Array.isArray(row) && row.length === 8) row.push(THAI_UI[key] || row[2]);
