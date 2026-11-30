@@ -42,6 +42,8 @@
     "clean:legacy": "node tools/patch-asar.cjs --clean-legacy",
     "build:installer": "node scripts/build-installer.mjs --out dist/obsidian-prism-installer.exe",
     "build:macos": "node scripts/build-macos.mjs",
-    "validate:locales": "node scripts/validate-locales.mjs"
+    "validate:locales": "node scripts/validate-locales.mjs",
+    "statusline:preview": "node cli/statusline.mjs --preview --language th-TH",
+    "statusline": "node cli/statusline.mjs"
   }
 }

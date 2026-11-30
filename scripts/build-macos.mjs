@@ -86,8 +86,11 @@ function ensureMacosTools() {
   return { sdkPath, swiftc, lipo };
 }
 
-function compileUniversalSwift({ swiftc, lipo, sdkPath, sources, frameworks = [], outputPath, stageDir, name }) {
-  const arches = ['arm64', 'x86_64'];
+function compileSwiftBinaries({ swiftc, lipo, sdkPath, sources, frameworks = [], outputPath, stageDir, name, architectures = ['arm64', 'x86_64'] }) {
+  const arches = [...new Set(architectures)];
+  if (!arches.length || arches.some((arch) => !['arm64', 'x86_64'].includes(arch))) {
+    throw new Error(`Unsupported macOS architecture set: ${JSON.stringify(architectures)}`);
+  }
   const slices = [];
   for (const arch of arches) {
     const sliceOut = path.join(stageDir, `${name}-${arch}`);
@@ -104,7 +107,11 @@ function compileUniversalSwift({ swiftc, lipo, sdkPath, sources, frameworks = []
     execFileSync(swiftc, args, { stdio: 'inherit' });
     slices.push(sliceOut);
   }
-  execFileSync(lipo, ['-create', ...slices, '-output', outputPath], { stdio: 'inherit' });
+  if (slices.length === 1) {
+    fs.copyFileSync(slices[0], outputPath);
+  } else {
+    execFileSync(lipo, ['-create', ...slices, '-output', outputPath], { stdio: 'inherit' });
+  }
   fs.chmodSync(outputPath, 0o755);
 }
 
@@ -172,6 +179,7 @@ function buildMacosApp({
   createDmg = true,
   configPath,
   version = cdp.PLUGIN_VERSION,
+  architectures = ['arm64', 'x86_64'],
 } = {}) {
   const { sdkPath, swiftc, lipo } = ensureMacosTools();
   const stageDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-prism-macos-build-'));
@@ -183,10 +191,11 @@ function buildMacosApp({
     const setupMain = path.join(ROOT_DIR, 'installer', 'macos', 'Setup', 'main.swift');
 
     const watcherOut = path.join(stageDir, 'obsidian-prism-watcher');
-    compileUniversalSwift({
+    compileSwiftBinaries({
       swiftc,
       lipo,
       sdkPath,
+      architectures,
       sources: [commonMiniJson, commonCdpClient, watcherMain],
       outputPath: watcherOut,
       stageDir,
@@ -194,10 +203,11 @@ function buildMacosApp({
     });
 
     const setupOut = path.join(stageDir, 'Obsidian Prism');
-    compileUniversalSwift({
+    compileSwiftBinaries({
       swiftc,
       lipo,
       sdkPath,
+      architectures,
       sources: [commonMiniJson, commonCdpClient, setupMain],
       frameworks: ['Cocoa'],
       outputPath: setupOut,
@@ -275,6 +285,7 @@ function buildMacosApp({
       appSizeBytes: dirSizeBytes(appOut),
       dmgSizeBytes,
       watcherSizeBytes: fs.statSync(watcherOut).size,
+      architectures: [...new Set(architectures)],
       fileCount: payloadEntries.length,
     };
   } finally {
@@ -288,24 +299,35 @@ if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
   let appOut = path.join(ROOT_DIR, 'Obsidian Prism.app');
   let createDmg = true;
   let version = cdp.PLUGIN_VERSION;
+  let architectures = ['arm64', 'x86_64'];
   for (let i = 0; i < args.length; i++) {
     if ((args[i] === '--out' || args[i] === '-o' || args[i] === '--dmg') && i + 1 < args.length) {
       dmgOut = path.resolve(args[++i]);
     } else if (args[i] === '--app-out' && i + 1 < args.length) {
       appOut = path.resolve(args[++i]);
+    } else if (args[i] === '--arch' && i + 1 < args.length) {
+      const arch = args[++i];
+      if (arch === 'universal') architectures = ['arm64', 'x86_64'];
+      else if (arch === 'arm64' || arch === 'x86_64') architectures = [arch];
+      else throw new Error(`Unsupported --arch value: ${arch} (use arm64, x86_64, or universal)`);
     } else if (args[i] === '--version' && i + 1 < args.length) {
       version = args[++i];
     } else if (args[i] === '--no-dmg') {
       createDmg = false;
     }
   }
-  const res = buildMacosApp({ appOut, dmgOut, createDmg, version });
+  if (architectures.length === 1) {
+    const arch = architectures[0];
+    if (appOut === path.join(ROOT_DIR, 'Obsidian Prism.app')) appOut = path.join(ROOT_DIR, `Obsidian Prism-${arch}.app`);
+    if (dmgOut === path.join(ROOT_DIR, 'Obsidian-Prism-macOS-universal.dmg')) dmgOut = path.join(ROOT_DIR, `Obsidian-Prism-macOS-${arch}.dmg`);
+  }
+  const res = buildMacosApp({ appOut, dmgOut, createDmg, version, architectures });
   const dmgMsg = res.dmgOut
     ? `, DMG ${(res.dmgSizeBytes / 1024).toFixed(1)} KB (${res.dmgOut})`
     : '';
   console.log(
     `[✓] Built ${res.appOut} (${(res.appSizeBytes / 1024).toFixed(1)} KB; ` +
-    `${res.fileCount} payload files${dmgMsg})`
+    `${res.fileCount} payload files; ${res.architectures.join('+')}${dmgMsg})`
   );
 }
 

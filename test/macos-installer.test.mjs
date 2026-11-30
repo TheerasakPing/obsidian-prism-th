@@ -540,7 +540,7 @@ test('macOS main.swift P1-4: normalizes /tmp & /var system symlink prefixes and 
 });
 
 test(
-  'macOS .app builds cleanly as universal binary and executes full install, CDP injection, setting sync, upgrade, and uninstall lifecycle',
+  'macOS .app builds for the native architecture (universal on Intel) and executes full install, CDP injection, setting sync, upgrade, and uninstall lifecycle',
   { skip: process.platform !== 'darwin' ? 'macOS-only .app E2E test' : false },
   async () => {
     const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-prism-macos-e2e-'));
@@ -553,7 +553,9 @@ test(
     const mockCdp = createMockCdpServer();
 
     try {
-      const buildRes = buildMacosApp({ appOut: appPath, createDmg: false });
+      const architectures = process.arch === 'arm64' ? ['arm64'] : ['arm64', 'x86_64'];
+      const buildRes = buildMacosApp({ appOut: appPath, createDmg: false, architectures });
+      assert.deepEqual(buildRes.architectures, architectures);
       assert.ok(fs.existsSync(appPath));
       assert.ok(buildRes.appSizeBytes > 100 * 1024);
 
@@ -564,8 +566,10 @@ test(
 
       for (const bin of [installerBin, watcherBundleBin]) {
         const archs = execFileSync('lipo', ['-archs', bin], { encoding: 'utf8' }).trim().split(/\s+/);
-        assert.ok(archs.includes('arm64'), `${path.basename(bin)} includes arm64`);
-        assert.ok(archs.includes('x86_64'), `${path.basename(bin)} includes x86_64`);
+        for (const arch of architectures) {
+          assert.ok(archs.includes(arch), `${path.basename(bin)} includes ${arch}`);
+        }
+        assert.equal(archs.length, architectures.length, `${path.basename(bin)} contains only the requested architecture slices`);
       }
 
       execFileSync('codesign', ['--verify', '--deep', '--strict', appPath], { stdio: 'inherit' });
