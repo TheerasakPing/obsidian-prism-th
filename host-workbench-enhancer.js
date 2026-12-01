@@ -265,8 +265,8 @@
     [/模型自动重试中/g, 'กำลังลองเชื่อมต่อโมเดลใหม่อัตโนมัติ'],
     [/重试连接中/g, 'กำลังลองเชื่อมต่อใหม่'],
     [/正在自动尝试模型连接/g, 'กำลังพยายามเชื่อมต่อโมเดลโดยอัตโนมัติ'],
-    [/stream reading error\\s*:/gi, 'เกิดข้อผิดพลาดในการอ่านข้อมูลสตรีม:'],
-    [/Connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond\\.?/gi, 'ไม่สามารถเชื่อมต่อได้ เนื่องจากปลายทางไม่ตอบสนองภายในเวลาที่กำหนด หรือโฮสต์ปลายทางไม่ตอบสนอง'],
+    [/stream reading error\s*:/gi, 'เกิดข้อผิดพลาดในการอ่านข้อมูลสตรีม:'],
+    [/Connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond\.?/gi, 'ไม่สามารถเชื่อมต่อได้ เนื่องจากปลายทางไม่ตอบสนองภายในเวลาที่กำหนด หรือโฮสต์ปลายทางไม่ตอบสนอง'],
     [/Connection attempt failed/gi, 'ไม่สามารถเริ่มการเชื่อมต่อได้'],
   ];
 
