@@ -19,8 +19,8 @@ test('translates streaming and connection errors while preserving TCP diagnostic
 
   assert.ok(translated);
   assert.match(translated, /^เกิดข้อผิดพลาดในการอ่านข้อมูลสตรีม:/);
-  assert.match(translated, /172\.30\.60\.98:50274/);
-  assert.match(translated, /172\.21\.118\.4:443/);
+  assert.match(translated, /192\.0\.2\.10:50274/);
+  assert.match(translated, /198\.51\.100\.20:443/);
   assert.match(translated, /ไม่สามารถเชื่อมต่อได้/);
   assert.doesNotMatch(translated, /stream reading error|Connection attempt failed/);
 });
