@@ -334,7 +334,7 @@ test('Wave3 P1-6b & P2-7a: Channel 2~5 share .bundle-cache.json, detect same-len
     const parsed = JSON.parse(fs.readFileSync(cachePath, 'utf8'));
     assert.equal(parsed.schemaVersion, cdpCold.BUNDLE_CACHE_SCHEMA_VERSION);
     assert.ok(parsed.channels && typeof parsed.channels === 'object');
-    for (const ch of ['omni', 'sidebar', 'hostI18n', 'thought', 'inlineDiff', 'periodicPicker', 'settings', 'mascot', 'homeStudio']) {
+    for (const ch of ['omni', 'sidebar', 'thought', 'inlineDiff', 'periodicPicker', 'settings', 'mascot', 'homeStudio']) {
       assert.ok(parsed.channels[ch], `Expected channels.${ch} in .bundle-cache.json`);
       assert.match(parsed.channels[ch].sourceHash, /^[0-9a-f]{64}$/);
       assert.match(parsed.channels[ch].payloadSha256, /^[0-9a-f]{64}$/);
@@ -395,6 +395,7 @@ test('Wave3 P1-6b & P2-7a: Channel 2~5 share .bundle-cache.json, detect same-len
     assert.equal(omniHit, omniCold);
     assert.equal(sidebarHit, sidebarCold);
     assert.equal(hostI18nHit, hostI18nCold);
+    assert.equal(parsed.channels.hostI18n, undefined, 'Thai host localization is injected on-demand and must not be persisted in the bundle cache');
     assert.equal(thoughtHit, thoughtCold);
     assert.equal(inlineDiffHit, inlineDiffCold);
     assert.equal(periodicPickerHit, periodicPickerCold);
