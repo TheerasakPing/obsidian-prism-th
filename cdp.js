@@ -9927,6 +9927,78 @@ function buildSidebarStudioExpression(serverMeta = null, customClientSource = nu
 
 let _hostI18nCache = { sig: '', sourceHash: '', minRuntime: '', dictRaw: '', codeHash: '', cachedPaths: new Set() };
 
+const THAI_RUNTIME_STATUS_EXPRESSION = `(() => {
+  const w = window, d = document, g = globalThis;
+  try { w.__agPrismHostI18n?.destroy?.(); } catch {}
+  const rules = [
+    [/模型自动重试中/g, 'กำลังลองเชื่อมต่อโมเดลใหม่อัตโนมัติ'],
+    [/重试连接中/g, 'กำลังลองเชื่อมต่อใหม่'],
+    [/正在自动尝试模型连接/g, 'กำลังพยายามเชื่อมต่อโมเดลโดยอัตโนมัติ'],
+    [/stream reading error\\s*:/gi, 'เกิดข้อผิดพลาดในการอ่านข้อมูลสตรีม:'],
+    [/Connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond\\.?/gi, 'ไม่สามารถเชื่อมต่อได้ เนื่องจากปลายทางไม่ตอบสนองภายในเวลาที่กำหนด หรือโฮสต์ปลายทางไม่ตอบสนอง'],
+    [/Connection attempt failed/gi, 'ไม่สามารถเริ่มการเชื่อมต่อได้'],
+  ];
+  const skip = 'script,style,noscript,code,pre,textarea,input,select,option,[contenteditable="true"],[role="textbox"],.prose,.markdown-body,.chat-markdown-message,.rendered-markdown,[data-markdown-root],[data-message-content],[data-message-id],[data-testid="user-message"],[data-testid="assistant-message"],[data-testid="terminal-output"],[data-no-translate="true"],[data-ag-localization-skip="true"],[data-ag-no-i18n]';
+  const observers = new Set(), roots = new WeakSet(), frameListeners = [];
+  let dead = false, count = 0;
+  const translate = n => {
+    if (!n || n.nodeType !== 3 || !n.nodeValue || n.isConnected === false) return;
+    const p = n.parentElement || n.parentNode;
+    if (!p || p.nodeType !== 1 || p.closest?.(skip)) return;
+    if (/^(SCRIPT|STYLE|NOSCRIPT|CODE|PRE|TEXTAREA|INPUT|SELECT|OPTION|SVG|PATH|CANVAS)$/i.test(p.tagName || '')) return;
+    const before = n.nodeValue;
+    let after = before;
+    for (const [re, value] of rules) after = after.replace(re, value);
+    if (after !== before) { n.nodeValue = after; count++; }
+  };
+  const watch = root => {
+    if (!root || roots.has(root) || dead) return;
+    const MO = root.defaultView?.MutationObserver || w.MutationObserver;
+    if (!MO) return;
+    roots.add(root);
+    const observer = new MO(records => {
+      if (dead) return;
+      for (const m of records || []) {
+        if (m.type === 'characterData') translate(m.target);
+        else for (const node of m.addedNodes || []) scan(node, 360);
+      }
+    });
+    try { observer.observe(root, {subtree:true,childList:true,characterData:true}); observers.add(observer); } catch {}
+    scan(root, 2600);
+  };
+  const scan = (start, limit = 500) => {
+    if (!start || dead) return;
+    const stack = [start]; let seen = 0;
+    while (stack.length && seen++ < limit) {
+      const n = stack.pop();
+      if (!n || n.isConnected === false) continue;
+      if (n.nodeType === 3) { translate(n); continue; }
+      if (n.nodeType !== 1 && n.nodeType !== 9 && n.nodeType !== 11) continue;
+      if (n.nodeType === 1) {
+        if (n.matches?.('iframe')) {
+          const attach = () => { try { const doc = n.contentDocument; if (doc) watch(doc); } catch {} };
+          attach(); n.addEventListener?.('load', attach);
+          frameListeners.push([n, attach]);
+        }
+        if (n.shadowRoot) watch(n.shadowRoot);
+        if (n.nodeType === 1 && n.matches?.(skip)) continue;
+      }
+      const children = n.childNodes || [];
+      for (let i = children.length - 1; i >= 0; i--) stack.push(children[i]);
+    }
+  };
+  const api = {
+    __prismCodeHash: 'thai-runtime-status-v1',
+    getStatus: () => ({active:!dead,mode:'thai-status',status:dead?'destroyed':'active',translatedCount:count}),
+    scan: () => { if (!dead) scan(d, 2600); return api.getStatus(); },
+    setMode: mode => { if (mode !== 'thai-status') api.destroy(); else api.scan(); return api.getStatus(); },
+    destroy: () => { if (dead) return; dead = true; for (const o of observers) try { o.disconnect(); } catch {} observers.clear(); for (const [el, fn] of frameListeners) try { el.removeEventListener('load', fn); } catch {} frameListeners.length = 0; if (w.__agPrismHostI18n === api) delete w.__agPrismHostI18n; },
+  };
+  watch(d.body || d.documentElement);
+  w.__agPrismHostI18n = api;
+  return {ok:true,...api.getStatus()};
+})()`;
+
 function shouldEnableHostI18n(config, hostLocaleHint = null) {
   const cfg = config && typeof config === 'object' ? reconcileConfigAliases(config) : readConfig();
   const mode = cfg.hostLocalization || 'auto';
@@ -9934,6 +10006,7 @@ function shouldEnableHostI18n(config, hostLocaleHint = null) {
   if (mode === 'off') return true;
   if (mode === 'on') return true;
   const lang = cfg.language || cfg.lang || 'auto';
+  if (lang === 'th-TH') return true;
   if (lang === 'zh-CN') return true;
   if (lang === 'auto') {
     const sysLocale = hostLocaleHint || detectSystemUiLocale();
@@ -10129,6 +10202,7 @@ function buildHostI18nExpression(config = null, hostLocaleHint = null, opts = nu
   if (!shouldEnableHostI18n(cfg, resolvedLocaleHint)) {
     return '';
   }
+  if ((cfg.language || cfg.lang) === 'th-TH' && cfg.hostLocalization !== 'off') return THAI_RUNTIME_STATUS_EXPRESSION;
   const { minRuntime, dictRaw, codeHash } = readCompiledHostI18nAssets(resolvedOpts);
   if (!minRuntime || !dictRaw) {
     return '';
@@ -10290,7 +10364,7 @@ function shouldEnableSwarmI18n(config, hostLocaleHint = null) {
   const cfg = config && typeof config === 'object' ? reconcileConfigAliases(config) : readConfig();
   const mode = cfg.hostLocalization || 'auto';
   // 原生 Swarm 面板本身为英文：off 模式或非简体中文 auto 模式严格 0 附着 / 立即卸载还原英文
-  if (mode === 'off') return false;
+  if (mode === 'off' || (cfg.language || cfg.lang) === 'th-TH') return false;
   return shouldEnableHostI18n(cfg, hostLocaleHint);
 }
 
