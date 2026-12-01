@@ -259,6 +259,26 @@
     });
   }
 
+  // Translate only known host-runtime retry/connection status fragments in Thai mode.
+  // Keep network diagnostics (IP addresses, ports, TCP details and error identifiers) intact.
+  const THAI_RUNTIME_STATUS_REPLACEMENTS = [
+    [/模型自动重试中/g, 'กำลังลองเชื่อมต่อโมเดลใหม่อัตโนมัติ'],
+    [/重试连接中/g, 'กำลังลองเชื่อมต่อใหม่'],
+    [/正在自动尝试模型连接/g, 'กำลังพยายามเชื่อมต่อโมเดลโดยอัตโนมัติ'],
+    [/stream reading error\\s*:/gi, 'เกิดข้อผิดพลาดในการอ่านข้อมูลสตรีม:'],
+    [/Connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond\\.?/gi, 'ไม่สามารถเชื่อมต่อได้ เนื่องจากปลายทางไม่ตอบสนองภายในเวลาที่กำหนด หรือโฮสต์ปลายทางไม่ตอบสนอง'],
+    [/Connection attempt failed/gi, 'ไม่สามารถเริ่มการเชื่อมต่อได้'],
+  ];
+
+  function translateThaiRuntimeStatusText(rawText, langRaw) {
+    if (normEnhLang(langRaw) !== 'th-TH' || typeof rawText !== 'string' || !rawText) return null;
+    let translated = rawText;
+    for (const [pattern, replacement] of THAI_RUNTIME_STATUS_REPLACEMENTS) {
+      translated = translated.replace(pattern, replacement);
+    }
+    return translated === rawText ? null : translated;
+  }
+
   function createHostEnhancerController(options = {}) {
     const doc = options.doc || (typeof document !== 'undefined' ? document : null);
     const win = options.win || (typeof window !== 'undefined' ? window : null);
@@ -291,6 +311,74 @@
 
     let localDestroyed = false;
     const isDead = () => localDestroyed || extIsDestroyed();
+
+    // Narrow runtime-status localization: this covers late host/extension retry messages
+    // that are not part of Prism's own locale dictionary. It deliberately skips chat prose,
+    // editors, code, terminal output and editable controls.
+    const THAI_STATUS_SKIP_SELECTOR =
+      'script,style,noscript,code,pre,textarea,input,select,option,[contenteditable="true"],[role="textbox"],.prose,.markdown-body,.chat-markdown-message,.rendered-markdown,[data-markdown-root],[data-message-content],[data-message-id],[data-testid="conversation-view"],[data-testid="user-message"],[data-testid="assistant-message"],[data-testid="terminal-output"],[data-no-translate="true"],[data-ag-localization-skip="true"],[data-ag-no-i18n]';
+    let thaiStatusObserver = null;
+
+    function shouldTranslateThaiStatusNode(node) {
+      if (!node || node.nodeType !== 3 || !node.nodeValue || node.isConnected === false) return false;
+      const parent = node.parentElement || node.parentNode;
+      if (!parent || isEditableElement(parent)) return false;
+      if (THAI_STATUS_SKIP_SELECTOR && parent.closest?.(THAI_STATUS_SKIP_SELECTOR)) return false;
+      const tag = tagU(parent);
+      return !/^(SCRIPT|STYLE|NOSCRIPT|CODE|PRE|TEXTAREA|INPUT|SELECT|OPTION|SVG|PATH)$/.test(tag);
+    }
+
+    function translateThaiStatusNode(node) {
+      if (isDead() || normEnhLang(getLang()) !== 'th-TH' || !shouldTranslateThaiStatusNode(node)) return false;
+      const original = node.nodeValue;
+      const translated = translateThaiRuntimeStatusText(original, getLang());
+      if (translated === null) return false;
+      mut(() => {
+        if (node.nodeValue === original) node.nodeValue = translated;
+      });
+      stats.thaiRuntimeStatusTranslations++;
+      return true;
+    }
+
+    function scanThaiStatusSubtree(rootNode, maxNodes = 500) {
+      if (!rootNode || isDead() || normEnhLang(getLang()) !== 'th-TH') return;
+      const stack = [rootNode];
+      let visited = 0;
+      while (stack.length && visited < maxNodes) {
+        const current = stack.pop();
+        if (!current || current.isConnected === false) continue;
+        visited++;
+        if (current.nodeType === 3) {
+          translateThaiStatusNode(current);
+          continue;
+        }
+        if (current.nodeType !== 1 && current.nodeType !== 9 && current.nodeType !== 11) continue;
+        if (current.nodeType === 1 && (isEditableElement(current) || current.closest?.(THAI_STATUS_SKIP_SELECTOR))) continue;
+        const children = current.childNodes || [];
+        for (let i = children.length - 1; i >= 0; i--) stack.push(children[i]);
+      }
+    }
+
+    function startThaiRuntimeStatusLocalization() {
+      if (thaiStatusObserver || !doc) return;
+      const Observer = win?.MutationObserver || (typeof MutationObserver !== 'undefined' ? MutationObserver : null);
+      const observeRoot = doc.body || doc.documentElement;
+      if (!Observer || !observeRoot) return;
+      thaiStatusObserver = new Observer((mutations) => {
+        if (isDead() || normEnhLang(getLang()) !== 'th-TH') return;
+        for (const mutation of mutations || []) {
+          if (mutation.type === 'characterData') {
+            translateThaiStatusNode(mutation.target);
+          } else if (mutation.type === 'childList') {
+            for (const added of mutation.addedNodes || []) scanThaiStatusSubtree(added, 240);
+          }
+        }
+      });
+      thaiStatusObserver.observe(observeRoot, { subtree: true, childList: true, characterData: true });
+      scanThaiStatusSubtree(observeRoot, 2400);
+    }
+
+
 
     // ── Internal State & Cleanups ──────────────────────────────────────────
     let cachedAttrKey = '';
@@ -354,6 +442,7 @@
       jumpCount: 0,
       foldedStepsLastRun: 0,
       scrollGlideCount: 0,
+      thaiRuntimeStatusTranslations: 0,
     };
 
     function getStrings() {
@@ -1984,6 +2073,8 @@
         (!flags.g && !flags.o && !flags.s && !flags.c && !flags.t && !flags.l && !flags.b && !flags.r);
       const curLang = String(getLang() || '');
       const langChanged = Boolean(lastSyncedLang && curLang !== lastSyncedLang);
+      startThaiRuntimeStatusLocalization();
+      if (langChanged && normEnhLang(curLang) === 'th-TH') scanThaiStatusSubtree(doc?.body || doc?.documentElement, 2400);
       lastSyncedLang = curLang;
       if (isFull || flags.c || flags.l || flags.r || flags.s) syncCascadeChange(true);
       if (isFull || flags.t || flags.r || flags.l) syncSidecarThemeBridge(false);
@@ -2022,6 +2113,8 @@
     function destroy() {
       if (localDestroyed) return;
       localDestroyed = true;
+      try { thaiStatusObserver?.disconnect?.(); } catch {}
+      thaiStatusObserver = null;
       cancelFoldRaf();
       cancelHideOutlineTimer();
       cancelScrollGlide();
@@ -2115,6 +2208,7 @@
       syncSidebarOverflowTools,
       getDebugState: () => ({
         ...stats,
+        thaiRuntimeStatusObserverActive: Boolean(thaiStatusObserver),
         inlineDiffToggleCount: win?.__agPrismInlineDiff?.getDebugState?.()?.inlineDiffToggleCount ?? 0,
         outlineOpen,
         lastCascadeId,
@@ -2127,6 +2221,7 @@
 
   const api = {
     MIN_CODE_FOLD_LINES,
+    translateThaiRuntimeStatusText,
     SIDECAR_THEME_VARS,
     syncSettingsDialogChrome,
     createHostEnhancerController,
