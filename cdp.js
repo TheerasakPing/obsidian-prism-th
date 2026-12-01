@@ -9928,7 +9928,7 @@ function buildSidebarStudioExpression(serverMeta = null, customClientSource = nu
 let _hostI18nCache = { sig: '', sourceHash: '', minRuntime: '', dictRaw: '', codeHash: '', cachedPaths: new Set() };
 
 const THAI_RUNTIME_STATUS_EXPRESSION = `(() => {
-  const w = window, d = document, g = globalThis;
+  const w = window, d = document;
   try { w.__agPrismHostI18n?.destroy?.(); } catch {}
   const rules = [
     [/模型自动重试中/g, 'กำลังลองเชื่อมต่อโมเดลใหม่อัตโนมัติ'],
@@ -9939,7 +9939,7 @@ const THAI_RUNTIME_STATUS_EXPRESSION = `(() => {
     [/Connection attempt failed/gi, 'ไม่สามารถเริ่มการเชื่อมต่อได้'],
   ];
   const skip = 'script,style,noscript,code,pre,textarea,input,select,option,[contenteditable="true"],[role="textbox"],.prose,.markdown-body,.chat-markdown-message,.rendered-markdown,[data-markdown-root],[data-message-content],[data-message-id],[data-testid="user-message"],[data-testid="assistant-message"],[data-testid="terminal-output"],[data-no-translate="true"],[data-ag-localization-skip="true"],[data-ag-no-i18n]';
-  const observers = new Set(), roots = new WeakSet(), frameListeners = [];
+  const observers = new Set(), roots = new WeakSet(), frames = new WeakSet(), frameListeners = [];
   let dead = false, count = 0;
   const translate = n => {
     if (!n || n.nodeType !== 3 || !n.nodeValue || n.isConnected === false) return;
@@ -9975,7 +9975,8 @@ const THAI_RUNTIME_STATUS_EXPRESSION = `(() => {
       if (n.nodeType === 3) { translate(n); continue; }
       if (n.nodeType !== 1 && n.nodeType !== 9 && n.nodeType !== 11) continue;
       if (n.nodeType === 1) {
-        if (n.matches?.('iframe')) {
+        if (n.matches?.('iframe') && !frames.has(n)) {
+          frames.add(n);
           const attach = () => { try { const doc = n.contentDocument; if (doc) watch(doc); } catch {} };
           attach(); n.addEventListener?.('load', attach);
           frameListeners.push([n, attach]);
