@@ -14,7 +14,7 @@ test('translates Chinese retry status labels to Thai in Thai locale', () => {
 
 test('translates streaming and connection errors while preserving TCP diagnostics', () => {
   const source =
-    'stream reading error: read tcp 172.30.60.98:50274 ->172.21.118.4:443: Connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.';
+    'stream reading error: read tcp 192.0.2.10:50274 ->198.51.100.20:443: Connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.';
   const translated = translate(source, 'th-TH');
 
   assert.ok(translated);
