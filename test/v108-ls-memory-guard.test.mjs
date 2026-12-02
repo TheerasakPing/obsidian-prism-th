@@ -3130,8 +3130,19 @@ test('PR #66 Track 4: createLoopRunningChecker (500ms throttle + clock-rollback 
 
 
 test('cross-device restore uses verified destination staging and recovers after SIGKILL mid-copy', (t) => {
+  // A true EXDEV test needs two mounted filesystems. GitHub-hosted Linux and
+  // Windows runners do not provide the developer's /Volumes/Data mount, so
+  // allow CI to opt in with PRISM_EXDEV_TEST_ROOT and skip when no second
+  // filesystem is available rather than failing on a machine-specific path.
+  const destMount = process.env.PRISM_EXDEV_TEST_ROOT
+    || (fs.existsSync('/Volumes/Data') ? '/Volumes/Data' : null);
+  if (!destMount || !fs.statSync(destMount).isDirectory()) {
+    t.skip('Requires a second mounted filesystem; set PRISM_EXDEV_TEST_ROOT to its mount point');
+    return;
+  }
+
   const sourceRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'prism-exdev-source-'));
-  const destRoot = fs.mkdtempSync('/Volumes/Data/.prism-exdev-dest-');
+  const destRoot = fs.mkdtempSync(path.join(destMount, '.prism-exdev-dest-'));
   try {
     const sourceDev = fs.statSync(sourceRoot).dev;
     const destDev = fs.statSync(destRoot).dev;
