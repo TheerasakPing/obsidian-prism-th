@@ -150,6 +150,7 @@
       'file-tabs': 1,
       'file-tab': 1,
       'editor-tab': 1,
+      'commentable-content': 1,
     },
     classes: ['tabs-container', 'tab-label', 'monaco-icon-label', 'editor-tabs', 'file-tabs'],
     attrs: ['data-resource-name', 'data-uri', 'data-file-path'],
