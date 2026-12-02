@@ -292,6 +292,13 @@ function collectLinuxPortableEntries({ configPath = null, version = cdp.PLUGIN_V
   pushEntry(`${ARCHIVE_ROOT_PREFIX}/README-LINUX.txt`, Buffer.from(generateLinuxReadme(version), 'utf8'), 0o644);
   pushEntry(`${ARCHIVE_ROOT_PREFIX}/assets/obsidian-prism-256.png`, renderPrismIconPng(256), 0o644);
 
+  for (const legalFile of ['LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md']) {
+    const legalPath = path.join(ROOT_DIR, legalFile);
+    if (fs.existsSync(legalPath) && fs.statSync(legalPath).isFile()) {
+      pushEntry(`${ARCHIVE_ROOT_PREFIX}/native-plugin/${legalFile}`, fs.readFileSync(legalPath), 0o644);
+    }
+  }
+
   for (const item of rawPluginEntries) {
     pushEntry(`${ARCHIVE_ROOT_PREFIX}/${item.name}`, item.data, 0o644);
   }

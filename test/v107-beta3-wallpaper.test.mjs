@@ -1069,14 +1069,14 @@ test('wallpaper-client.js: 0 innerHTML, 0 :has(), balanced CSS, Browser Hole avo
   assert.equal(env.winListeners.get('focus')?.size || 0, 0);
 });
 
-// ── 5. Five-Locale Settings UI & settings-panel.js Minimal Slot Integration ──
+// ── 5. Nine-Locale Settings UI & settings-panel.js Minimal Slot Integration ──
 
-test('wallpaper-settings-ui.js: 0 innerHTML, 8 locales + yue migration, 5+1 anti-translation, and settings-panel.js appearance slot wiring', async () => {
+test('wallpaper-settings-ui.js: 0 innerHTML, 9 locales + yue migration, 5+1 anti-translation, and settings-panel.js appearance slot wiring', async () => {
   const uiSrc = fs.readFileSync(path.join(ROOT, 'vendor', 'wallpaper', 'wallpaper-settings-ui.js'), 'utf8');
   assert.equal(/\.innerHTML\s*=/.test(uiSrc), false, 'wallpaper-settings-ui.js must have 0 innerHTML assignments');
 
-  // Verify 8 locale packs exist, mark Beta explicitly, and have distinct titles
-  const locales = ['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de'];
+  // Verify all supported locale packs exist, mark Beta explicitly, and have distinct titles
+  const locales = ['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'th-TH'];
   const titles = new Set();
   for (const loc of locales) {
     const pack = wallpaperSettingsUiMod.WALLPAPER_I18N[loc];
@@ -1084,9 +1084,14 @@ test('wallpaper-settings-ui.js: 0 innerHTML, 8 locales + yue migration, 5+1 anti
     assert.ok(pack.title && pack.pickBtn && pack.opacityLabel && pack.errUnsupportedExt);
     assert.ok(pack.title.includes('(Beta)'), `Locale ${loc} wallpaper title must clearly show (Beta)`);
     assert.ok(/Beta/i.test(pack.desc), `Locale ${loc} wallpaper description must clearly mention Beta`);
+    for (const key of Object.keys(wallpaperSettingsUiMod.WALLPAPER_I18N.en)) {
+      assert.ok(String(pack[key] || '').trim(), `Locale ${loc} must translate ${key}`);
+    }
     titles.add(pack.title);
   }
-  assert.equal(titles.size, 8, 'All 8 locales must provide distinct localized titles');
+  assert.equal(titles.size, 9, 'All 9 locales must provide distinct localized titles');
+  assert.match(wallpaperSettingsUiMod.WALLPAPER_I18N['th-TH'].applyBtn, /นำไปใช้/);
+  assert.match(wallpaperSettingsUiMod.WALLPAPER_I18N['th-TH'].pauseBlurDesc, /หยุดวิดีโอ/);
 
   const env = createDomSandbox();
   const rpcLog = [];
@@ -1117,7 +1122,7 @@ test('wallpaper-settings-ui.js: 0 innerHTML, 8 locales + yue migration, 5+1 anti
   env.sandbox.__agPrismWallpaper = client;
   env.sandbox.__prismMountWallpaperUi = wallpaperSettingsUiMod.mountWallpaperUi;
 
-  // Mount slot and test all 8 locales + yue->zh-CN migration + interactions
+  // Mount slot and test all 9 locales + yue->zh-CN migration + interactions
   const slot = env.makeNode('div', { 'data-testid': 'prism-wallpaper-slot' });
   env.body.appendChild(slot);
   const handle = wallpaperSettingsUiMod.mountWallpaperUi(slot, {

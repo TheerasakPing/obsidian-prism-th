@@ -2054,64 +2054,87 @@ test('[Perf-1] pattern precheck index + bounded LRU unitCache (<= 2048) matches 
 
 test('[Perf-2] 500 unmatched long English descriptions run significantly faster with index + negative cache (0 regex on warm pass) & O(1) boundary depth propagation', () => {
   const dict = JSON.parse(fs.readFileSync(path.join(ROOT, 'vendor', 'host-i18n', 'zh-CN.json'), 'utf8'));
-  const brute = createBruteForceReferenceTranslator(dict);
-  const engine = runtime.createHostI18nEngine(dict);
-
   const unmatchedDescriptions = Array.from({ length: 500 }, (_, i) =>
     `Configure workspace indexing strategy for partition #${i}. When enabled, background watchers coalesce rapid filesystem events and skip generated build directories during active compilation.`
   );
 
-  // Warm up JIT minimally
-  for (let i = 0; i < 10; i++) {
-    brute(unmatchedDescriptions[i]);
-  }
-
-  const tBrute0 = performance.now();
-  for (let pass = 0; pass < 3; pass++) {
-    for (let i = 0; i < unmatchedDescriptions.length; i++) {
-      assert.equal(brute(unmatchedDescriptions[i]), null);
+  // Warm both implementations before collecting samples. Keep the same 1,500
+  // translations per sample and alternate execution order to reduce drift from
+  // JIT, thermal state, and unrelated event-loop contention in the full suite.
+  const warmBrute = createBruteForceReferenceTranslator(dict);
+  const warmEngine = runtime.createHostI18nEngine(dict);
+  for (let pass = 0; pass < 2; pass++) {
+    for (let i = 0; i < 40; i++) {
+      warmBrute(unmatchedDescriptions[i]);
+      warmEngine.translate(unmatchedDescriptions[i]);
     }
   }
-  const bruteElapsedMs = performance.now() - tBrute0;
 
-  const tOpt0 = performance.now();
-  // Pass 1: cold pass (exercises first-char bucket + literal anchor indexOf precheck + multi-sentence break)
-  for (let i = 0; i < unmatchedDescriptions.length; i++) {
-    assert.equal(engine.translate(unmatchedDescriptions[i]), null);
-  }
-  const optColdMs = performance.now() - tOpt0;
-
-  // Instrument regex.test to prove 0 regex executions on subsequent passes via negative unitCache
+  const bruteSamplesMs = [];
+  const optimizedSamplesMs = [];
   let warmRegexCalls = 0;
-  const origTests = engine.patterns.map((p) => p.regex.test);
-  for (const p of engine.patterns) {
-    const orig = p.regex.test;
-    p.regex.test = function (str) {
-      warmRegexCalls++;
-      return orig.call(this, str);
-    };
-  }
-
-  let optWarmMs = 0;
-  try {
-    const tWarm0 = performance.now();
-    for (let pass = 0; pass < 2; pass++) {
-      for (let i = 0; i < unmatchedDescriptions.length; i++) {
-        assert.equal(engine.translate(unmatchedDescriptions[i]), null);
+  for (let sample = 0; sample < 7; sample++) {
+    const brute = createBruteForceReferenceTranslator(dict);
+    const engine = runtime.createHostI18nEngine(dict);
+    const runBrute = () => {
+      const t0 = performance.now();
+      let misses = 0;
+      for (let pass = 0; pass < 3; pass++) {
+        for (let i = 0; i < unmatchedDescriptions.length; i++) {
+          if (brute(unmatchedDescriptions[i]) === null) misses++;
+        }
       }
-    }
-    optWarmMs = performance.now() - tWarm0;
-  } finally {
-    engine.patterns.forEach((p, idx) => {
-      p.regex.test = origTests[idx];
-    });
+      return { elapsedMs: performance.now() - t0, misses };
+    };
+    const runOptimized = () => {
+      let misses = 0;
+      const tCold0 = performance.now();
+      for (let i = 0; i < unmatchedDescriptions.length; i++) {
+        if (engine.translate(unmatchedDescriptions[i]) === null) misses++;
+      }
+      const coldMs = performance.now() - tCold0;
+
+      // Instrument regex.test to prove the two warm passes are negative-cache hits.
+      const originals = engine.patterns.map((p) => p.regex.test);
+      for (const p of engine.patterns) {
+        const original = p.regex.test;
+        p.regex.test = function (str) {
+          warmRegexCalls++;
+          return original.call(this, str);
+        };
+      }
+      let warmMs;
+      try {
+        const tWarm0 = performance.now();
+        for (let pass = 0; pass < 2; pass++) {
+          for (let i = 0; i < unmatchedDescriptions.length; i++) {
+            if (engine.translate(unmatchedDescriptions[i]) === null) misses++;
+          }
+        }
+        warmMs = performance.now() - tWarm0;
+      } finally {
+        engine.patterns.forEach((p, idx) => { p.regex.test = originals[idx]; });
+      }
+      return { elapsedMs: coldMs + warmMs, misses };
+    };
+
+    const first = sample % 2 === 0 ? runBrute() : runOptimized();
+    const second = sample % 2 === 0 ? runOptimized() : runBrute();
+    const bruteResult = sample % 2 === 0 ? first : second;
+    const optimizedResult = sample % 2 === 0 ? second : first;
+    assert.equal(bruteResult.misses, 1500, 'Brute-force benchmark must classify all inputs as unmatched');
+    assert.equal(optimizedResult.misses, 1500, 'Optimized benchmark must classify all inputs as unmatched');
+    bruteSamplesMs.push(bruteResult.elapsedMs);
+    optimizedSamplesMs.push(optimizedResult.elapsedMs);
   }
 
-  const optTotalMs = optColdMs + optWarmMs;
+  const median = (values) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
+  const bruteElapsedMs = median(bruteSamplesMs);
+  const optTotalMs = median(optimizedSamplesMs);
   assert.equal(warmRegexCalls, 0, 'Second encounter of unmatched strings must hit negative unitCache with 0 regex executions');
   assert.ok(
     optTotalMs < bruteElapsedMs * 0.45,
-    `Expected indexed + negative-cached engine (${optTotalMs.toFixed(2)}ms) to be >2.2x faster than brute-force (${bruteElapsedMs.toFixed(2)}ms)`
+    `Expected median indexed + negative-cached engine (${optTotalMs.toFixed(2)}ms) to be >2.2x faster than brute-force (${bruteElapsedMs.toFixed(2)}ms); brute samples=${bruteSamplesMs.map((v) => v.toFixed(2)).join(',')}; optimized samples=${optimizedSamplesMs.map((v) => v.toFixed(2)).join(',')}`
   );
 
   // Verify O(1) amortized boundary depth propagation eliminates O(N * D) repeated parent walks

@@ -44,6 +44,8 @@
     "build:macos": "node scripts/build-macos.mjs",
     "validate:locales": "node scripts/validate-locales.mjs",
     "statusline:preview": "node cli/statusline.mjs --preview --language th-TH",
-    "statusline": "node cli/statusline.mjs"
+    "statusline": "node cli/statusline.mjs",
+    "translate:th": "node scripts/translate-thai-locale.mjs",
+    "translation:queue": "node scripts/translate-thai-locale.mjs --dry-run"
   }
 }

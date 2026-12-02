@@ -1,0 +1,19 @@
+{
+  "Obsidian Prism": "Obsidian Prism",
+  "Antigravity": "Antigravity",
+  "MCP": "MCP",
+  "API": "API",
+  "API key": "คีย์ API",
+  "workspace": "พื้นที่ทำงาน",
+  "session": "เซสชัน",
+  "agent": "เอเจนต์",
+  "provider": "ผู้ให้บริการ",
+  "model": "โมเดล",
+  "prompt": "พรอมป์ต์",
+  "token": "โทเค็น",
+  "cache": "แคช",
+  "hot reload": "โหลดใหม่ทันที",
+  "settings": "การตั้งค่า",
+  "update": "อัปเดต",
+  "upstream": "ต้นทาง Upstream"
+}

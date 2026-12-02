@@ -39,6 +39,13 @@ const require = createRequire(import.meta.url);
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
+
+test('Windows installer payload preserves project and third-party legal notices', () => {
+  const buildSource = fs.readFileSync(path.join(ROOT_DIR, 'scripts', 'build-installer.mjs'), 'utf8');
+  for (const legalFile of ['LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md']) {
+    assert.ok(buildSource.includes(`name: '${legalFile}'`), `Windows installer payload must include ${legalFile}`);
+  }
+});
 const cdp = require(path.join(ROOT_DIR, 'cdp.js'));
 const cliInstaller = require(path.join(ROOT_DIR, 'tools', 'install-plugin.cjs'));
 

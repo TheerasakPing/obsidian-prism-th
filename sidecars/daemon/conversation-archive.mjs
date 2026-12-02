@@ -18,8 +18,8 @@
  */
 
 import crypto from 'node:crypto';
-import fs from 'node:fs';
 import os from 'node:os';
+import fs from 'node:fs';
 import path from 'node:path';
 import { execFile, execFileSync, spawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -53,7 +53,54 @@ function isRunningTrajectoryStatus(status) {
 }
 
 export function getDefaultAntigravityDir(homeDir = os.homedir()) {
-  return path.join(homeDir, '.gemini', 'antigravity');
+  const configuredRoot = path.join(path.resolve(homeDir), '.gemini');
+  let geminiRoot = configuredRoot;
+  let rootStat = null;
+  try {
+    rootStat = fs.lstatSync(configuredRoot);
+  } catch (err) {
+    if (err?.code !== 'ENOENT') throw err;
+  }
+  if (rootStat?.isSymbolicLink()) {
+    // ~/.gemini is the user's explicit profile-location pointer. Resolve this one
+    // link once, then require a real .gemini directory with no symlinked ancestors.
+    // All descendants continue through the ordinary strict no-symlink guard.
+    // A dangling or inaccessible link fails closed (realpath errors are not swallowed).
+    const canonicalRoot = fs.realpathSync.native(configuredRoot);
+    const linkStatAfterResolve = fs.lstatSync(configuredRoot);
+    if (
+      !linkStatAfterResolve.isSymbolicLink() ||
+      linkStatAfterResolve.dev !== rootStat.dev ||
+      linkStatAfterResolve.ino !== rootStat.ino ||
+      fs.realpathSync.native(configuredRoot) !== canonicalRoot
+    ) {
+      throw new Error(`Gemini profile symlink changed during canonicalization: ${configuredRoot}`);
+    }
+    const targetStat = fs.statSync(canonicalRoot);
+    if (path.basename(canonicalRoot) !== '.gemini' || !targetStat.isDirectory()) {
+      throw new Error(`Refusing untrusted Gemini profile symlink target: ${canonicalRoot}`);
+    }
+    // On POSIX, only trust a profile pointer and target owned by the daemon user.
+    // On platforms without a stable uid API, fail closed rather than trust a junction.
+    if (typeof process.getuid !== 'function' || rootStat.uid !== process.getuid() || targetStat.uid !== process.getuid()) {
+      throw new Error(`Refusing Gemini profile symlink not owned by the current user: ${configuredRoot}`);
+    }
+    assertPathChainNoSymlinks(canonicalRoot, 'trusted Gemini profile root');
+    // Re-check the pointer after validating the target's ancestor chain.
+    const linkStatAfterValidation = fs.lstatSync(configuredRoot);
+    if (
+      !linkStatAfterValidation.isSymbolicLink() ||
+      linkStatAfterValidation.dev !== rootStat.dev ||
+      linkStatAfterValidation.ino !== rootStat.ino ||
+      fs.realpathSync.native(configuredRoot) !== canonicalRoot
+    ) {
+      throw new Error(`Gemini profile symlink changed during validation: ${configuredRoot}`);
+    }
+    geminiRoot = canonicalRoot;
+  } else if (rootStat && !rootStat.isDirectory()) {
+    throw new Error(`Gemini profile root is not a directory: ${configuredRoot}`);
+  }
+  return path.join(geminiRoot, 'antigravity');
 }
 
 export function getDefaultConversationsDir(homeDir = os.homedir()) {
@@ -207,32 +254,106 @@ function atomicWriteTextExclusiveSync(filePath, text, mode = 0o600) {
   }
 }
 
+function getArchiveLockOwnerState(lockPath) {
+  let stat;
+  let raw;
+  try {
+    stat = fs.lstatSync(lockPath);
+    if (!stat.isFile() || stat.isSymbolicLink()) return { state: 'unsafe' };
+    raw = fs.readFileSync(lockPath, 'utf8');
+  } catch (err) {
+    if (err?.code === 'ENOENT') return { state: 'missing' };
+    return { state: 'unknown', error: err?.message || String(err) };
+  }
+  let owner;
+  try { owner = JSON.parse(raw); } catch { return { state: 'unknown', reason: 'invalid-json', stat }; }
+  if (!owner || !Number.isSafeInteger(owner.pid) || owner.pid <= 0) {
+    return { state: 'unknown', reason: 'invalid-pid', stat };
+  }
+  if (owner.hostname && owner.hostname !== os.hostname()) {
+    return { state: 'unknown', reason: 'different-host', pid: owner.pid, stat };
+  }
+  try {
+    process.kill(owner.pid, 0);
+    return { state: 'alive', pid: owner.pid, stat };
+  } catch (err) {
+    if (err?.code === 'EPERM') return { state: 'alive', pid: owner.pid, stat };
+    if (err?.code === 'ESRCH') return { state: 'dead', pid: owner.pid, stat };
+    return { state: 'unknown', pid: owner.pid, reason: err?.code || 'probe-failed', stat };
+  }
+}
+
 function withArchiveLock(archiveDir, fn) {
   const safeRoot = ensureSafeDir(archiveDir);
   const lockPath = path.join(safeRoot, '.archive.lock');
   assertPathChainNoSymlinks(lockPath, 'archive lock');
   let fd = null;
-  try {
-    fd = fs.openSync(lockPath, 'wx', 0o600);
-    fs.writeFileSync(fd, JSON.stringify({ pid: process.pid, startedAt: new Date().toISOString() }) + '\n', 'utf8');
-    try { fs.fsyncSync(fd); } catch {}
-    fs.closeSync(fd);
-    fd = null;
-  } catch (err) {
-    if (fd !== null) { try { fs.closeSync(fd); } catch {} }
-    if (err && err.code === 'EEXIST') {
+  let acquired = false;
+  let ownedLockStat = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const tempLockPath = `${lockPath}.tmp.${crypto.randomBytes(8).toString('hex')}`;
+    try {
+      // Fully write and fsync a private temporary record before publishing the
+      // lock with atomic no-replace hard-link semantics. A crash during record
+      // initialization can then leave only an inert temp file, never a malformed
+      // authoritative .archive.lock.
+      fd = fs.openSync(tempLockPath, 'wx', 0o600);
+      const lockRecord = {
+        schema: 1,
+        pid: process.pid,
+        hostname: os.hostname(),
+        startedAt: new Date().toISOString(),
+      };
+      fs.writeFileSync(fd, JSON.stringify(lockRecord) + '\n', 'utf8');
+      try { fs.fsyncSync(fd); } catch {}
+      ownedLockStat = fs.fstatSync(fd);
+      fs.closeSync(fd);
+      fd = null;
+      fs.linkSync(tempLockPath, lockPath);
+      acquired = true;
+      try { fs.unlinkSync(tempLockPath); } catch {}
+      break;
+    } catch (err) {
+      if (fd !== null) { try { fs.closeSync(fd); } catch {} fd = null; }
+      try { fs.unlinkSync(tempLockPath); } catch {}
+      if (err?.code !== 'EEXIST') throw err;
+      const owner = getArchiveLockOwnerState(lockPath);
+      if (owner.state === 'dead' && owner.stat) {
+        // Re-stat immediately before unlink. If the lock inode changed, do not
+        // remove it: another process may already have replaced the stale lock.
+        try {
+          const current = fs.lstatSync(lockPath);
+          if (current.dev !== owner.stat.dev || current.ino !== owner.stat.ino) continue;
+          fs.unlinkSync(lockPath);
+          continue;
+        } catch (reclaimErr) {
+          if (reclaimErr?.code === 'ENOENT') continue;
+          return { ok: false, code: 'ARCHIVE_LOCK_RECLAIM_FAILED', error: `无法安全回收陈旧锁文件：${reclaimErr?.message || reclaimErr}` };
+        }
+      }
+      const detail = owner.state === 'alive'
+        ? `PID ${owner.pid} 仍在运行`
+        : `无法确认锁所有者（${owner.reason || owner.state}），为安全起见不自动删除`;
       return {
         ok: false,
         code: 'ARCHIVE_LOCKED',
-        error: `已有另一个归档/还原进程正在执行（锁文件存在：${lockPath}）。若确认无运行中进程，可手动移除该锁文件后重试。`,
+        lockOwner: owner.pid || null,
+        error: `归档/还原锁仍存在：${lockPath}；${detail}。请勿手动删除正在使用的锁。`,
       };
     }
-    throw err;
+  }
+  if (!acquired) {
+    return { ok: false, code: 'ARCHIVE_LOCKED', error: `无法取得归档锁：${lockPath}` };
   }
   try {
     return fn();
   } finally {
-    try { fs.unlinkSync(lockPath); } catch {}
+    // Only remove the lock inode created by this process.
+    try {
+      const current = fs.lstatSync(lockPath);
+      if (ownedLockStat && current.isFile() && !current.isSymbolicLink() &&
+          current.dev === ownedLockStat.dev && current.ino === ownedLockStat.ino) fs.unlinkSync(lockPath);
+    } catch {}
   }
 }
 
@@ -279,26 +400,84 @@ function safeMoveFileSync(src, dst, { trustedParentDirs = false } = {}) {
   if (!trustedParentDirs) {
     ensureSafeDir(path.dirname(dst));
   }
-  try {
-    fs.renameSync(src, dst);
-  } catch (err) {
-    if (err && err.code === 'EXDEV') {
-      const tmp = `${dst}.copy.${crypto.randomBytes(8).toString('hex')}`;
-      try {
-        fs.copyFileSync(src, tmp, fs.constants.COPYFILE_EXCL);
-        const copied = fs.lstatSync(tmp);
-        if (copied.isSymbolicLink() || !copied.isFile() || copied.size !== srcStat.size) {
-          throw new Error(`Cross-device copy verification failed for ${path.basename(src)}`);
-        }
-        fs.renameSync(tmp, dst);
-        fs.unlinkSync(src);
-      } catch (copyErr) {
-        try { fs.unlinkSync(tmp); } catch {}
-        throw copyErr;
+  // renameSync() is not a no-replace operation on POSIX: a destination created
+  // after the lstat above can be silently overwritten. Publish with linkSync()
+  // instead; hard-link creation is atomic and fails with EEXIST if dst appeared.
+  // Once the destination link exists, unlink the source to complete the move.
+  const publishNoReplace = (from, expectedPublishedStat, expectedSourceStat = expectedPublishedStat) => {
+    fs.linkSync(from, dst);
+    let publishedStat = null;
+    try {
+      publishedStat = fs.lstatSync(dst);
+      if (
+        !publishedStat.isFile() || publishedStat.isSymbolicLink() ||
+        publishedStat.dev !== expectedPublishedStat.dev || publishedStat.ino !== expectedPublishedStat.ino
+      ) {
+        throw new Error(`Published file changed during move: ${dst}`);
       }
-      return;
+      // Detect a source-path swap between the initial lstat and link publication.
+      // This is a best-effort identity check; callers must keep the source parent
+      // directory private to the current user while the archive lock is held.
+      const currentSourceStat = fs.lstatSync(src);
+      if (
+        !currentSourceStat.isFile() || currentSourceStat.isSymbolicLink() ||
+        currentSourceStat.dev !== expectedSourceStat.dev || currentSourceStat.ino !== expectedSourceStat.ino
+      ) {
+        throw new Error(`Source file changed during move: ${src}`);
+      }
+      fs.unlinkSync(src);
+    } catch (moveErr) {
+      // Remove only the destination inode observed immediately after our link.
+      // If another writer replaced that path, leave their file untouched.
+      try {
+        if (publishedStat) {
+          const current = fs.lstatSync(dst);
+          if (
+            current.isFile() && !current.isSymbolicLink() &&
+            current.dev === publishedStat.dev && current.ino === publishedStat.ino
+          ) fs.unlinkSync(dst);
+        }
+      } catch {}
+      throw moveErr;
     }
-    throw err;
+  };
+
+  try {
+    publishNoReplace(src, srcStat);
+  } catch (err) {
+    if (!err || err.code !== 'EXDEV') throw err;
+    // Cross-device move: stage a complete, fsynced copy in the destination
+    // directory, then atomically hard-link that staged inode into place. If the
+    // filesystem disallows hard links, fail closed and retain the source.
+    // Abrupt process termination during copy can leave an unpublished staging file behind. Since
+    // the archive lock is held and the source still exists, reclaim only files
+    // matching our exact random staging-name format in this destination folder.
+    const dstDir = path.dirname(dst);
+    const stalePrefix = `${path.basename(dst)}.copy.`;
+    for (const entry of fs.readdirSync(dstDir, { withFileTypes: true })) {
+      if (!entry.name.startsWith(stalePrefix) || !/^[a-f0-9]{16}$/.test(entry.name.slice(stalePrefix.length))) continue;
+      const stalePath = path.join(dstDir, entry.name);
+      try {
+        const staleStat = fs.lstatSync(stalePath);
+        if (staleStat.isFile() && !staleStat.isSymbolicLink()) fs.unlinkSync(stalePath);
+      } catch (cleanupErr) {
+        if (cleanupErr?.code !== 'ENOENT') throw cleanupErr;
+      }
+    }
+    const tmp = `${dst}.copy.${crypto.randomBytes(8).toString('hex')}`;
+    let tmpStat = null;
+    try {
+      fs.copyFileSync(src, tmp, fs.constants.COPYFILE_EXCL);
+      const fd = fs.openSync(tmp, 'r');
+      try { fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+      tmpStat = fs.lstatSync(tmp);
+      if (tmpStat.isSymbolicLink() || !tmpStat.isFile() || tmpStat.size !== srcStat.size) {
+        throw new Error(`Cross-device copy verification failed for ${path.basename(src)}`);
+      }
+      publishNoReplace(tmp, tmpStat, srcStat);
+    } finally {
+      try { fs.unlinkSync(tmp); } catch {}
+    }
   }
 }
 
@@ -1882,14 +2061,66 @@ export function restoreArchiveBatch({
       const mStat = assertPathChainNoSymlinks(manifestPath, 'batch manifest');
       if (mStat && mStat.isFile()) {
         const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-        if (manifest && Array.isArray(manifest.items) && manifest.items.length > 0 && manifest.status === 'completed') {
-          restoreItems = manifest.items;
+        if (
+          manifest &&
+          manifest.schema === 1 &&
+          manifest.batchName === chosen.batchName &&
+          Array.isArray(manifest.items) &&
+          manifest.status === 'completed'
+        ) {
+          // Treat the manifest as untrusted metadata: only accept canonical UUIDs,
+          // and only filenames whose embedded UUID matches the owning item.
+          const sanitizedById = new Map();
+          for (const item of manifest.items) {
+            if (!item || typeof item !== 'object' || !GUID_RE.test(String(item.id || '')) || !Array.isArray(item.files)) continue;
+            const id = String(item.id).toLowerCase();
+            let sanitized = sanitizedById.get(id);
+            if (!sanitized) {
+              sanitized = { ...item, id, files: [] };
+              sanitizedById.set(id, sanitized);
+            }
+            const seen = new Set(sanitized.files);
+            for (const filename of item.files) {
+              if (typeof filename !== 'string') continue;
+              const match = DB_FILE_RE.exec(filename);
+              if (!match || match[1].toLowerCase() !== id || seen.has(filename)) continue;
+              sanitized.files.push(filename);
+              seen.add(filename);
+            }
+          }
+          restoreItems = [...sanitizedById.values()].filter((item) => item.files.length > 0);
         }
       }
     } catch {}
-    // For missing/corrupt/in-progress manifests, synthesize directly from live files inside batchDir
+    // Always reconcile the manifest with files physically present in the batch.
+    // A crash or failed per-item rollback can leave companion DB files in the batch
+    // that were never checkpointed into manifest.items; manifest-only restore would
+    // silently strand those files whenever at least one other item was checkpointed.
+    const fallbackItems = scanBatchDirForFallbackItems(chosen.batchDir).items;
     if (restoreItems.length === 0) {
-      restoreItems = scanBatchDirForFallbackItems(chosen.batchDir).items;
+      restoreItems = fallbackItems;
+    } else {
+      const byId = new Map(restoreItems.map((item) => [String(item.id || '').toLowerCase(), {
+        ...item,
+        files: Array.isArray(item.files) ? [...item.files] : [],
+      }]));
+      for (const fallback of fallbackItems) {
+        const id = String(fallback.id || '').toLowerCase();
+        if (!id) continue;
+        const existing = byId.get(id);
+        if (!existing) {
+          byId.set(id, fallback);
+          continue;
+        }
+        const seen = new Set(existing.files);
+        for (const filename of fallback.files) {
+          if (!seen.has(filename)) {
+            existing.files.push(filename);
+            seen.add(filename);
+          }
+        }
+      }
+      restoreItems = [...byId.values()];
     }
 
     const restored = [];
@@ -1906,14 +2137,71 @@ export function restoreArchiveBatch({
         failed.push({ id: item.id, error: 'LANGUAGE_SERVER_STARTED_MID_RESTORE' });
         break;
       }
-      const files = (Array.isArray(item.files) ? item.files : []).filter((fn) => typeof fn === 'string' && DB_FILE_RE.test(fn));
+      const itemId = String(item.id || '').toLowerCase();
+      if (!GUID_RE.test(itemId)) continue;
+      const files = (Array.isArray(item.files) ? item.files : []).filter((fn) => {
+        if (typeof fn !== 'string') return false;
+        const match = DB_FILE_RE.exec(fn);
+        return Boolean(match && match[1].toLowerCase() === itemId);
+      });
       if (files.length === 0) continue;
-      const anyConflict = files.some((fn) => fs.existsSync(path.join(safeConvDir, fn)));
-      if (anyConflict) {
-        skipped.push({ id: item.id, reason: 'destination-exists' });
+      // A WAL/SHM without its primary DB is not a restorable conversation bundle.
+      // Keep every companion in the archive and surface an explicit recovery error
+      // rather than silently placing SQLite sidecars beside a missing database.
+      const hasPrimaryDb = files.some((filename) => {
+        const match = DB_FILE_RE.exec(filename);
+        return Boolean(match && match[1].toLowerCase() === itemId && !match[2]);
+      });
+      if (!hasPrimaryDb) {
+        failed.push({ id: itemId, error: 'INCOMPLETE_ARCHIVE_BUNDLE_MISSING_DB' });
         continue;
       }
-      const doneFiles = [];
+      // Validate the entire source bundle before moving its first file. A file may
+      // disappear after the physical scan (or the manifest may be stale); do not
+      // restore only the remaining WAL/SHM members in that case.
+      const missingSources = files.filter((fn) => !fs.existsSync(path.join(chosen.batchDir, fn)));
+      if (missingSources.length > 0) {
+        failed.push({ id: itemId, error: 'INCOMPLETE_ARCHIVE_BUNDLE_MISSING_SOURCE', files: missingSources });
+        continue;
+      }
+      // A native process can be SIGKILLed after linkSync publishes the destination
+      // but before unlinkSync removes the archive source. On the same filesystem
+      // both paths then reference the exact same inode. Reconcile only that provable
+      // interrupted-move state; never discard a distinct destination file.
+      // First inspect the whole bundle without mutating either directory. If a
+      // companion file has a distinct destination inode, leave even same-inode
+      // duplicate sources in the archive so the bundle remains recoverable.
+      const alreadyRestored = [];
+      const destinationConflicts = [];
+      for (const fn of files) {
+        const src = path.join(chosen.batchDir, fn);
+        const dst = path.join(safeConvDir, fn);
+        if (!fs.existsSync(dst)) continue;
+        if (!fs.existsSync(src)) {
+          destinationConflicts.push(fn);
+          continue;
+        }
+        const srcStat = fs.lstatSync(src);
+        const dstStat = fs.lstatSync(dst);
+        if (
+          srcStat.isFile() && !srcStat.isSymbolicLink() &&
+          dstStat.isFile() && !dstStat.isSymbolicLink() &&
+          srcStat.dev === dstStat.dev && srcStat.ino === dstStat.ino
+        ) {
+          alreadyRestored.push(fn);
+        } else {
+          destinationConflicts.push(fn);
+        }
+      }
+      if (destinationConflicts.length > 0) {
+        skipped.push({ id: item.id, reason: 'destination-exists', files: destinationConflicts });
+        continue;
+      }
+      // No distinct destination conflicts remain; now reconcile duplicate links.
+      for (const fn of alreadyRestored) {
+        fs.unlinkSync(path.join(chosen.batchDir, fn));
+      }
+      const doneFiles = [...alreadyRestored];
       let errMsg = null;
       for (const fn of files) {
         const src = path.join(chosen.batchDir, fn);

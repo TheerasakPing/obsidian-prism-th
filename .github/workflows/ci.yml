@@ -43,3 +43,30 @@ jobs:
 
       - name: Run full test suite
         run: npm test
+
+      - name: Build native Windows installer
+        if: runner.os == 'Windows'
+        run: npm run build:installer
+
+      - name: Verify Windows installer artifact
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $artifact = Join-Path $PWD 'dist/obsidian-prism-installer.exe'
+          if (-not (Test-Path -LiteralPath $artifact -PathType Leaf)) {
+            throw "Windows installer was not produced: $artifact"
+          }
+          $item = Get-Item -LiteralPath $artifact
+          if ($item.Length -lt 102400) {
+            throw "Windows installer is unexpectedly small ($($item.Length) bytes)"
+          }
+          Get-FileHash -Algorithm SHA256 -LiteralPath $artifact | Format-List
+
+      - name: Upload Windows CI installer
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v7
+        with:
+          name: obsidian-prism-windows-ci-${{ github.sha }}
+          path: dist/obsidian-prism-installer.exe
+          if-no-files-found: error
+          retention-days: 14

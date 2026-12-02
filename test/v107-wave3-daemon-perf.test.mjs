@@ -457,6 +457,12 @@ test('Wave3 P1-6b & P2-7a: Channel 2~5 share .bundle-cache.json, detect same-len
       return src.slice(0, m.index + 1) + nextFirst + word.slice(1) + src.slice(m.index + 1 + word.length);
     };
 
+    // Thai host mode deliberately uses its lightweight on-demand status expression,
+    // so exercise the compiled dictionary-backed channel explicitly in zh-CN mode.
+    const hostI18nZhConfig = { ...cdpHit.DEFAULT_CONFIG, language: 'zh-CN', hostLocalization: 'on' };
+    const hostI18nZhCold = cdpHit.buildHostI18nExpression(hostI18nZhConfig, null, { cachePath });
+    assert.ok(hostI18nZhCold.includes('Settings') || hostI18nZhCold.length > 1000);
+
     mutateSameLengthSameMtime(omniPath, flipFirstAsciiInLiteral);
     mutateSameLengthSameMtime(sidebarPath, flipFirstAsciiInLiteral);
     mutateSameLengthSameMtime(hostDictPath, (raw) => {
@@ -471,11 +477,13 @@ test('Wave3 P1-6b & P2-7a: Channel 2~5 share .bundle-cache.json, detect same-len
     const omniAfter = cdpHit.buildOmniClientExpression({ baseUrl: 'http://127.0.0.1:43123', token: 't1' }, null, { cachePath });
     const sidebarAfter = cdpHit.buildSidebarStudioExpression({ binding: '__agPrismSidebarCall' }, null, { cachePath });
     const hostI18nAfter = cdpHit.buildHostI18nExpression({ ...cdpHit.DEFAULT_CONFIG, hostLocalization: 'on' }, null, { cachePath });
+    const hostI18nZhAfter = cdpHit.buildHostI18nExpression(hostI18nZhConfig, null, { cachePath });
     const thoughtAfter = cdpHit.buildThoughtExpression({ ...cdpHit.DEFAULT_CONFIG, thoughtTranslate: 'ai' }, { cachePath });
 
     assert.notEqual(omniAfter, omniCold, 'Channel 2 must invalidate on same-length/same-mtime 1-byte change');
     assert.notEqual(sidebarAfter, sidebarCold, 'Channel 3 must invalidate on same-length/same-mtime 1-byte change');
-    assert.notEqual(hostI18nAfter, hostI18nCold, 'Channel 4 must invalidate on same-length/same-mtime 1-byte change');
+    assert.equal(hostI18nAfter, hostI18nCold, 'Thai host status expression must remain independent of the zh-CN dictionary');
+    assert.notEqual(hostI18nZhAfter, hostI18nZhCold, 'Dictionary-backed Channel 4 must invalidate on same-length/same-mtime 1-byte change');
     assert.notEqual(thoughtAfter, thoughtCold, 'Channel 5 must invalidate on same-length/same-mtime 1-byte change');
     assert.equal(cdpHit.getBundleCacheStats().channelDiskHits, 0);
     assert.equal(cdpHit.getBundleCacheStats().channelCompileRuns, 4);

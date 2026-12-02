@@ -1386,4 +1386,10 @@ test('Channel 12 (homeStudio): deferred extraction, cold/route-switch mount, ide
     linuxEntries.some((e) => e.name === 'obsidian-prism-linux/native-plugin/home-studio-panel.js'),
     'Linux collectLinuxPortableEntries must bundle obsidian-prism-linux/native-plugin/home-studio-panel.js'
   );
+  for (const legalFile of ['LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md']) {
+    assert.ok(
+      linuxEntries.some((e) => e.name === `obsidian-prism-linux/native-plugin/${legalFile}`),
+      `Linux portable payload must include ${legalFile}`
+    );
+  }
 });

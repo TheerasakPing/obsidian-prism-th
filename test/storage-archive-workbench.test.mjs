@@ -338,6 +338,34 @@ test('conversation-archive: topConsumers Top-5 sort, strong secret redaction (gh
   }
 });
 
+test('conversation-archive: restore accepts case-insensitive UUID filenames while requiring the primary DB', () => {
+  const tmpRoot = makeTempDir('ag-prism-restore-case-');
+  try {
+    const convDir = path.join(tmpRoot, 'conversations');
+    const archiveDir = path.join(tmpRoot, 'archive');
+    const batchName = 'batch-2026-12-02T08-00-00-a1b2c3d4';
+    const batchDir = path.join(archiveDir, batchName);
+    const id = 'aaaa1111-1111-4111-8111-111111111111';
+    const upperFilename = `${id.toUpperCase()}.db`;
+    fs.mkdirSync(batchDir, { recursive: true });
+    fs.writeFileSync(path.join(batchDir, upperFilename), 'conversation-db');
+    fs.writeFileSync(path.join(batchDir, 'manifest.json'), JSON.stringify({
+      schema: 1,
+      batchName,
+      status: 'completed',
+      items: [{ id, files: [upperFilename] }],
+    }));
+
+    const result = arch.restoreArchiveBatch({ convDir, archiveDir, batchName, checkRunning: () => false });
+    assert.equal(result.ok, true);
+    assert.equal(result.restoredCount, 1);
+    assert.equal(fs.readFileSync(path.join(convDir, upperFilename), 'utf8'), 'conversation-db');
+    assert.equal(fs.existsSync(path.join(batchDir, upperFilename)), false);
+  } finally {
+    fs.rmSync(tmpRoot, { recursive: true, force: true });
+  }
+});
+
 test('conversation-archive: validateBatchSelector, isolated >14d & per-batch helper script filenames (never clobber defaults), and CLI --restore <batch> --wait-exit', async () => {
   // 1) Path traversal & shell injection rejection
   assert.equal(arch.validateBatchSelector('latest'), 'latest');
@@ -887,7 +915,7 @@ test('settings-panel (Ch9): lazy <details> drawer, 3-way mutually exclusive conf
     assert.equal(oldBox.hidden, true);
     assert.ok(chip.textContent.includes('archive-old-main.command'));
 
-    // 3) All 8 locales mount cleanly with 0 CJK leakage in non-CJK languages (en/es/fr/de)
+    // 3) All 9 locales mount cleanly; Thai storage-workbench labels must not fall back to English
     for (const lang of SUPPORTED_9) {
       const { doc: langDoc } = createMiniDom();
       const lStore = new Map([['ag-prism:settings-open', '1'], ['ag-prism:settings-subtab', 'about']]);
@@ -928,6 +956,11 @@ test('settings-panel (Ch9): lazy <details> drawer, 3-way mutually exclusive conf
       await new Promise((r) => setTimeout(r, 10));
       const lSec = langDoc.getElementById(settingsPanel.SETTINGS_SEC_ID);
       assert.ok(lSec.querySelector('[data-ag-cs-storage-wb="1"]'), `Workbench drawer must mount for ${lang}`);
+      if (lang === 'th-TH') {
+        assert.ok(lSec.textContent.includes('รายละเอียดพื้นที่จัดเก็บ'), 'Thai workbench title must be localized');
+        assert.ok(lSec.textContent.includes('รีเฟรช'), 'Thai refresh control must be localized');
+        assert.equal(lSec.textContent.includes('Storage Details & Lossless Archive Workbench'), false);
+      }
       if (NON_CJK_4.includes(lang)) {
         const cleaned = stripAllowedProperNouns(lSec.textContent);
         assert.equal(CJK_RE.test(cleaned), false, `Settings panel (${lang}) leaked CJK: ${cleaned}`);
@@ -1558,5 +1591,63 @@ test('Windows AV-clean archive runtime: pure Node detached spawn (node.exe & ELE
     }
   } finally {
     fs.rmSync(tmpRoot, { recursive: true, force: true });
+  }
+});
+
+
+test('default Gemini profile root resolves only the explicit ~/.gemini directory symlink and scans its canonical target read-only', async (t) => {
+  if (process.platform === 'win32') return t.skip('POSIX directory symlink semantics are required');
+  const tmp = makeTempDir('ag-prism-gemini-root-');
+  try {
+    const home = path.join(tmp, 'home');
+    const externalParent = path.join(tmp, 'external');
+    const canonicalGemini = path.join(externalParent, '.gemini');
+    fs.mkdirSync(path.join(home), { recursive: true });
+    fs.mkdirSync(path.join(canonicalGemini, 'antigravity', 'conversations'), { recursive: true });
+    const conversationId = '12345678-1234-4234-8234-123456789abc';
+    fs.writeFileSync(path.join(canonicalGemini, 'antigravity', 'conversations', conversationId + '.db'), 'read-only-fixture');
+    fs.symlinkSync(canonicalGemini, path.join(home, '.gemini'), 'dir');
+
+    const expectedAntigravity = path.join(fs.realpathSync(canonicalGemini), 'antigravity');
+    assert.equal(arch.getDefaultAntigravityDir(home), expectedAntigravity);
+    const scan = await arch.scanConversationStorageAsync({
+      convDir: arch.getDefaultConversationsDir(home),
+      archiveDir: arch.getDefaultArchiveDir(home),
+    });
+    assert.equal(scan.conversationCount, 1, 'canonical target should be scanned successfully');
+    assert.equal(fs.existsSync(path.join(canonicalGemini, 'antigravity', 'conversations', conversationId + '.db')), true, 'scan must not move or delete conversation files');
+
+    const badHome = path.join(tmp, 'bad-home');
+    const outside = path.join(tmp, 'outside');
+    fs.mkdirSync(badHome, { recursive: true });
+    fs.mkdirSync(outside, { recursive: true });
+    fs.symlinkSync(outside, path.join(badHome, '.gemini'), 'dir');
+    assert.throws(() => arch.getDefaultAntigravityDir(badHome), /untrusted Gemini profile symlink target/);
+
+    const ancestorHome = path.join(tmp, 'ancestor-home');
+    const realParent = path.join(tmp, 'real-parent');
+    const linkedParent = path.join(tmp, 'linked-parent');
+    const ancestorTarget = path.join(realParent, '.gemini');
+    fs.mkdirSync(ancestorTarget, { recursive: true });
+    fs.mkdirSync(ancestorHome, { recursive: true });
+    fs.symlinkSync(realParent, linkedParent, 'dir');
+    fs.symlinkSync(path.join(linkedParent, '.gemini'), path.join(ancestorHome, '.gemini'), 'dir');
+    assert.equal(
+      arch.getDefaultAntigravityDir(ancestorHome),
+      path.join(fs.realpathSync(ancestorTarget), 'antigravity'),
+      'the profile pointer must resolve to the canonical physical target before strict path-chain checks',
+    );
+
+    const fileHome = path.join(tmp, 'file-home');
+    fs.mkdirSync(fileHome, { recursive: true });
+    fs.writeFileSync(path.join(fileHome, '.gemini'), 'not-a-directory');
+    assert.throws(() => arch.getDefaultAntigravityDir(fileHome), /not a directory/);
+
+    const danglingHome = path.join(tmp, 'dangling-home');
+    fs.mkdirSync(danglingHome, { recursive: true });
+    fs.symlinkSync(path.join(tmp, 'missing', '.gemini'), path.join(danglingHome, '.gemini'), 'dir');
+    assert.throws(() => arch.getDefaultAntigravityDir(danglingHome), { code: 'ENOENT' }, 'dangling profile symlinks must fail closed');
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
   }
 });

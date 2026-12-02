@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 
 import * as arch from '../sidecars/daemon/conversation-archive.mjs';
@@ -2858,6 +2858,250 @@ test('PR #66 Track 4: createLoopRunningChecker (500ms throttle + clock-rollback 
     assert.equal(restRes.ok, true);
     assert.equal(restRes.restoredCount, 60);
 
+    // 2b) Reconcile a valid partial manifest with orphaned companion files on disk.
+    const partialBatchName = 'batch-2026-11-27T00-00-00-acde1234';
+    const partialBatchDir = path.join(archiveDir, partialBatchName);
+    fs.mkdirSync(partialBatchDir, { recursive: true });
+    const checkpointedId = 'abcdef12-3456-7890-abcd-ef1234567894';
+    const checkpointedDb = `${checkpointedId}.db`;
+    fs.writeFileSync(path.join(partialBatchDir, checkpointedDb), 'checkpointed-db');
+    const orphanId = 'abcdef12-3456-7890-abcd-ef1234567890';
+    const orphanDb = `${orphanId}.db`;
+    const orphanWal = `${orphanId}.db-wal`;
+    fs.writeFileSync(path.join(partialBatchDir, orphanDb), 'orphan-db');
+    fs.writeFileSync(path.join(partialBatchDir, orphanWal), 'orphan-wal');
+    fs.writeFileSync(path.join(partialBatchDir, 'manifest.json'), JSON.stringify({
+      schema: 1,
+      status: 'completed',
+      batchName: partialBatchName,
+      items: [{ id: checkpointedId, files: [checkpointedDb] }],
+    }));
+    const partialRestore = arch.restoreArchiveBatch({
+      convDir,
+      archiveDir,
+      batchName: partialBatchName,
+      checkRunning: () => false,
+    });
+    assert.equal(partialRestore.ok, true);
+    assert.equal(fs.readFileSync(path.join(convDir, checkpointedDb), 'utf8'), 'checkpointed-db', 'valid checkpointed manifest item must also be restored');
+    assert.equal(fs.existsSync(path.join(convDir, orphanDb)), true, 'orphaned DB must be restored despite a non-empty valid manifest');
+    assert.equal(fs.existsSync(path.join(convDir, orphanWal)), true, 'orphaned WAL companion must be restored');
+
+    // 2c) A forged manifest cannot associate one UUID's files with another item.
+    const forgedBatchName = 'batch-2026-11-27T00-01-00-acde1235';
+    const forgedBatchDir = path.join(archiveDir, forgedBatchName);
+    fs.mkdirSync(forgedBatchDir, { recursive: true });
+    const realFileId = 'abcdef12-3456-7890-abcd-ef1234567891';
+    const forgedItemId = 'abcdef12-3456-7890-abcd-ef1234567892';
+    const realDb = `${realFileId}.db`;
+    fs.writeFileSync(path.join(forgedBatchDir, realDb), 'real-db-content');
+    fs.writeFileSync(path.join(forgedBatchDir, 'manifest.json'), JSON.stringify({
+      schema: 1,
+      status: 'completed',
+      batchName: forgedBatchName,
+      items: [{ id: forgedItemId, files: [realDb] }],
+    }));
+    const forgedRestore = arch.restoreArchiveBatch({
+      convDir,
+      archiveDir,
+      batchName: forgedBatchName,
+      checkRunning: () => false,
+    });
+    assert.equal(forgedRestore.ok, true);
+    assert.equal(fs.readFileSync(path.join(convDir, realDb), 'utf8'), 'real-db-content', 'physical scan must recover the file under its embedded UUID');
+
+    // 2d) A single destination collision skips the whole DB/WAL bundle without overwrite or partial restore.
+    const collisionBatchName = 'batch-2026-11-27T00-02-00-acde1236';
+    const collisionBatchDir = path.join(archiveDir, collisionBatchName);
+    fs.mkdirSync(collisionBatchDir, { recursive: true });
+    const collisionId = 'abcdef12-3456-7890-abcd-ef1234567893';
+    const collisionDb = `${collisionId}.db`;
+    const collisionWal = `${collisionId}.db-wal`;
+    fs.writeFileSync(path.join(collisionBatchDir, collisionDb), 'archived-db');
+    fs.writeFileSync(path.join(collisionBatchDir, collisionWal), 'archived-wal');
+    fs.writeFileSync(path.join(convDir, collisionDb), 'existing-db-must-survive');
+    const collisionRestore = arch.restoreArchiveBatch({
+      convDir,
+      archiveDir,
+      batchName: collisionBatchName,
+      checkRunning: () => false,
+    });
+    assert.equal(collisionRestore.ok, true);
+    assert.equal(collisionRestore.skippedCount, 1);
+    assert.equal(fs.readFileSync(path.join(convDir, collisionDb), 'utf8'), 'existing-db-must-survive', 'existing destination DB must never be overwritten');
+    assert.equal(fs.existsSync(path.join(convDir, collisionWal)), false, 'WAL must not be partially restored when DB collides');
+    assert.equal(fs.readFileSync(path.join(collisionBatchDir, collisionDb), 'utf8'), 'archived-db', 'archived DB must remain available for manual recovery');
+    assert.equal(fs.readFileSync(path.join(collisionBatchDir, collisionWal), 'utf8'), 'archived-wal', 'archived WAL must remain available for manual recovery');
+
+    // 2e) A destination created after preflight must never be overwritten (TOCTOU regression).
+    const raceBatchName = 'batch-2026-11-27T00-02-30-acde1238';
+    const raceBatchDir = path.join(archiveDir, raceBatchName);
+    fs.mkdirSync(raceBatchDir, { recursive: true });
+    const raceId = 'abcdef12-3456-7890-abcd-ef1234567896';
+    const raceDb = `${raceId}.db`;
+    fs.writeFileSync(path.join(raceBatchDir, raceDb), 'archived-race-db');
+    const originalLinkSync = fs.linkSync;
+    let injectedRace = false;
+    fs.linkSync = function (source, destination) {
+      if (!injectedRace && destination === path.join(convDir, raceDb)) {
+        injectedRace = true;
+        fs.writeFileSync(destination, 'concurrent-writer-data', { flag: 'wx' });
+      }
+      return originalLinkSync.call(fs, source, destination);
+    };
+    let raceRestore;
+    try {
+      raceRestore = arch.restoreArchiveBatch({
+        convDir,
+        archiveDir,
+        batchName: raceBatchName,
+        checkRunning: () => false,
+      });
+    } finally {
+      fs.linkSync = originalLinkSync;
+    }
+    assert.equal(injectedRace, true, 'test must inject a destination creation between lstat and publication');
+    assert.equal(raceRestore.ok, false, 'a concurrent destination must fail restore instead of overwriting');
+    assert.equal(fs.readFileSync(path.join(convDir, raceDb), 'utf8'), 'concurrent-writer-data', 'concurrent destination content must survive');
+    assert.equal(fs.readFileSync(path.join(raceBatchDir, raceDb), 'utf8'), 'archived-race-db', 'archive source must remain intact after EEXIST');
+
+    // 2e2) A source path replaced after preflight must not cause the replacement
+    // file to be published or unlinked as though it were the archived inode.
+    const sourceRaceBatchName = 'batch-2026-11-27T00-02-35-acde1237';
+    const sourceRaceBatchDir = path.join(archiveDir, sourceRaceBatchName);
+    fs.mkdirSync(sourceRaceBatchDir, { recursive: true });
+    const sourceRaceId = 'abcdef12-3456-7890-abcd-ef1234567895';
+    const sourceRaceDb = `${sourceRaceId}.db`;
+    const sourceRacePath = path.join(sourceRaceBatchDir, sourceRaceDb);
+    const sourceRaceHeldPath = `${sourceRacePath}.original`;
+    const sourceRaceDestination = path.join(convDir, sourceRaceDb);
+    fs.writeFileSync(sourceRacePath, 'original-archived-inode');
+    const sourceRaceLinkSync = fs.linkSync;
+    let injectedSourceRace = false;
+    fs.linkSync = function (source, destination) {
+      if (!injectedSourceRace && source === sourceRacePath && destination === sourceRaceDestination) {
+        injectedSourceRace = true;
+        fs.renameSync(sourceRacePath, sourceRaceHeldPath);
+        fs.writeFileSync(sourceRacePath, 'concurrent-source-replacement', { flag: 'wx' });
+      }
+      return sourceRaceLinkSync.call(fs, source, destination);
+    };
+    let sourceRaceRestore;
+    try {
+      sourceRaceRestore = arch.restoreArchiveBatch({
+        convDir,
+        archiveDir,
+        batchName: sourceRaceBatchName,
+        checkRunning: () => false,
+      });
+    } finally {
+      fs.linkSync = sourceRaceLinkSync;
+    }
+    assert.equal(injectedSourceRace, true, 'test must replace the source between preflight and hard-link publication');
+    assert.equal(sourceRaceRestore.ok, false, 'a replaced source path must fail restore');
+    assert.equal(fs.existsSync(sourceRaceDestination), false, 'replacement source must not be published to conversations');
+    assert.equal(fs.readFileSync(sourceRacePath, 'utf8'), 'concurrent-source-replacement', 'concurrent source replacement must remain intact');
+    assert.equal(fs.readFileSync(sourceRaceHeldPath, 'utf8'), 'original-archived-inode', 'the original archived inode must remain intact');
+
+    // 2f) Simulate a process crash after DB publication but before WAL publication.
+    // The in-progress manifest is intentionally stale; recovery must use physical files.
+    const crashBatchName = 'batch-2026-11-27T00-02-45-acde1239';
+    const crashBatchDir = path.join(archiveDir, crashBatchName);
+    fs.mkdirSync(crashBatchDir, { recursive: true });
+    const crashId = 'abcdef12-3456-7890-abcd-ef1234567897';
+    const crashDb = `${crashId}.db`;
+    const crashWal = `${crashId}.db-wal`;
+    fs.writeFileSync(path.join(crashBatchDir, crashDb), 'crash-db');
+    fs.writeFileSync(path.join(convDir, crashWal), 'crash-wal');
+    fs.writeFileSync(path.join(crashBatchDir, 'manifest.json'), JSON.stringify({
+      schema: 1, status: 'in-progress', batchName: crashBatchName, items: [],
+    }));
+    const crashRecovery = arch.restoreArchiveBatch({
+      convDir, archiveDir, batchName: crashBatchName, checkRunning: () => false,
+    });
+    assert.equal(crashRecovery.ok, true, 'recovery must restore the physically archived DB from a stale in-progress manifest');
+    assert.equal(fs.readFileSync(path.join(convDir, crashDb), 'utf8'), 'crash-db');
+    assert.equal(fs.readFileSync(path.join(convDir, crashWal), 'utf8'), 'crash-wal', 'the WAL left in the live directory must remain untouched');
+    assert.equal(fs.existsSync(path.join(crashBatchDir, crashDb)), false);
+
+    // 2g) Mid-bundle restore failure rolls back earlier members to the archive.
+    const rollbackBatchName = 'batch-2026-11-27T00-02-50-acde1240';
+    const rollbackBatchDir = path.join(archiveDir, rollbackBatchName);
+    fs.mkdirSync(rollbackBatchDir, { recursive: true });
+    const rollbackId = 'abcdef12-3456-7890-abcd-ef1234567898';
+    const rollbackDb = `${rollbackId}.db`;
+    const rollbackWal = `${rollbackId}.db-wal`;
+    fs.writeFileSync(path.join(rollbackBatchDir, rollbackDb), 'rollback-db');
+    fs.writeFileSync(path.join(rollbackBatchDir, rollbackWal), 'rollback-wal');
+    const linkBeforeRollback = fs.linkSync;
+    let failedWalPublish = false;
+    fs.linkSync = function (source, destination) {
+      if (destination === path.join(convDir, rollbackWal) && !failedWalPublish) {
+        failedWalPublish = true;
+        const error = new Error('injected WAL publish failure'); error.code = 'EIO'; throw error;
+      }
+      return linkBeforeRollback.call(fs, source, destination);
+    };
+    let rollbackResult;
+    try {
+      rollbackResult = arch.restoreArchiveBatch({ convDir, archiveDir, batchName: rollbackBatchName, checkRunning: () => false });
+    } finally { fs.linkSync = linkBeforeRollback; }
+    assert.equal(failedWalPublish, true);
+    assert.equal(rollbackResult.ok, false, 'restore should report the injected mid-bundle failure');
+    assert.equal(rollbackResult.partialSplits.length, 0, 'successful rollback must not report a split bundle');
+    assert.equal(fs.readFileSync(path.join(rollbackBatchDir, rollbackDb), 'utf8'), 'rollback-db', 'DB must be returned to archive by rollback');
+    assert.equal(fs.readFileSync(path.join(rollbackBatchDir, rollbackWal), 'utf8'), 'rollback-wal');
+    assert.equal(fs.existsSync(path.join(convDir, rollbackDb)), false, 'no partial DB should remain in conversations after successful rollback');
+    assert.equal(fs.existsSync(path.join(convDir, rollbackWal)), false);
+
+    // 2h) If rollback itself fails, surface exact split locations and preserve both members.
+    const splitBatchName = 'batch-2026-11-27T00-02-55-acde1241';
+    const splitBatchDir = path.join(archiveDir, splitBatchName);
+    fs.mkdirSync(splitBatchDir, { recursive: true });
+    const splitId = 'abcdef12-3456-7890-abcd-ef1234567899';
+    const splitDb = `${splitId}.db`;
+    const splitWal = `${splitId}.db-wal`;
+    fs.writeFileSync(path.join(splitBatchDir, splitDb), 'split-db');
+    fs.writeFileSync(path.join(splitBatchDir, splitWal), 'split-wal');
+    const linkBeforeSplit = fs.linkSync;
+    fs.linkSync = function (source, destination) {
+      if (destination === path.join(convDir, splitWal) || destination === path.join(splitBatchDir, splitDb)) {
+        const error = new Error('injected rollback failure'); error.code = 'EIO'; throw error;
+      }
+      return linkBeforeSplit.call(fs, source, destination);
+    };
+    let splitResult;
+    try {
+      splitResult = arch.restoreArchiveBatch({ convDir, archiveDir, batchName: splitBatchName, checkRunning: () => false });
+    } finally { fs.linkSync = linkBeforeSplit; }
+    assert.equal(splitResult.ok, false);
+    assert.equal(splitResult.partialSplits.length, 1, 'failed rollback must be explicitly reported');
+    assert.equal(splitResult.partialSplits[0].rollbackErrors[0].file, splitDb);
+    assert.equal(fs.readFileSync(path.join(convDir, splitDb), 'utf8'), 'split-db', 'DB remains recoverable at the reported conversations path');
+    assert.equal(fs.readFileSync(path.join(splitBatchDir, splitWal), 'utf8'), 'split-wal', 'WAL remains recoverable at the reported archive path');
+
+    // 2i) A WAL/SHM-only orphan must not be restored without its primary DB.
+    const incompleteBatchName = 'batch-2026-11-27T00-03-00-acde1237';
+    const incompleteBatchDir = path.join(archiveDir, incompleteBatchName);
+    fs.mkdirSync(incompleteBatchDir, { recursive: true });
+    const incompleteId = 'abcdef12-3456-7890-abcd-ef1234567895';
+    const incompleteWal = `${incompleteId}.db-wal`;
+    const incompleteShm = `${incompleteId}.db-shm`;
+    fs.writeFileSync(path.join(incompleteBatchDir, incompleteWal), 'orphan-wal');
+    fs.writeFileSync(path.join(incompleteBatchDir, incompleteShm), 'orphan-shm');
+    const incompleteRestore = arch.restoreArchiveBatch({
+      convDir,
+      archiveDir,
+      batchName: incompleteBatchName,
+      checkRunning: () => false,
+    });
+    assert.equal(incompleteRestore.ok, false, 'incomplete companion-only bundle must be reported as a restore failure');
+    assert.equal(incompleteRestore.failed.some((entry) => entry.id === incompleteId && entry.error === 'INCOMPLETE_ARCHIVE_BUNDLE_MISSING_DB'), true);
+    assert.equal(fs.existsSync(path.join(convDir, incompleteWal)), false, 'orphan WAL must not be restored without DB');
+    assert.equal(fs.existsSync(path.join(convDir, incompleteShm)), false, 'orphan SHM must not be restored without DB');
+    assert.equal(fs.readFileSync(path.join(incompleteBatchDir, incompleteWal), 'utf8'), 'orphan-wal', 'orphan WAL must remain in archive for manual recovery');
+    assert.equal(fs.readFileSync(path.join(incompleteBatchDir, incompleteShm), 'utf8'), 'orphan-shm', 'orphan SHM must remain in archive for manual recovery');
+
     // 3) appendArchiveTrace 512KB truncation: skips partial first line & preserves valid JSONL + 0o600
     const tracePath = path.join(archiveDir, 'archive-trace.log');
     const sampleRow = JSON.stringify({ ts: '2026-11-26T00:00:00.000Z', pid: 123, event: 'SEED', pad: 'x'.repeat(180) }) + '\n';
@@ -2880,5 +3124,275 @@ test('PR #66 Track 4: createLoopRunningChecker (500ms throttle + clock-rollback 
     assert.equal(JSON.parse(lines[lines.length - 1]).event, 'AFTER_TRUNCATE');
   } finally {
     fs.rmSync(tmpRoot, { recursive: true, force: true });
+  }
+});
+
+
+
+test('cross-device restore uses verified destination staging and recovers after SIGKILL mid-copy', (t) => {
+  const sourceRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'prism-exdev-source-'));
+  const destRoot = fs.mkdtempSync('/Volumes/Data/.prism-exdev-dest-');
+  try {
+    const sourceDev = fs.statSync(sourceRoot).dev;
+    const destDev = fs.statSync(destRoot).dev;
+    if (sourceDev === destDev) {
+      t.skip(`Test requires distinct filesystems; both report device ${sourceDev}`);
+      return;
+    }
+
+    const convDir = path.join(destRoot, 'conversations');
+    const archiveDir = path.join(sourceRoot, 'archive');
+    const batchName = 'batch-2026-11-30T00-00-00-acde9876';
+    const batchDir = path.join(archiveDir, batchName);
+    const id = 'abcdef12-3456-4234-8234-123456789abc';
+    const db = `${id}.db`;
+    const wal = `${id}.db-wal`;
+    fs.mkdirSync(convDir, { recursive: true });
+    fs.mkdirSync(batchDir, { recursive: true });
+    const dbPayload = Buffer.from('cross-device-db-'.repeat(4096));
+    const walPayload = Buffer.from('cross-device-wal-'.repeat(1024));
+    fs.writeFileSync(path.join(batchDir, db), dbPayload);
+    fs.writeFileSync(path.join(batchDir, wal), walPayload);
+    fs.writeFileSync(path.join(batchDir, 'manifest.json'), JSON.stringify({
+      schema: 1, status: 'completed', batchName, items: [{ id, files: [db, wal] }],
+    }));
+
+    // First restore exercises the real EXDEV branch: archive and conversations
+    // are deliberately created on different mounted filesystems.
+    const moduleUrl = new URL('../sidecars/daemon/conversation-archive.mjs', import.meta.url).href;
+
+
+    // Force a native process death after the complete staging copy but before
+    // the staged inode is published. The original archive bundle must survive.
+    const crashId = 'abcdef12-3456-4234-8234-123456789abd';
+    const crashDb = `${crashId}.db`;
+    const crashWal = `${crashId}.db-wal`;
+    const crashBatchName = 'batch-2026-11-30T00-00-01-acde9877';
+    const crashBatchDir = path.join(archiveDir, crashBatchName);
+    fs.mkdirSync(crashBatchDir, { recursive: true });
+    fs.writeFileSync(path.join(crashBatchDir, crashDb), dbPayload);
+    fs.writeFileSync(path.join(crashBatchDir, crashWal), walPayload);
+    fs.writeFileSync(path.join(crashBatchDir, 'manifest.json'), JSON.stringify({
+      schema: 1, status: 'completed', batchName: crashBatchName, items: [{ id: crashId, files: [crashDb, crashWal] }],
+    }));
+    const crashSource = `
+      import fs from 'node:fs';
+      import { restoreArchiveBatch } from ${JSON.stringify(moduleUrl)};
+      const originalCopy = fs.copyFileSync.bind(fs);
+      fs.copyFileSync = (...args) => { const result = originalCopy(...args); process.kill(process.pid, 'SIGKILL'); return result; };
+      restoreArchiveBatch({ convDir: ${JSON.stringify(convDir)}, archiveDir: ${JSON.stringify(archiveDir)}, batchName: ${JSON.stringify(crashBatchName)}, checkRunning: () => false });
+    `;
+    const killed = spawnSync(process.execPath, ['--input-type=module', '-e', crashSource], { encoding: 'utf8' });
+    assert.equal(killed.signal, 'SIGKILL', `cross-device child must be terminated after staging copy; stderr=${killed.stderr}`);
+    assert.equal(fs.readFileSync(path.join(crashBatchDir, crashDb)).equals(dbPayload), true, 'archive source DB survives mid-copy crash');
+    assert.equal(fs.readFileSync(path.join(crashBatchDir, crashWal)).equals(walPayload), true, 'archive WAL survives mid-copy crash');
+    assert.equal(fs.existsSync(path.join(convDir, crashDb)), false, 'unpublished staging copy must not appear as restored DB');
+    const stagedCopies = fs.readdirSync(convDir).filter((name) => name.startsWith(`${crashDb}.copy.`));
+    assert.equal(stagedCopies.length, 1, 'SIGKILL leaves one isolated, unpublished staging copy for recovery cleanup');
+
+    const recovered = arch.restoreArchiveBatch({ convDir, archiveDir, batchName: crashBatchName, checkRunning: () => false });
+    assert.equal(recovered.ok, true, JSON.stringify(recovered));
+    assert.equal(fs.readFileSync(path.join(convDir, crashDb)).equals(dbPayload), true);
+    assert.equal(fs.readFileSync(path.join(convDir, crashWal)).equals(walPayload), true);
+    assert.equal(fs.existsSync(path.join(crashBatchDir, crashDb)), false);
+    assert.equal(fs.existsSync(path.join(crashBatchDir, crashWal)), false);
+    assert.equal(fs.readdirSync(convDir).some((name) => name.startsWith(`${crashDb}.copy.`)), false, 'recovery reclaims abandoned staging copy');
+
+    const normal = arch.restoreArchiveBatch({ convDir, archiveDir, batchName, checkRunning: () => false });
+    assert.equal(normal.ok, true, JSON.stringify(normal));
+    assert.equal(fs.readFileSync(path.join(convDir, db)).equals(dbPayload), true);
+    assert.equal(fs.readFileSync(path.join(convDir, wal)).equals(walPayload), true);
+    assert.equal(fs.statSync(path.join(convDir, db)).dev, destDev);
+    assert.equal(fs.statSync(path.join(batchDir, db), { throwIfNoEntry: false }), undefined, 'archive DB is consumed after verified cross-device publication');
+  } finally {
+    fs.rmSync(sourceRoot, { recursive: true, force: true });
+    fs.rmSync(destRoot, { recursive: true, force: true });
+  }
+});
+
+test('native SIGKILL during restore is recoverable from same-inode publication state', () => {
+  const root = mkTmp('prism-native-sigkill-');
+  try {
+    const convDir = path.join(root, 'conversations');
+    const archiveDir = path.join(root, 'archive');
+    const batchName = 'batch-2026-11-30T00-00-00-acde1234';
+    const batchDir = path.join(archiveDir, batchName);
+    const id = '12345678-1234-4234-8234-123456789abc';
+    const db = `${id}.db`;
+    const wal = `${id}.db-wal`;
+    fs.mkdirSync(convDir, { recursive: true });
+    fs.mkdirSync(batchDir, { recursive: true });
+    fs.writeFileSync(path.join(batchDir, db), 'native-sigkill-db');
+    fs.writeFileSync(path.join(batchDir, wal), 'native-sigkill-wal');
+    fs.writeFileSync(path.join(batchDir, 'manifest.json'), JSON.stringify({
+      schema: 1, status: 'completed', batchName, items: [{ id, files: [db, wal] }],
+    }));
+
+    const moduleUrl = new URL('../sidecars/daemon/conversation-archive.mjs', import.meta.url).href;
+    const childSource = `
+      import fs from 'node:fs';
+      import { restoreArchiveBatch } from ${JSON.stringify(moduleUrl)};
+      const originalLink = fs.linkSync.bind(fs);
+      fs.linkSync = (source, destination) => {
+        originalLink(source, destination);
+        if (String(source).endsWith('.db')) process.kill(process.pid, 'SIGKILL');
+      };
+      restoreArchiveBatch({
+        convDir: ${JSON.stringify(convDir)},
+        archiveDir: ${JSON.stringify(archiveDir)},
+        batchName: ${JSON.stringify(batchName)},
+        checkRunning: () => false,
+      });
+    `;
+    const killed = spawnSync(process.execPath, ['--input-type=module', '-e', childSource], { encoding: 'utf8' });
+    assert.equal(killed.signal, 'SIGKILL', `child must be terminated by SIGKILL; stderr=${killed.stderr}`);
+
+    const archiveDb = path.join(batchDir, db);
+    const conversationsDb = path.join(convDir, db);
+    assert.equal(fs.existsSync(archiveDb), true, 'archive hard link remains after abrupt termination');
+    assert.equal(fs.existsSync(conversationsDb), true, 'published destination remains after abrupt termination');
+    const archiveStat = fs.statSync(archiveDb);
+    const conversationStat = fs.statSync(conversationsDb);
+    assert.equal(archiveStat.dev, conversationStat.dev);
+    assert.equal(archiveStat.ino, conversationStat.ino, 'both paths must be the same inode, proving interrupted link/unlink');
+    assert.equal(fs.existsSync(path.join(batchDir, wal)), true, 'WAL remains archived until recovery resumes');
+    assert.equal(fs.existsSync(path.join(convDir, wal)), false);
+
+    // SIGKILL leaves a dead-owner lock. Recovery must verify the PID is gone,
+    // reclaim only that stale lock inode, then reconcile the DB and restore WAL.
+    const staleLock = path.join(archiveDir, '.archive.lock');
+    assert.equal(fs.existsSync(staleLock), true);
+    const staleOwner = JSON.parse(fs.readFileSync(staleLock, 'utf8'));
+    assert.notEqual(staleOwner.pid, process.pid);
+    const recovered = arch.restoreArchiveBatch({ convDir, archiveDir, batchName, checkRunning: () => false });
+    assert.equal(fs.existsSync(staleLock), false, 'successfully completed recovery must release reclaimed lock');
+    assert.equal(recovered.ok, true, JSON.stringify(recovered));
+    assert.equal(fs.readFileSync(conversationsDb, 'utf8'), 'native-sigkill-db');
+    assert.equal(fs.readFileSync(path.join(convDir, wal), 'utf8'), 'native-sigkill-wal');
+    assert.equal(fs.existsSync(archiveDb), false, 'duplicate archive hard link must be reconciled');
+    assert.equal(fs.existsSync(path.join(batchDir, wal)), false, 'remaining WAL must be restored');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+
+test('archive lock initialization SIGKILL leaves no malformed authoritative lock and next restore proceeds', () => {
+  const root = mkTmp('prism-lock-init-crash-');
+  try {
+    const convDir = path.join(root, 'conversations');
+    const archiveDir = path.join(root, 'archive');
+    const batchName = 'batch-2026-12-01T00-00-00-acde1111';
+    const batchDir = path.join(archiveDir, batchName);
+    const id = '11111111-2222-4333-8444-555555555555';
+    const db = `${id}.db`;
+    fs.mkdirSync(convDir, { recursive: true });
+    fs.mkdirSync(batchDir, { recursive: true });
+    fs.writeFileSync(path.join(batchDir, db), 'lock-init-crash-db');
+    fs.writeFileSync(path.join(batchDir, 'manifest.json'), JSON.stringify({
+      schema: 1, status: 'completed', batchName, items: [{ id, files: [db] }],
+    }));
+
+    const moduleUrl = new URL('../sidecars/daemon/conversation-archive.mjs', import.meta.url).href;
+    const childSource = `
+      import fs from 'node:fs';
+      import { restoreArchiveBatch } from ${JSON.stringify(moduleUrl)};
+      const originalLink = fs.linkSync.bind(fs);
+      fs.linkSync = (source, destination) => {
+        if (String(destination).endsWith('.archive.lock')) process.kill(process.pid, 'SIGKILL');
+        return originalLink(source, destination);
+      };
+      restoreArchiveBatch({
+        convDir: ${JSON.stringify(convDir)},
+        archiveDir: ${JSON.stringify(archiveDir)},
+        batchName: ${JSON.stringify(batchName)},
+        checkRunning: () => false,
+      });
+    `;
+    const killed = spawnSync(process.execPath, ['--input-type=module', '-e', childSource], { encoding: 'utf8' });
+    assert.equal(killed.signal, 'SIGKILL', `child must be terminated before authoritative lock publication; stderr=${killed.stderr}`);
+    assert.equal(fs.existsSync(path.join(archiveDir, '.archive.lock')), false,
+      'a crash before atomic publication must not leave a malformed authoritative lock');
+    const orphanTemps = fs.readdirSync(archiveDir).filter((name) => /^\.archive\.lock\.tmp\.[a-f0-9]{16}$/.test(name));
+    assert.equal(orphanTemps.length, 1, 'only an inert private temp record may remain after the injected crash');
+
+    const recovered = arch.restoreArchiveBatch({ convDir, archiveDir, batchName, checkRunning: () => false });
+    assert.equal(recovered.ok, true, JSON.stringify(recovered));
+    assert.equal(fs.readFileSync(path.join(convDir, db), 'utf8'), 'lock-init-crash-db');
+    assert.equal(fs.existsSync(path.join(archiveDir, '.archive.lock')), false, 'successful restore releases its published lock');
+    assert.equal(fs.existsSync(path.join(batchDir, db)), false, 'archive DB is restored exactly once');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('restore conflict in one companion preserves same-inode archive members for whole-bundle recovery', () => {
+  const root = mkTmp('prism-restore-bundle-conflict-');
+  try {
+    const convDir = path.join(root, 'conversations');
+    const archiveDir = path.join(root, 'archive');
+    const batchName = 'batch-2026-11-30T00-00-00-acde9abc';
+    const batchDir = path.join(archiveDir, batchName);
+    const id = 'abcdef12-3456-4234-8234-123456789abc';
+    const db = `${id}.db`;
+    const wal = `${id}.db-wal`;
+    fs.mkdirSync(convDir, { recursive: true });
+    fs.mkdirSync(batchDir, { recursive: true });
+    fs.writeFileSync(path.join(batchDir, db), 'same-inode-db');
+    fs.writeFileSync(path.join(batchDir, wal), 'archived-wal');
+    fs.linkSync(path.join(batchDir, db), path.join(convDir, db));
+    fs.writeFileSync(path.join(convDir, wal), 'different-destination-wal');
+    fs.writeFileSync(path.join(batchDir, 'manifest.json'), JSON.stringify({
+      schema: 1, status: 'completed', batchName, items: [{ id, files: [db, wal] }],
+    }));
+
+    const result = arch.restoreArchiveBatch({ convDir, archiveDir, batchName, checkRunning: () => false });
+    assert.equal(result.ok, true, JSON.stringify(result));
+    assert.equal(result.skippedCount, 1);
+    assert.deepEqual(result.failed, []);
+    assert.equal(fs.readFileSync(path.join(batchDir, db), 'utf8'), 'same-inode-db',
+      'same-inode archive DB must remain when a companion has a distinct destination conflict');
+    assert.equal(fs.readFileSync(path.join(batchDir, wal), 'utf8'), 'archived-wal',
+      'conflicting bundle WAL must remain archived');
+    assert.equal(fs.readFileSync(path.join(convDir, db), 'utf8'), 'same-inode-db');
+    assert.equal(fs.readFileSync(path.join(convDir, wal), 'utf8'), 'different-destination-wal');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('archive lock refuses live or unverifiable owners and reclaims only a confirmed dead PID', () => {
+  const root = mkTmp('prism-lock-owner-');
+  try {
+    const convDir = path.join(root, 'conversations');
+    const archiveDir = path.join(root, 'archive');
+    const batchName = 'batch-2026-11-30T00-00-00-acde5678';
+    const batchDir = path.join(archiveDir, batchName);
+    const id = '87654321-4321-4321-8321-cba987654321';
+    fs.mkdirSync(convDir, { recursive: true });
+    fs.mkdirSync(batchDir, { recursive: true });
+    fs.writeFileSync(path.join(batchDir, `${id}.db`), 'lock-test-db');
+    fs.writeFileSync(path.join(batchDir, 'manifest.json'), JSON.stringify({
+      schema: 1, status: 'completed', batchName, items: [{ id, files: [`${id}.db`] }],
+    }));
+    const lockPath = path.join(archiveDir, '.archive.lock');
+
+    fs.writeFileSync(lockPath, JSON.stringify({ schema: 1, pid: process.pid, hostname: require('node:os').hostname(), startedAt: new Date().toISOString() }));
+    const live = arch.restoreArchiveBatch({ convDir, archiveDir, batchName, checkRunning: () => false });
+    assert.equal(live.code, 'ARCHIVE_LOCKED');
+    assert.equal(fs.existsSync(path.join(batchDir, `${id}.db`)), true, 'live lock must prevent any file movement');
+
+    fs.writeFileSync(lockPath, '{not-json');
+    const unknown = arch.restoreArchiveBatch({ convDir, archiveDir, batchName, checkRunning: () => false });
+    assert.equal(unknown.code, 'ARCHIVE_LOCKED');
+    assert.equal(fs.existsSync(lockPath), true, 'malformed lock must fail closed and remain untouched');
+
+    fs.writeFileSync(lockPath, JSON.stringify({ schema: 1, pid: 2147483647, hostname: require('node:os').hostname(), startedAt: '2020-01-01T00:00:00.000Z' }));
+    const stale = arch.restoreArchiveBatch({ convDir, archiveDir, batchName, checkRunning: () => false });
+    assert.equal(stale.ok, true, JSON.stringify(stale));
+    assert.equal(fs.readFileSync(path.join(convDir, `${id}.db`), 'utf8'), 'lock-test-db');
+    assert.equal(fs.existsSync(lockPath), false, 'dead owner lock must be reclaimed and released');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
   }
 });

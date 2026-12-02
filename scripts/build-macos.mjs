@@ -240,6 +240,9 @@ function buildMacosApp({
 
     const payloadEntries = [
       { name: 'manifest.json', data: Buffer.from(manifestJson, 'utf8') },
+      { name: 'LICENSE', data: fs.readFileSync(path.join(ROOT_DIR, 'LICENSE')) },
+      { name: 'NOTICE', data: fs.readFileSync(path.join(ROOT_DIR, 'NOTICE')) },
+      { name: 'THIRD_PARTY_NOTICES.md', data: fs.readFileSync(path.join(ROOT_DIR, 'THIRD_PARTY_NOTICES.md')) },
       { name: 'style.css', data: Buffer.from(cdp.readCss(), 'utf8') },
       { name: 'config.json', data: fs.readFileSync(activeConfigFile) },
       { name: 'config.example.json', data: fs.readFileSync(path.join(ROOT_DIR, 'config.example.json')) },

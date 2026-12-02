@@ -246,6 +246,24 @@ function collectOptionalOmniTopEntries() {
   return entries;
 }
 
+function isSensitivePackagingEntry(name) {
+  const lowerName = path.basename(String(name || '')).toLowerCase();
+  const sensitiveExtension = /\.(?:pem|key|p12|pfx|sqlite3?|db|log|tmp|swp)$/i.test(lowerName);
+  const privateConfigName =
+    lowerName === '.env' ||
+    lowerName.startsWith('.env.') ||
+    lowerName === '.npmrc' ||
+    lowerName === '.netrc' ||
+    lowerName === '.git-credentials' ||
+    lowerName === 'id_rsa' ||
+    lowerName === 'id_ed25519' ||
+    lowerName.includes('credential') ||
+    lowerName.includes('secret') ||
+    lowerName.includes('service-account') ||
+    lowerName === '.daemon.pid';
+  return sensitiveExtension || privateConfigName;
+}
+
 function collectNativePluginEntries(activeConfigFile) {
   const entries = [];
   const seen = new Set();
@@ -285,9 +303,7 @@ function collectNativePluginEntries(activeConfigFile) {
       if (
         name === '.DS_Store' ||
         name === '__pycache__' ||
-        name === '.daemon.pid' ||
-        name.endsWith('.log') ||
-        name.endsWith('.tmp')
+        isSensitivePackagingEntry(name)
       ) {
         continue;
       }
@@ -446,6 +462,7 @@ export {
   collectOptionalWallpaperTopEntries,
   collectOptionalSuggesterTopEntries,
   collectNativePluginEntries,
+  isSensitivePackagingEntry,
   renderPrismIconPng,
   buildMultiResIco,
   buildIcns,
