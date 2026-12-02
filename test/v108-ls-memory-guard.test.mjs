@@ -3221,7 +3221,9 @@ test('cross-device restore uses verified destination staging and recovers after 
   }
 });
 
-test('native SIGKILL during restore is recoverable from same-inode publication state', () => {
+test('native SIGKILL during restore is recoverable from same-inode publication state', {
+  skip: process.platform === 'win32' ? 'POSIX SIGKILL signal semantics are unavailable on Windows' : false,
+}, () => {
   const root = mkTmp('prism-native-sigkill-');
   try {
     const convDir = path.join(root, 'conversations');
@@ -3288,7 +3290,9 @@ test('native SIGKILL during restore is recoverable from same-inode publication s
 });
 
 
-test('archive lock initialization SIGKILL leaves no malformed authoritative lock and next restore proceeds', () => {
+test('archive lock initialization SIGKILL leaves no malformed authoritative lock and next restore proceeds', {
+  skip: process.platform === 'win32' ? 'POSIX SIGKILL signal semantics are unavailable on Windows' : false,
+}, () => {
   const root = mkTmp('prism-lock-init-crash-');
   try {
     const convDir = path.join(root, 'conversations');
