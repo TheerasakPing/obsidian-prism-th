@@ -47,6 +47,18 @@ Any derivative work or modified redistribution MUST remain open-source under **G
 
 ---
 
+### 1.5 `wycocoyu/agy-context-dashboard` — CLI Metrics Origin
+- **Repository**: <https://github.com/wycocoyu/agy-context-dashboard>
+- **Copyright**: `Copyright (c) 2026 wycocoyu`
+- **Original License**: MIT License (compatible with `GPL-3.0-only`)
+- **Scope in Obsidian Prism Thai Edition**: Preserved as the upstream origin attribution for CLI metrics concepts/code adapted by Antigravity Prism Viewer; see section 1.6 for the immediate source adapted in this repository.
+
+### 1.6 `Andrew-liu/antigravity-prism-viewer` (`v2.0.1`)
+- **Repository**: <https://github.com/Andrew-liu/antigravity-prism-viewer>
+- **Copyright**: `Copyright (c) 2026 Antigravity Prism Viewer contributors`
+- **Original License**: GNU General Public License v3.0 only (`GPL-3.0-only`)
+- **Scope in Obsidian Prism Thai Edition**: Immediate source adapted in `cli/metrics.mjs`, `cli/render.mjs`, and `cli/statusline.mjs` for the Antigravity CLI Statusline. Thai localization and integration tests are original additions. The repository remains GPL-3.0-only.
+
 ## 2. Upstream Design Inspiration & Component Credits
 
 Obsidian Prism acknowledges the UI/UX concepts and interaction patterns established by the following upstream open-source projects:
@@ -82,6 +94,7 @@ MIT License
 
 Copyright (c) 2026 0DNANCY (agy-claude-style)
 Copyright (c) 2026 AG Pulse contributors (antigrative-dashboard)
+Copyright (c) 2026 wycocoyu (agy-context-dashboard)
 Copyright (c) 2026 月上寒 / LLYSH-HANNARI (antigravity-Codex-Claude-effort-slider)
 Copyright (c) 2026 Antigravity Chinese Localization Contributors (yiheng8023/antigravity-chinese)
 Copyright (c) 2026 chimney / @wp3171216237 (dsh-TUI / Deepy mascot reference)
@@ -104,3 +117,44 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+
+## 4. GPL-licensed adapted component
+
+### 4.1 `Andrew-liu/antigravity-prism-viewer` (`v2.0.1`)
+- **Repository**: <https://github.com/Andrew-liu/antigravity-prism-viewer>
+- **Copyright**: `Copyright (c) 2026 Antigravity Prism Viewer contributors`
+- **Original License**: GNU General Public License v3.0 only (`GPL-3.0-only`), not MIT.
+- **Scope in Obsidian Prism Thai Edition**: Immediate source adapted in `cli/metrics.mjs`, `cli/render.mjs`, and `cli/statusline.mjs` for the Antigravity CLI Statusline. Thai localization and integration tests are original additions.
+- **Notice handling**: The GPL license text is provided by the repository's root `LICENSE`; this attribution is intentionally kept outside the MIT license-text block above. Verify the exact upstream version, corresponding-source contents, and release-bundle notice placement before distribution.
+
+The `wycocoyu/agy-context-dashboard` entry above remains an MIT-licensed origin attribution for CLI metrics concepts/code lineage; it is distinct from the immediate GPL-licensed source listed in section 4.1.
+
+## 5. Vendor Directory Provenance Map (Thai Edition)
+
+This directory map records the attribution currently asserted by this repository. A directory marked **project-authored / no upstream code asserted** is not a claim that its concepts are unprecedented; it means this notice does not currently identify copied or adapted third-party source code for those files. Review source history and contributor records before making a legal-compliance determination.
+
+| Shipped directory | Current source / attribution basis | Scope / handling |
+| --- | --- | --- |
+| `vendor/clawd-mascot/` | Design references in §2.4 (`claude-web`, clean-room implementation) and §2.5 (`dsh-TUI` / Deepy visual reference) | Mascot runtime/data; inspiration and visual-reference credits only, not a claim of source-code reuse |
+| `vendor/effort-slider/` | §1.3 `LLYSH-HANNARI/antigravity-Codex-Claude-effort-slider`; design concepts also credited in §2.2 and §2.3 | `upstream-client.js` / coexistence integration; MIT attribution retained in this notice |
+| `vendor/host-i18n/` | §1.4 `yiheng8023/antigravity-chinese` | `zh-CN.json` source and pattern reference; runtime re-architecture credited in source header; MIT attribution retained |
+| `vendor/inline-diff/` | Project-authored / no upstream code source asserted in this notice | Inline diff client; verify repository history if code lineage is later identified |
+| `vendor/omni-viewer/` | Project-authored / no upstream code source asserted in this notice | Viewer client, server, and workbench page; verify repository history if code lineage is later identified |
+| `vendor/periodic-picker/` | Project-authored / no upstream code source asserted in this notice | Picker UI, bridge, model catalog, rendering and bundled effects/assets; verify asset-level licenses and provenance before distribution |
+| `vendor/prompt-suggester/` | Project-authored / no upstream code source asserted in this notice | Suggester client, service, and settings UI; verify repository history if code lineage is later identified |
+| `vendor/pulse-dashboard/` | §1.2 `ATtacK030130/antigrative-dashboard` (`v0.9.1`, MIT) | Adapted compatibility and panel modules; file-level `Upstream:` headers identify the immediate source and copyright |
+| `vendor/sidebar-studio/` | Project-authored / no upstream code source asserted in this notice | Sidebar Studio integration; verify repository history if code lineage is later identified |
+| `vendor/thought-translator/` | Project-authored / no upstream code source asserted in this notice | Translator service and settings UI; verify repository history if code lineage is later identified |
+| `vendor/wallpaper/` | Project-authored / no upstream code source asserted in this notice | Wallpaper channel/runtime integration; verify repository history if code lineage is later identified |
+
+### 5.1 File-level attribution currently verified in source headers
+
+- `vendor/pulse-dashboard/compat/inline-widget.cjs`
+- `vendor/pulse-dashboard/compat/platform.mjs`
+- `vendor/pulse-dashboard/compat/runtime-ui.mjs`
+- `vendor/pulse-dashboard/compat/usage-ui.cjs`
+- `vendor/pulse-dashboard/sidecars/panel/` modules carrying the `ATtacK030130/antigrative-dashboard v0.9.1` header (including background, context, discovery, history, metrics, usage, and storage/trajectory modules)
+- `vendor/host-i18n/host-i18n-runtime.js` carries the `yiheng8023/antigravity-chinese` upstream credit; the `zh-CN.json` dictionary is identified as the upstream source in §1.4.
+
+The remaining directories do not all contain per-file SPDX or upstream headers. This mapping improves discoverability but does **not** establish exact upstream commit hashes, prove every file's authorship, or substitute for a legal review of the source diffs, asset licenses, and GPL corresponding-source obligations.
