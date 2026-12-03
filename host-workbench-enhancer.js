@@ -687,7 +687,7 @@
       mut(() => {
         if (outlineSearchInput) outlineSearchInput.placeholder = ui.searchPlaceholder;
         if (outlineFoldBtn && !foldFeedbackTimer) outlineFoldBtn.textContent = ui.foldSteps;
-        qa(doc, S_TRIG).forEach((b) => setA(b, 'aria-label', ui.outlineBtn || 'Outline'));
+        qa(doc, S_TRIG).forEach((b) => setA(b, 'aria-label', ui.outlineBtn || ''));
       });
       if (outlineOpen) {
         renderOutlinePopover();
@@ -1425,7 +1425,7 @@
           trigBtn = markNoTr(mk('button', 'ag-cs-nav-outline-trigger', '☰'));
           trigBtn.type = 'button';
           sa(trigBtn, 'data-ag-owned', '1');
-          sa(trigBtn, 'aria-label', getStrings().outlineBtn || 'Outline');
+          sa(trigBtn, 'aria-label', getStrings().outlineBtn || '');
           sa(trigBtn, 'data-no-press-spring', '1');
           trigBtn.addEventListener('pointerenter', () => openNavOutline(rail), PASSIVE_OPT);
           trigBtn.addEventListener('click', (ev) => {

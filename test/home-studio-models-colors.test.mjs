@@ -366,6 +366,20 @@ test('Quota loading and refresh labels use locale strings without English hardco
   assert.equal(thai.quotaEmptyHint, 'รอโควตา กดรีเฟรช');
 });
 
+test('Production Home panel and Outline controls do not leak English UI fallback labels', () => {
+  const home = fs.readFileSync(path.join(ROOT, 'home-studio-panel.js'), 'utf8');
+  const enhancer = fs.readFileSync(path.join(ROOT, 'host-workbench-enhancer.js'), 'utf8');
+  for (const label of ['Weekly', 'Overview', 'Models', 'Quotas', 'Workspace filter', 'All Projects', 'Cache Hit Rate', 'Favorite model', 'No model usage data yet', 'Show less']) {
+    assert.equal(home.includes(`'${label}'`), false, `Home panel must not hardcode ${label}`);
+  }
+  assert.equal(enhancer.includes("ui.outlineBtn || 'Outline'"), false);
+  assert.equal(enhancer.includes("getStrings().outlineBtn || 'Outline'"), false);
+  const thai = require(path.join(ROOT, 'i18n-locales.js')).getUiStrings('th-TH');
+  for (const key of ['weeklyLabel', 'tabOverview', 'tabModels', 'tabQuotas', 'workspaceFilterAria', 'workspaceAll', 'kpiCacheHit', 'kpiFavModel', 'noModelUsage', 'showLess']) {
+    assert.ok(typeof thai[key] === 'string' && thai[key].length > 0, `Thai locale must provide ${key}`);
+  }
+});
+
 test('Issue #82 hygiene: home-studio-panel.js keeps LF, 0 BOM, 0 forbidden words, and 0 B Channel 1 impact', () => {
   const cdp = require(path.join(ROOT, 'cdp.js'));
   assert.equal(cdp.RUNTIME_PARTS.includes('home-studio-panel.js'), false, 'home-studio-panel.js must remain deferred (0 B Channel 1 impact)');

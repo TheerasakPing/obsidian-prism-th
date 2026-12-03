@@ -116,3 +116,11 @@ Validation on this pass: `npm run validate:locales` passed (345 UI keys × 9 loc
 - Added regression coverage in `test/home-studio-models-colors.test.mjs`, including exact Thai values for the loading, refresh, empty-state, and title strings.
 - Focused validation: 9/9 tests passed (home-studio model + Thai locale suites); `npm run validate:locales` passed (345 keys × 9 locales, all 345 Thai values differ from English); `npm run test:gates` passed (3/3); `git diff --check` passed.
 - Full `npm test` completed with exit code 0 on macOS. Windows-only tests remain intentionally skipped on this host; no Windows runtime acceptance is implied.
+
+## Production UI fallback sweep — 2026-12-03
+
+- Removed remaining hardcoded English fallback labels from the live Home panel (quota period labels, tabs, workspace filter, KPI labels, empty state, model session unit, cache label, and show-less control) and the live Outline trigger accessible label. These controls now rely on the locale catalog rather than silently displaying English in Thai mode.
+- Added a regression test that rejects the identified English UI literals in production surfaces and verifies the required Thai catalog keys are present.
+- Focused suites: 10/10 passed; locale validation passed (345 UI keys × 9 locales; all 345 Thai values differ from English); gate suite passed (3/3); `git diff --check` passed.
+- Full `npm test`: 846 total, 829 passed, 0 failed, 17 skipped; exit code 0. The 17 skips are platform-specific Windows runtime/E2E cases on this macOS host. This does not constitute Windows runtime acceptance.
+- This remains source-level and automated acceptance only. Host GUI/Sidebar E2E, independent human Thai review, legal/provenance sign-off, and current GitHub Actions checks remain separate release gates.
