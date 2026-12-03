@@ -98,3 +98,14 @@ Host E2E remains **Blocked / Not verified**. The current evidence proves that th
 ### Test run after install
 
 `npm test`: exit code 0; 844 tests total, 827 passed, 0 failed, 17 skipped. Windows-only skips are expected on macOS. This is repository automated-test evidence, not a substitute for Host E2E.
+
+## Workbench localization triage — 2026-12-03 (source-only)
+
+A targeted literal-string scan was performed on `workbench/`, `home-studio-panel.js`, and `host-workbench-enhancer.js` to avoid treating development fixtures as production UI:
+
+- `/` and `/c/*` are routed to `workbench/replica.html`; `workbench/replica.js` explicitly creates a mock React fiber context (`buildMockFiberContext`). These surfaces are a host-mirror/replica and simulation harness, not proof of production Host UI. Their Chinese labels and fixture conversation text are intentionally excluded from the production localization backlog unless the product explicitly promotes the replica to a user-facing feature.
+- `/studio` serves `workbench/studio.html` behind the Studio request-security check. Its UI exposes fixture/reset operations, and `workbench/studio.js` calls `/api/studio/fixture` and `/api/studio/reset`; tests verify a separate temporary sandbox root and zero global permission writes. Treat this as an isolated developer acceptance harness, not production UI copy.
+- `/legacy` serves `workbench/index.html`, an engineering/visual preview with explicit demo controls. Its literals should be tracked as preview-localization debt, not silently counted as production Host UI strings.
+- `home-studio-panel.js` contains locale-specific embedded strings for multiple locales and one English fallback (`Loading…`) in the quota refresh button. This fallback is a genuine candidate for a locale-key-backed fix and should be covered by a focused regression test before changing it.
+
+Validation on this pass: `npm run validate:locales` passed (345 UI keys × 9 locales; Thai differs from English on all 345 keys); `npm run test:gates` passed (3/3). No UI text or runtime behavior was modified in this triage. This classification narrows the P0 string-inventory task to actual production surfaces and prevents mock/replica fixtures from being mistaken for live Host functionality.
