@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "generated_from": "tracked working-tree asset files under assets/ and vendor/",
+  "scope": "image, vector, font, audio, video and binary asset extensions",
+  "legal_status": "inventory_only_not_legal_clearance",
+  "assets": [
+    {
+      "path": "assets/logo.svg",
+      "bytes": 5213,
+      "media_type": "image/svg+xml",
+      "sha256": "660f972037d73d6048392e91827b36eb91c71e923c4a0a15b59e588251961cbe",
+      "provenance": "UNVERIFIED — human ownership/source and redistribution-permission review required"
+    },
+    {
+      "path": "assets/screenshots/chat-mode.webp",
+      "bytes": 52540,
+      "media_type": "image/webp",
+      "sha256": "6ff169fbe0bf314681119ff50bb6507a36206c98fbbe95142a32573c4be1395f",
+      "provenance": "UNVERIFIED — human ownership/source and redistribution-permission review required"
+    },
+    {
+      "path": "assets/screenshots/companions.webp",
+      "bytes": 56654,
+      "media_type": "image/webp",
+      "sha256": "fce1ec476e52e9034c0d2a60583cfd2972834ced3fdeabd23fd3ac0c3da6b452",
+      "provenance": "UNVERIFIED — human ownership/source and redistribution-permission review required"
+    },
+    {
+      "path": "assets/screenshots/hero-dark.webp",
+      "bytes": 5616140,
+      "media_type": "image/webp",
+      "sha256": "adf039cb817c8fdd21569d9eb14b2b78140e7ba66aca5a19b1d4dba9a61d0381",
+      "provenance": "UNVERIFIED — human ownership/source and redistribution-permission review required"
+    },
+    {
+      "path": "assets/screenshots/hero-light.webp",
+      "bytes": 3981888,
+      "media_type": "image/webp",
+      "sha256": "66b05d9f2051f68d8f53688fc5323577547dbf6adf99a2a3558093282c256031",
+      "provenance": "UNVERIFIED — human ownership/source and redistribution-permission review required"
+    },
+    {
+      "path": "assets/screenshots/optics.webp",
+      "bytes": 96956,
+      "media_type": "image/webp",
+      "sha256": "bc0ad9cd3a915afbe8087fd5a39d2aa99c1bef8a052e8f7f978b64af581e20a9",
+      "provenance": "UNVERIFIED — human ownership/source and redistribution-permission review required"
+    },
+    {
+      "path": "assets/screenshots/palettes.webp",
+      "bytes": 96994,
+      "media_type": "image/webp",
+      "sha256": "86a92e56c8e90b2e4abfd8967f6ae77e200d1191b1fbaf4681242a2ea86ab1bc",
+      "provenance": "UNVERIFIED — human ownership/source and redistribution-permission review required"
+    },
+    {
+      "path": "assets/screenshots/social-preview.png",
+      "bytes": 495058,
+      "media_type": "image/png",
+      "sha256": "a2eb0ce6e6934f0c8fea95b7d0532a1ea1524fa6f524fbf5b035700fe9227409",
+      "provenance": "UNVERIFIED — human ownership/source and redistribution-permission review required"
+    }
+  ]
+}

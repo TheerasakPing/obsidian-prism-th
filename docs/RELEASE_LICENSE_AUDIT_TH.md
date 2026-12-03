@@ -189,3 +189,42 @@ A recursive Git tree comparison was run between local Integration commit `f156f2
 For every one of the 44 non-matching files, classify it using file-level history and source evidence as one of: (a) modified from a named upstream source, (b) independently authored by an identifiable contributor, or (c) unknown/unverified. Record source repository, immutable tag/commit, applicable license, copyright owner, modification date and corresponding-source location. For binary/image/font/atlas/SVG content, record asset-level source and redistribution permission separately. The current NOTICE mappings for pulse-dashboard, effort-slider and host-i18n are directory-level origin statements; they do not by themselves prove the lineage of every individual file or generated asset.
 
 **Release status remains BLOCKED.** The 19 exact matches are source-lineage evidence only; neither those matches nor the 44 non-matches constitute legal clearance.
+
+## 9. Asset provenance manifest — 2026-12-03
+
+Created `docs/ASSET_PROVENANCE_MANIFEST.json` as a machine-readable inventory of visual/media/binary files under `assets/` and `vendor/`. The current scan found **8 files**, all under `assets/`: the project logo SVG and seven README/social screenshot images. No files with the scanned image/font/audio/video/binary extensions were found under `vendor/` at this revision; procedural JavaScript asset generators and embedded SVG strings are not binary files and still require source-level review.
+
+The manifest records relative path, byte size, media type, SHA-256, and an explicit `UNVERIFIED` provenance state for every asset. A new automated test checks that the manifest exactly covers the current scanned asset set and that sizes and hashes match the working tree. This makes the inventory reproducible and detects additions, removals, and content changes; it does **not** establish copyright ownership, consent for screenshots, trademark permission, or redistribution rights.
+
+The existing macOS, Windows-installer, and Linux-portable packaging code includes `LICENSE`, `NOTICE`, and `THIRD_PARTY_NOTICES.md`; source-contract tests cover macOS packaging and installer legal-file inclusion. Actual release artifacts still need extraction-level verification for each target OS. The source-level checks are not artifact-level proof.
+
+**Open human/legal review:** confirm ownership and redistribution permission for `assets/logo.svg` and each screenshot; inspect embedded SVG/brand artwork and procedural atlas/material generators in vendor code; verify GPL modification notices and corresponding-source obligations; and inspect extracted Windows/macOS/Linux release payloads. Release gate remains `BLOCKED — legal/provenance review incomplete`.
+
+## 10. Verification follow-up — 2026-12-03
+
+### 10.1 Asset history evidence (not ownership proof)
+
+Read-only Git history inspection found:
+
+| Asset | First/visible introduction in current history | Commit author recorded by Git | Interpretation |
+|---|---|---|---|
+| `assets/logo.svg` | `b2b8106` (2026-11-17) | `RMvdesi` | Repository history identifies the commit author only; it does not independently prove copyright ownership or third-party artwork clearance |
+| `assets/screenshots/*.webp` and `social-preview.png` | `cf49681` / `422a12a` / `6843cc1` (2026-11-21) | `RMvdesi` | Screenshots were introduced/preserved in repository history; source capture provenance, depicted third-party marks/content, and redistribution permission remain unverified |
+
+Source inspection reconfirmed that `vendor/sidebar-studio/sidebar-client.js` labels an embedded SVG as the official Gemini brand SVG. This is an explicit trademark/artwork review item, not a conclusion that use is permitted. `vendor/clawd-mascot/octopath-stage-webgl.js` and `tavern-atlas-data.js` use Octopath Traveler / HD-2D naming in their engine/atlas descriptions; inspect the atlas pixel data and source lineage for third-party artwork and avoid implying affiliation. The embedded WebP atlas/material data in `vendor/periodic-picker/pbr-grain-assets.js` is not included in the ordinary file-extension asset scan and requires separate origin/licensing review.
+
+**Disposition:** source-history evidence has been added, but no asset is reclassified as legally cleared. The owner must confirm authorship/permission for logo and screenshots, and legal review must decide trademark/third-party artwork handling. Release remains BLOCKED.
+
+### 10.2 Antigravity Host E2E diagnostic — 2026-12-03
+
+Read-only diagnostics observed:
+
+- Antigravity Host process PID `6867` remained running with `--remote-debugging-port=0`.
+- CDP endpoint `http://127.0.0.1:63712/json/version` returned HTTP 200 and identified Antigravity `2.37.0` / Chrome `152.0.7977.167`.
+- CDP `/json/list` returned an empty array (`[]`): no page/renderer target was available for a real Sidebar DOM interaction or screenshot assertion.
+- Obsidian Prism sidecar PID `7098` remained running; its log contains startup records through `2026-12-03T07:08:54+07:00`, but no Host attach or successful renderer E2E evidence.
+- `osascript` read-only System Events window inspection failed with Accessibility permission error (`osascript is not allowed assistive access`, `-1728`).
+
+No Host restart, process termination, ACP/provider test, ACP configuration change, user-data cleanup, or DB/session access was performed during this diagnostic. Sidebar Studio and Thought Translation settings were not changed.
+
+**E2E disposition:** BLOCKED / NOT VERIFIED. A live CDP browser endpoint and running sidecar are not proof of renderer attachment or working Sidebar UI. Resume when Antigravity exposes a page target and the user grants the required Accessibility access; then perform the approved read-only UI acceptance and capture evidence.
