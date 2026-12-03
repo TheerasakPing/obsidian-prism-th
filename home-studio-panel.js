@@ -794,17 +794,17 @@ th-TH|เอเจนต์ย่อย|โทเคน|Swarm|เข้า|อ�
 
     const renderQuotasView = (panel, lang, ui) => {
       const fmtTok = usageCore.formatCompactTokens, qWin = usageCore.quotaWindows, wrap = dv(QC + 'wrap');
-      const refreshBtn = bt(QC + 'refresh', quotaLoading ? ui.thinkingEllipsis || 'Loading…' : ui.refreshBtnTitle || 'Refresh', () => {
+      const refreshBtn = bt(QC + 'refresh', quotaLoading ? (ui.thinkingEllipsis || ui.quotaLoading || '') : (ui.refreshBtnTitle || ''), () => {
         const now = Date.now();
         if (quotaLoading || inCooldown(lastManualRefreshAt, 5000, now)) return;
         lastManualRefreshAt = lastQuotaTabTriggerAt = now;
         void refreshLiveTelemetrySnapshot(true);
       });
       refreshBtn.disabled = quotaLoading;
-      ap(wrap, ap(dv(QC + 'toolbar'), sp('', ui.quotaPoolsTitle || 'Model Quota Pools Remaining'), refreshBtn));
+      ap(wrap, ap(dv(QC + 'toolbar'), sp('', ui.quotaPoolsTitle || ui.tabQuotas || ''), refreshBtn));
 
       const groups = Array.isArray(liveQuotaSnap?.groups) ? liveQuotaSnap.groups.filter((g) => g && (!qWin || qWin(g).length > 0)) : [];
-      if (!groups.length) { ap(panel, ap(wrap, dv(HC + 'models-empty', quotaLoading ? ui.quotaLoading || 'Loading…' : ui.quotaEmptyHint || 'Waiting for live quota snapshot…'))); return; }
+      if (!groups.length) { ap(panel, ap(wrap, dv(HC + 'models-empty', quotaLoading ? (ui.quotaLoading || ui.thinkingEllipsis || '') : (ui.quotaEmptyHint || '')))); return; }
 
       const grid = dv(QC + 'grid'), qUsage = liveQuotaSnap?.usage?.quotaWindows, qFb = studioFb(lang);
       const badge = (r) => (!(r >= 0 && r <= 1) ? ['idle', '—'] : r <= 0.15 ? ['low', ui.quotaLow || qFb[5]] : r <= 0.35 ? ['tight', ui.quotaTight || qFb[6]] : ['ok', ui.quotaHealthy || qFb[7]]);

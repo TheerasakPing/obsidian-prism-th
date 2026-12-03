@@ -346,6 +346,26 @@ test('Issue #82: Models tab renders matching unique segment & legend swatch colo
   assert.deepEqual(new Set(segDark), new Set(swatchDark), 'Stacked bar segments and legend swatches must use the exact same color set');
 });
 
+test('Quota loading and refresh labels use locale strings without English hardcoded fallbacks', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'home-studio-panel.js'), 'utf8');
+  assert.ok(src.includes("ui.thinkingEllipsis || ui.quotaLoading || ''"));
+  assert.ok(src.includes("ui.refreshBtnTitle || ''"));
+  assert.ok(src.includes("ui.quotaLoading || ui.thinkingEllipsis || ''"));
+  assert.ok(src.includes("ui.quotaEmptyHint || ''"));
+  assert.ok(src.includes("ui.quotaPoolsTitle || ui.tabQuotas || ''"));
+  assert.equal(src.includes("'Loading…'"), false);
+  assert.equal(src.includes("'Refresh'"), false);
+  assert.equal(src.includes("'Waiting for live quota snapshot…'"), false);
+  assert.equal(src.includes("'Model Quota Pools Remaining'"), false);
+
+  const locales = require(path.join(ROOT, 'i18n-locales.js'));
+  const thai = locales.getUiStrings('th-TH');
+  assert.equal(thai.thinkingEllipsis, 'คิด…');
+  assert.equal(thai.quotaLoading, 'กำลังโหลด');
+  assert.equal(thai.refreshBtnTitle, 'รีเฟรช');
+  assert.equal(thai.quotaEmptyHint, 'รอโควตา กดรีเฟรช');
+});
+
 test('Issue #82 hygiene: home-studio-panel.js keeps LF, 0 BOM, 0 forbidden words, and 0 B Channel 1 impact', () => {
   const cdp = require(path.join(ROOT, 'cdp.js'));
   assert.equal(cdp.RUNTIME_PARTS.includes('home-studio-panel.js'), false, 'home-studio-panel.js must remain deferred (0 B Channel 1 impact)');

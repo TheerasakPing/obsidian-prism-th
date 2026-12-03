@@ -109,3 +109,10 @@ A targeted literal-string scan was performed on `workbench/`, `home-studio-panel
 - `home-studio-panel.js` contains locale-specific embedded strings for multiple locales and one English fallback (`Loading…`) in the quota refresh button. This fallback is a genuine candidate for a locale-key-backed fix and should be covered by a focused regression test before changing it.
 
 Validation on this pass: `npm run validate:locales` passed (345 UI keys × 9 locales; Thai differs from English on all 345 keys); `npm run test:gates` passed (3/3). No UI text or runtime behavior was modified in this triage. This classification narrows the P0 string-inventory task to actual production surfaces and prevents mock/replica fixtures from being mistaken for live Host functionality.
+
+## Quota panel Thai fallback hardening — 2026-12-03
+
+- Removed hardcoded English fallback strings from the quota panel refresh button, loading state, empty state, and quota section title. These now resolve from locale keys (`thinkingEllipsis`, `quotaLoading`, `refreshBtnTitle`, `quotaEmptyHint`, `quotaPoolsTitle` / `tabQuotas`) and fail closed to an empty label rather than silently displaying English in a localized UI.
+- Added regression coverage in `test/home-studio-models-colors.test.mjs`, including exact Thai values for the loading, refresh, empty-state, and title strings.
+- Focused validation: 9/9 tests passed (home-studio model + Thai locale suites); `npm run validate:locales` passed (345 keys × 9 locales, all 345 Thai values differ from English); `npm run test:gates` passed (3/3); `git diff --check` passed.
+- Full `npm test` completed with exit code 0 on macOS. Windows-only tests remain intentionally skipped on this host; no Windows runtime acceptance is implied.
