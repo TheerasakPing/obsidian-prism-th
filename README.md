@@ -153,6 +153,8 @@ npm run install:plugin
 
 # 2. Verify installation health, background daemon, and on-demand modules
 node tools/install-plugin.cjs --status
+
+> **ข้อควรระวัง:** ห้ามใช้ `npm run inject` เพียงอย่างเดียวในการติดตั้ง
 ```
 Then click the top-right **Prism Dock** icon (or press `Alt+Shift+P`) to open the right-hand control center (compatibility access is also available under **Settings → Appearance**).
 
@@ -161,7 +163,7 @@ Then click the top-right **Prism Dock** icon (or press `Alt+Shift+P`) to open th
 - **Verify `--status` output**: confirm `installed: true`, `daemonAlive: true`, `hasThoughtTranslator: true`, and `hasWallpaperChannel: true`. If `bareAntigravityRunning: true` (typical right after an in-app update relaunches without flags), close Antigravity and reopen it once via your configured Desktop or Start Menu shortcut (which automatically carries `--remote-debugging-port=0`).
 - **Thought Translator Troubleshooting Checklist**:
   1. **OFF by default**: Thought Translator ships disabled (`thoughtTranslate: "off"`, `0 B` injected). Open **Prism Dock → AI** (or compatibility **Settings → Appearance → Obsidian Prism**) and explicitly select **Machine Translation (zero-config)** or **AI Streaming** (and optionally toggle automatic session-title translation).
-  2. **No translation after enabling**: click the **1-Click Diagnose** button inside the Thought Translator card to inspect daemon bridge health, active mode/model configuration, OS proxy detection, and upstream connectivity — or re-run `node tools/install-plugin.cjs --status` to confirm `daemonAlive: true`.
+  2. **No translation after enabling**: click the **วินิจฉัยในคลิกเดียว (1-Click Diagnose)** button inside the Thought Translator card to inspect daemon bridge health, active mode/model configuration, OS proxy detection, and upstream connectivity — or re-run `node tools/install-plugin.cjs --status` to confirm `daemonAlive: true`.
   3. **UI reverted right after an Antigravity update**: accept the daemon/watcher's single non-repeating relaunch prompt, or simply restart Antigravity once via its configured shortcut.
 
 ---

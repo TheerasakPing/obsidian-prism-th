@@ -172,13 +172,13 @@ test('configureManagedDaemon disables host config gate, auto-update, self-restar
   assert.equal(stubApply.error, 'managed_by_agy_dock');
 });
 
-test('buildAgyDockZip packages complete v1.0.8 archive, strips standalone files & boots/stops cleanly', async () => {
+test('buildAgyDockZip packages complete v1.0.9 archive, strips standalone files & boots/stops cleanly', async () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-dock-zip-'));
   const fakeHome = path.join(tmpDir, 'fake-home');
   fs.mkdirSync(fakeHome, { recursive: true });
   try {
-    const res = buildAgyDockZip({ repoDir: ROOT_DIR, versionOverride: '1.0.8', outDir: tmpDir });
-    assert.equal(res.fileName, 'rmvdesi.obsidian-prism-v1.0.8.zip');
+    const res = buildAgyDockZip({ repoDir: ROOT_DIR, versionOverride: '1.0.9', outDir: tmpDir });
+    assert.equal(res.fileName, 'rmvdesi.obsidian-prism-v1.0.9.zip');
     assert.ok(fs.existsSync(res.outputPath));
     assert.equal(res.sha256.length, 64);
 
@@ -199,7 +199,7 @@ test('buildAgyDockZip packages complete v1.0.8 archive, strips standalone files 
     assert.ok(entries.has('sidecars/daemon/main.mjs'));
     assert.ok(entries.has('sidecars/daemon/update-service.mjs'));
 
-    // 确认 v1.0.8 全量核心运行期依赖（src/**, vendor/**, assets/**）零遗漏
+    // 确认 v1.0.9 全量核心运行期依赖（src/**, vendor/**, assets/**）零遗漏
     for (const requiredRel of [
       ...rootCdp.RUNTIME_PARTS,
       ...rootCdp.DEFERRED_ROOT_MODULES,
@@ -287,7 +287,7 @@ test('buildAgyDockZip packages complete v1.0.8 archive, strips standalone files 
           `for (const part of cdp.RUNTIME_PARTS) {` +
           `  if (!fs.existsSync(path.join(dir, ...part.split('/')))) throw new Error('missing runtime part: ' + part);` +
           `}` +
-          `for (const loc of ['auto', 'zh-CN', 'en', 'tr']) {` +
+          `for (const loc of ['auto', 'zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'tr', 'th-TH']) {` +
           `  const expr = cdp.buildInjectExpression({ ...cdp.DEFAULT_CONFIG, language: loc });` +
           `  const bytes = Buffer.byteLength(expr, 'utf8');` +
           `  if (bytes < 100000 || bytes >= 450000) throw new Error('invalid Ch1 budget for ' + loc + ': ' + bytes);` +

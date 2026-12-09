@@ -159,6 +159,7 @@ function normalizeChannelLocale9(raw, detectSystemUiLocale) {
   if (/^es(?:$|-)/.test(eff)) return 'es';
   if (/^fr(?:$|-)/.test(eff)) return 'fr';
   if (/^de(?:$|-)/.test(eff)) return 'de';
+  if (/^th(?:$|-)/.test(eff) || eff === 'thai') return 'th-TH';
   if (/^tr(?:$|-)/.test(eff) || eff === 'turkish' || eff === 'türkçe' || eff === 'turkce') return 'tr';
   return 'en';
 }
@@ -301,6 +302,13 @@ ${CHANNEL_MAIN_FRAME_HOST_GUARD}
         sigParts.push(`${name}:${getFileSig(filePath)}`);
       } else {
         sigParts.push(`${name}:none`);
+      }
+    }
+    if (is3d && resolvedLang === 'th-TH') {
+      const thaiBentoPath = path.join(baseDir, 'bento-i18n-th.js');
+      if (fs.existsSync(thaiBentoPath)) {
+        sigParts.push(`bento-i18n-th:${getFileSig(thaiBentoPath)}`);
+        presentModules.unshift({ name: 'bento-i18n-th.js', fullPath: thaiBentoPath, rel: 'vendor/periodic-picker/bento-i18n-th.js' });
       }
     }
     const sig = sigParts.join('|');

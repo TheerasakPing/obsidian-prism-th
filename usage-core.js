@@ -10,7 +10,7 @@
   const resolveLang = (l) => {
     if (l === true) return 'zh-CN';
     const lo = S(l || '').trim().toLowerCase();
-    return !lo ? 'en' : /^(?:yue|zh)(?:$|[-_])/.test(lo) ? (lo[0] === 'z' && /tw|hk|mo|hant/.test(lo) ? 'zh-TW' : 'zh-CN') : /^th(?:$|[-_])/.test(lo) || lo === 'thai' ? 'th-TH' : lo.match(/^(en|ja|ko|es|fr|de|tr)(?:$|[-_])/)?.[1] || 'th-TH';
+    return !lo ? 'en' : /^(?:yue|zh)(?:$|[-_])/.test(lo) ? (lo[0] === 'z' && /tw|hk|mo|hant/.test(lo) ? 'zh-TW' : 'zh-CN') : /^th(?:$|[-_])/.test(lo) || lo === 'thai' ? 'th-TH' : lo.match(/^(en|ja|ko|es|fr|de|tr)(?:$|[-_])/)?.[1] || 'en';
   };
   const pick8 = (arr, l) => { const i = L8.indexOf(resolveLang(l)); return arr[i >= 0 ? i : 2] ?? arr[2]; };
   const HOME_RANGES = 'all|0|全部,全部,All,全期間,전체,Todo,Tout,Alle,Tümü,ทั้งหมด;30d|30|30 天,30 天,30d,30日間,30일,30d,30j,30T,30 gün,30 วัน;7d|7|7 天,7 天,7d,7日間,7일,7d,7j,7T,7 gün,7 วัน'.split(';').map((s) => {

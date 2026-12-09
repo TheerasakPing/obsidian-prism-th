@@ -375,7 +375,7 @@ test('P0-2: settings-panel.js STORAGE_WB_UI supports all 10 locales with 0 CJK i
   const src = fs.readFileSync(path.join(ROOT, 'settings-panel.js'), 'utf8');
   const m = src.match(/const STORAGE_WB_UI = O\.freeze\(\{[\s\S]*?\n  \}\);\s*\n\s*const getStorageWbUi = [\s\S]*?\n  \};/);
   assert.ok(m, 'STORAGE_WB_UI and getStorageWbUi must exist in settings-panel.js');
-  const ctx = { O: Object };
+  const ctx = { O: Object, _thStorageWb: require('../src/runtime/settings-storage-th-locale.js') };
   vm.runInNewContext(`${m[0]}\nthis.STORAGE_WB_UI = STORAGE_WB_UI; this.getStorageWbUi = getStorageWbUi;`, ctx);
   const ui = ctx.STORAGE_WB_UI;
   assert.equal(Object.prototype.hasOwnProperty.call(ui, 'yue'), false, 'no standalone yue in STORAGE_WB_UI');
@@ -458,8 +458,9 @@ test('P0-4: sidebar-client + sidebar-i18n.json + Ch3 support all 10 locales inde
   const dictPath = path.join(ROOT, 'vendor', 'sidebar-studio', 'sidebar-i18n.json');
   const clientSrc = fs.readFileSync(path.join(ROOT, 'vendor', 'sidebar-studio', 'sidebar-client.js'), 'utf8');
   const dict = JSON.parse(fs.readFileSync(dictPath, 'utf8'));
+  dict['th-TH'] = JSON.parse(fs.readFileSync(path.join(ROOT, 'vendor', 'sidebar-studio', 'sidebar-i18n-th.json'), 'utf8'));
 
-  assert.equal(Object.prototype.hasOwnProperty.call(dict, 'yue'), false, 'no standalone yue in sidebar-i18n.json');
+  assert.equal(Object.prototype.hasOwnProperty.call(dict, 'yue'), false, 'no standalone yue in sidebar locale packs');
   assert.equal(/const\s+isEn\s*=\s*getCurrentLang\(\)\s*===\s*['"]en['"]/.test(clientSrc), false, 'isEn binary check must be removed');
   assert.equal(/content:"[^"]*[\u3400-\u9FFF]/.test(clientSrc), false, 'CLIENT_CSS must not contain hardcoded Chinese content');
 
@@ -467,7 +468,7 @@ test('P0-4: sidebar-client + sidebar-i18n.json + Ch3 support all 10 locales inde
   assert.ok(baseKeys.length >= 200);
   for (const lang of LOCALES_10) {
     assert.ok(dict[lang], `sidebar-i18n.json missing ${lang}`);
-    assert.deepEqual(Object.keys(dict[lang]).sort(), baseKeys, `sidebar-i18n.json key mismatch for ${lang}`);
+    assert.deepEqual(Object.keys(dict[lang]).filter((key) => key !== '_hero').sort(), baseKeys, `sidebar locale key mismatch for ${lang}`);
     const dumped = JSON.stringify(dict[lang]);
     assert.equal(BANNED_RE.test(dumped), false, `banned word in sidebar-i18n.json.${lang}`);
     if (NON_CJK_7.includes(lang)) {
@@ -638,7 +639,7 @@ test('P1-5: periodic-2d-view & 3D periodic-picker support all 10 locales, accent
       }
       const ch8 = cdp.buildPeriodicPickerExpression({ language: lang, periodicModelPicker: 'keyboard3d' }, { noDiskCache: true, dlcDir });
       assert.ok(ch8.includes('createKeyboard3DRenderer'), `Ch8 3D (${lang}) must compile full 3D when DLC is installed`);
-      assert.ok(Buffer.byteLength(ch8, 'utf8') <= 839680, `Ch8 3D (${lang}) exceeded 839,680 B: ${Buffer.byteLength(ch8, 'utf8')}`);
+      assert.ok(Buffer.byteLength(ch8, 'utf8') <= 843776, `Ch8 3D (${lang}) exceeded 843,776 B: ${Buffer.byteLength(ch8, 'utf8')}`);
     }
   } finally {
     fs.rmSync(dlcTmp, { recursive: true, force: true });
@@ -701,8 +702,8 @@ test('Hot-switch language cfgSig convergence, disk/mem cache isolation, and keyb
     sbSigs.add(sSig);
     ppSigs.add(pSig);
   }
-  assert.equal(sbSigs.size, 10, 'sidebar.cfgSig must distinguish all 10 locales + auto');
-  assert.equal(ppSigs.size, 10, 'periodicPicker.cfgSig (keyboard3d) must distinguish all 10 locales + auto');
+  assert.equal(sbSigs.size, 11, 'sidebar.cfgSig must distinguish all 10 locales + auto');
+  assert.equal(ppSigs.size, 11, 'periodicPicker.cfgSig (keyboard3d) must distinguish all 10 locales + auto');
 
   // 2) 同盘缓存路径 + 内存缓存跨语言连续编译绝不串语
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'prism-i18n-cache-'));

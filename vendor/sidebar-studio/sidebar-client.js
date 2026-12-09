@@ -493,15 +493,24 @@
     if (s.startsWith('es')) return 'es';
     if (s.startsWith('fr')) return 'fr';
     if (s.startsWith('de')) return 'de';
+    if (s.startsWith('th') || s === 'thai') return 'th-TH';
     if (s.startsWith('tr') || s === 'turkish' || s === 'türkçe') return 'tr';
     if (s.startsWith('en')) return 'en';
     return 'zh-CN';
   }
 
   function formatHero(lang, userName, seed) {
-    const pool = HERO_GREETINGS[normalizeLang(lang)] || HERO_GREETINGS['zh-CN'];
     const cleanUser = typeof userName === 'string' ? userName.trim().slice(0, 40) : '';
     const n = Math.abs(Math.trunc(Number(seed) || 0));
+    const extHero = W.__agPrismSidebarI18n && W.__agPrismSidebarI18n.h;
+    if (normalizeLang(lang) === 'th-TH' && extHero) {
+      const eyes = cleanUser ? extHero.withUser : extHero.anonymous;
+      const eyeTpl = eyes[n % eyes.length] || eyes[0];
+      const eyebrow = cleanUser ? eyeTpl.replace(/\{user\}/g, cleanUser) : eyeTpl;
+      const headline = extHero.headlines[Math.floor(n / eyes.length) % extHero.headlines.length] || extHero.headlines[0];
+      return { eyebrow, headline };
+    }
+    const pool = HERO_GREETINGS[normalizeLang(lang)] || HERO_GREETINGS['zh-CN'];
     const eyes = cleanUser ? pool.eyeUser : pool.eyeAnon;
     const eyeTpl = eyes[n % eyes.length] || eyes[0];
     const eyebrow = cleanUser ? eyeTpl.replace(/\{user\}/g, cleanUser) : eyeTpl;

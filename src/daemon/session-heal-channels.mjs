@@ -115,9 +115,12 @@ export function planChannelsForHeal(orch, entry, cfg, probe, now) {
           !skippedSameSig &&
           (!probe.hasHostI18n || !entry.hostI18nScriptId || hashMismatch || (probe.hostI18nMode && probe.hostI18nMode !== expectedMode))) ||
           (expectedMode === 'off' && uncheckedIsoCtxs.length > 0));
+      const intentionallyOff =
+        expectedMode === 'off' && probe.hostI18nMode === 'off' && entry.isolatedHostI18nPaused === true;
       const needsCleanup =
-        (!enabled && Boolean(probe.hasHostI18n || entry.hostI18nScriptId || entry.hostI18nMounted)) ||
-        (expectedMode !== 'off' && Boolean(entry.isolatedHostI18nPaused) && !enabled);
+        !intentionallyOff &&
+        ((!enabled && Boolean(probe.hasHostI18n || entry.hostI18nScriptId || entry.hostI18nMounted)) ||
+          (expectedMode !== 'off' && Boolean(entry.isolatedHostI18nPaused) && !enabled));
       hostI18nMeta = { expectedMode, skippedSameSig, hashMismatch, needsIsoSync };
       items.push({ spec, enabled, hasOnDisk: enabled, needsHeal, needsCleanup, hashMismatch, hostI18nMeta });
       continue;

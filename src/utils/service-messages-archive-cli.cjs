@@ -1,7 +1,10 @@
 // 离线归档 CLI 与批处理横幅 9 语消息词典（L0 纯 CJS，非 CJK 零汉字，cmd 横幅零重定向元字符）
 'use strict';
 
-const ARCHIVE_CLI_MESSAGES = Object.freeze({
+const { withThaiFallback } = require('./service-locale.cjs');
+const THAI_SERVICE_MESSAGES = require('./service-messages-th.cjs');
+
+const ARCHIVE_CLI_MESSAGES_BASE = Object.freeze({
   'zh-CN': {
     cmdQuitReminder: '请确认已完全关闭 Antigravity（等待 language_server.exe 退出）',
     cmdArchiveOldMainTitle: 'Obsidian Prism - 对话库安全归档工具（含超过 {days} 天旧主对话，保留最近 {keep} 条，只移动不删除）',
@@ -201,5 +204,7 @@ const ARCHIVE_CLI_MESSAGES = Object.freeze({
     cliRestoreDone: '[TAMAM] {batchName} grubu kayıpsız geri yüklendi: {restored} geri yüklendi ({skipped} çakışma nedeniyle atlandı).',
   },
 });
+
+const ARCHIVE_CLI_MESSAGES = withThaiFallback(ARCHIVE_CLI_MESSAGES_BASE, THAI_SERVICE_MESSAGES.archiveCli);
 
 module.exports = { ARCHIVE_CLI_MESSAGES };

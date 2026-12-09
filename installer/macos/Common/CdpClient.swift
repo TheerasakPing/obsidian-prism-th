@@ -1261,11 +1261,11 @@ enum CdpHelper {
         guard pid > 0 else { return true }
         if !pluginDir.isEmpty {
             let pFile = (pluginDir as NSString).appendingPathComponent(".relaunch-prompt-state.json")
-            if stateFileMatchesHost(filePath: pFile, hostPid: pid, startTimeMs: startTimeMs) { return true }
+            if CdpHelper.stateFileMatchesHost(filePath: pFile, hostPid: pid, startTimeMs: startTimeMs) { return true }
         }
         if !installDir.isEmpty {
             let iFile = (installDir as NSString).appendingPathComponent(".relaunch-prompt-state.json")
-            if stateFileMatchesHost(filePath: iFile, hostPid: pid, startTimeMs: startTimeMs) { return true }
+            if CdpHelper.stateFileMatchesHost(filePath: iFile, hostPid: pid, startTimeMs: startTimeMs) { return true }
         }
         return false
     }
@@ -1482,7 +1482,7 @@ enum CdpHelper {
         let appBaseName = (normalizedAppPath as NSString).lastPathComponent
 
         // Prefer native terminate(); fallback to AppleScript/SIGTERM.
-        var quitSent = requestNativeGracefulQuit(pid: host.pid)
+        var quitSent = CdpHelper.requestNativeGracefulQuit(pid: host.pid)
         if !quitSent {
             let quitScript: String
             if normalizedAppPath == "/Applications/Antigravity.app" ||

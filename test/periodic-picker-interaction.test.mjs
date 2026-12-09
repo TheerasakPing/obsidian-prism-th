@@ -723,7 +723,7 @@ test('2D Periodic Table frosted glass compositor ::before, zero-reflow transitio
   const bytes2d = Buffer.byteLength(ch8_2d, 'utf8');
   const bytes3d = Buffer.byteLength(ch8_3d, 'utf8');
   assert.ok(bytes2d > 10000 && bytes2d < 260 * 1024, `Ch8 2D payload out of bounds: ${bytes2d} B`);
-  assert.ok(bytes3d > 100000 && bytes3d <= 839680 && bytes3d < 836000, `Ch8 3D payload exceeds budget: ${bytes3d} B`);
+  assert.ok(bytes3d > 100000 && bytes3d <= 843776 && bytes3d < 843776, `Ch8 3D payload exceeds budget: ${bytes3d} B`);
 });
 
 test('3D periodic picker post-hold click suppression is strictly scoped to triggerBtn and never swallows unrelated document clicks', () => {

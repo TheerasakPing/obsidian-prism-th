@@ -1,16 +1,14 @@
 test('Periodic Picker has a complete Thai locale pack', () => {
-  const source = fs.readFileSync(PERIODIC_PICKER_FILE, 'utf8');
-  const i18nStart = source.indexOf('var PP_I18N = {');
-  const i18nEnd = source.indexOf('function getPpI18nPack', i18nStart);
-  assert.ok(i18nStart >= 0 && i18nEnd > i18nStart, 'PP_I18N locale table must exist');
-  const table = source.slice(i18nStart, i18nEnd);
-  const readPack = (name) => {
-    const match = table.match(new RegExp(`(?:'?${name}'?)\\s*:\\s*\\{([\\s\\S]*?)\\n\\s*\\},`));
-    assert.ok(match, `Periodic Picker must define the ${name} locale pack`);
-    return [...match[1].matchAll(/^\s*([A-Za-z][A-Za-z0-9_]*)\s*:/gm)].map((item) => item[1]).sort();
-  };
-  assert.deepEqual(readPack('th-TH'), readPack('en'), 'Thai pack must define every English pack key');
-  assert.ok(table.includes("pickerAria: 'ตัวเลือกโมเดล 3 มิติแบบตารางธาตุ'"));
+  const i18n = require('../vendor/periodic-picker/periodic-i18n-9loc.js');
+  const thai = i18n.getPack('th-TH');
+  const english = i18n.getPack('en');
+  assert.ok(thai, 'Thai Periodic Picker locale must be registered in the standalone locale module');
+  assert.deepEqual(Object.keys(thai).sort(), Object.keys(english).sort());
+  for (const section of ['groups', 'eff', 'elTag', 'elLore', 'elScenes', 'auxTag', 'auxScenes']) {
+    assert.deepEqual(Object.keys(thai[section]).sort(), Object.keys(english[section]).sort(), `Thai ${section} keys must match English`);
+  }
+  assert.match(thai.groups.nonmetal, /อโลหะ/);
+  assert.match(thai.eff.high, /สูง/);
 });
 
 import test from 'node:test';
@@ -40,6 +38,7 @@ const PERIODIC_MODULE_ORDER = [
   'periodic-picker.js',
 ];
 const ALL_PERIODIC_FILES = PERIODIC_MODULE_ORDER.map((name) => path.join(PERIODIC_PICKER_DIR, name));
+const PERIODIC_LOCALE_FILES = [path.join(PERIODIC_PICKER_DIR, 'bento-i18n-th.js')];
 const GRAIN_ASSETS_FILE = path.join(PERIODIC_PICKER_DIR, 'pbr-grain-assets.js');
 const AUDIO_FX_FILE = path.join(PERIODIC_PICKER_DIR, 'audio-fx.js');
 const MODEL_CATALOG_FILE = path.join(PERIODIC_PICKER_DIR, 'model-catalog.js');
@@ -1338,7 +1337,7 @@ test('Security static audit (8 vendor files: 0 innerHTML, 0 setPrefValue, 0 loca
   const c2paTextPattern = /(?:c2pa|jumbf|content.?credentials)/i;
 
   assert.deepEqual(cdp.PERIODIC_PICKER_MODULE_FILES, PERIODIC_MODULE_ORDER);
-  for (const filePath of ALL_PERIODIC_FILES) {
+  for (const filePath of [...ALL_PERIODIC_FILES, ...PERIODIC_LOCALE_FILES]) {
     const src = fs.readFileSync(filePath, 'utf8');
     const name = path.basename(filePath);
     assert.equal(src.includes('\r'), false, `${name} must use pure LF (\\n)`);
@@ -8399,7 +8398,7 @@ test('Click-path perf: unrelated doc clicks debounce mini-keycap sync via schedu
   inst.destroy();
 });
 
-test('Phase 2 tri-state config compatibility, Ch8 conditional 2D/3D bundling, hot-switch cleanup, and 9-locale settings UI', async () => {
+test('Phase 2 tri-state config compatibility, Ch8 conditional 2D/3D bundling, hot-switch cleanup, and 10-locale settings UI', async () => {
   // 1) Single-key tri-state config & legacy alias compatibility (on/true/2d/lowpower -> standard, 3d -> keyboard3d, false/off -> off)
   assert.equal(cdp.DEFAULT_CONFIG.periodicModelPicker, 'standard');
   assert.deepEqual(cdp.VALIDATORS.periodicModelPicker, ['standard', 'keyboard3d', 'off']);
@@ -8445,7 +8444,7 @@ test('Phase 2 tri-state config compatibility, Ch8 conditional 2D/3D bundling, ho
   assert.equal(ch8Spec.cfgSig({ periodicModelPicker: 'on' }), 'standard');
   assert.equal(ch8Spec.cfgSig({ periodicModelPicker: 'keyboard3d' }), 'keyboard3d');
 
-  // 2) Conditional bundling: standard (5 lightweight 2D modules, 0 WebGL2/3D source) vs keyboard3d (full 9 modules <= 839,680 B) vs off ('')
+  // 2) Conditional bundling: standard (5 lightweight 2D modules, 0 WebGL2/3D source) vs keyboard3d (full 9 modules <= 843,776 B) vs off ('')
   assert.equal(cdp.buildPeriodicPickerExpression({ ...cdp.DEFAULT_CONFIG, periodicModelPicker: 'off' }, { noDiskCache: true }), '');
   assert.equal(cdp.buildPeriodicPickerStubExpression({ ...cdp.DEFAULT_CONFIG, periodicModelPicker: 'off' }, { noDiskCache: true }), '');
 
@@ -8469,7 +8468,7 @@ test('Phase 2 tri-state config compatibility, Ch8 conditional 2D/3D bundling, ho
     const bytes2d = Buffer.byteLength(expr2d, 'utf8');
     const bytes3d = Buffer.byteLength(expr3d, 'utf8');
     assert.ok(bytes2d > 10000 && bytes2d < 260 * 1024, `Standard 2D Ch8 bundle should stay lightweight (<260 KiB, got ${bytes2d} B)`);
-    assert.ok(bytes3d > bytes2d * 3 && bytes3d <= 839680, `Keyboard 3D Ch8 bundle must stay full 3D and <= 839,680 B (got ${bytes3d} B)`);
+    assert.ok(bytes3d > bytes2d * 3 && bytes3d <= 843776, `Keyboard 3D Ch8 bundle must stay full 3D and <= 843,776 B (got ${bytes3d} B)`);
 
     // Standard 2D bundle must include 2D modules + orch-live-badge and contain ZERO 3D/WebGL2/Audio/Bento/Grain implementation source
     assert.equal(expr2d.includes('__agPeriodicModelCatalog'), true);
@@ -8593,7 +8592,7 @@ test('Phase 2 tri-state config compatibility, Ch8 conditional 2D/3D bundling, ho
     };
     await runBroadcastConfigRefresh(fakeOrch);
     assert.equal(entry.periodicPickerFullDelivered, false, 'Mode switch must reset periodicPickerFullDelivered=false for next on-demand full load');
-    assert.equal(entry.lastPeriodicPickerSig, `keyboard3d:${stubHash}`);
+    assert.equal(entry.lastPeriodicPickerSig, `keyboard3d:th-TH:${stubHash}`);
     assert.ok(
       evalLog.some((e) => e.includes('__agPeriodic2dPicker') && e.includes('__prismPickerMode')),
       'Mode switch must evaluate PERIODIC_PICKER_REMOVE_EXPRESSION before remounting stub'
@@ -8602,10 +8601,10 @@ test('Phase 2 tri-state config compatibility, Ch8 conditional 2D/3D bundling, ho
     fs.rmSync(dlcTmp, { recursive: true, force: true });
   }
 
-  // 5) 9-locale i18n completeness (0 CJK in non-CJK locales) & 3-segment settings UI control
+  // 5) 10-locale i18n completeness (0 CJK in non-CJK locales) & 3-segment settings UI control
   const i18nExt = require(path.join(ROOT_DIR, 'src', 'runtime', 'i18n-ext-beta4.js'));
-  const CANONICAL_9 = ['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'tr'];
-  const NON_CJK = new Set(['en', 'ko', 'es', 'fr', 'de', 'tr']);
+  const CANONICAL_9 = ['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'tr', 'th-TH'];
+  const NON_CJK = new Set(['en', 'ko', 'es', 'fr', 'de', 'tr', 'th-TH']);
   const CJK_RE = /[\u3400-\u9FFF\uF900-\uFAFF]/;
   for (const loc of CANONICAL_9) {
     const s = i18nExt.getStrings(loc);

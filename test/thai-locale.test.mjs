@@ -31,14 +31,14 @@ test('Thai locale has complete table shape, translated UI coverage, and Thai dyn
   assert.equal(Object.keys(locales.UI_TABLE).length, 345);
   let translatedThaiKeys = 0;
   for (const [key, row] of Object.entries(locales.UI_TABLE)) {
-    assert.equal(row.length, 9, `${key} should have 9 locale slots`);
-    assert.ok(row[8].trim(), `${key} Thai/fallback slot must not be empty`);
+    assert.equal(row.length, 10, `${key} should have 9 locale slots`);
+    assert.ok(row[9].trim(), `${key} Thai/fallback slot must not be empty`);
     assert.deepEqual(
-      extractPlaceholders(row[8]),
+      extractPlaceholders(row[9]),
       extractPlaceholders(row[2]),
       `${key} Thai translation must preserve every interpolation placeholder`
     );
-    if (row[8] !== row[2]) translatedThaiKeys++;
+    if (row[9] !== row[2]) translatedThaiKeys++;
   }
   assert.equal(translatedThaiKeys, 345, 'Every Prism UI key must have a Thai-localized value');
   const ui = locales.getUiStrings('th-TH');
@@ -70,7 +70,7 @@ test('Thai locale has complete table shape, translated UI coverage, and Thai dyn
 test('Thai locale updates the mascot stage canvas accessible label', () => {
   const source = fs.readFileSync(new URL('../settings-panel.js', import.meta.url), 'utf8');
   assert.ok(source.includes("sa(cv, 'aria-label', (uiText(getLang()) || {}).mascotStageTitle || 'Mascot Casting Stage')"));
-  assert.ok(source.includes("sa(canvas, 'aria-label', u.mascotStageTitle || 'Mascot Casting Stage')"));
+  assert.ok(source.includes("sa(cv, 'aria-label', (uiText(getLang()) || {}).mascotStageTitle || 'Mascot Casting Stage')"));
 });
 
 test('Thai locale is accepted by settings schema and CDP validators', () => {
@@ -118,7 +118,8 @@ test('Thai locale reaches independent vendor surfaces', async () => {
   const omniServer = fs.readFileSync(path.join(root, 'vendor/omni-viewer/omni-server.mjs'), 'utf8');
   const effortSlider = fs.readFileSync(path.join(root, 'vendor/effort-slider/upstream-client.js'), 'utf8');
   const hostEnhancer = fs.readFileSync(path.join(root, 'host-workbench-enhancer.js'), 'utf8');
-  assert.match(omniClient, /'th-TH': 8/);
+  const omniClientApi = require('../vendor/omni-viewer/omni-client.js');
+  assert.equal(omniClientApi.normalizeLangCode('th-TH'), 'th-TH');
   assert.match(omniServer, /'th-TH'/);
   assert.match(effortSlider, /\"th-TH\"/);
   assert.match(hostEnhancer, /'th-TH'/);

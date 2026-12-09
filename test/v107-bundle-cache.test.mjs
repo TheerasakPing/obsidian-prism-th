@@ -461,9 +461,8 @@ test('v107 A2-7: default buildInjectExpression never pollutes repo, and PrismDae
     assert.equal(repoDaemon.resolveBundleCachePath(), null, 'PrismDaemon on git repo in test runtime must not pollute repo or home');
 
     const fakeWorktree = path.join(tmpRoot, 'fake-worktree');
-    fs.mkdirSync(fakeWorktree, { recursive: true });
+    await installTool.installPlugin({ sourceDir: ROOT, targetDir: fakeWorktree, startDaemon: false, syncShortcuts: false });
     fs.writeFileSync(path.join(fakeWorktree, '.git'), 'gitdir: /tmp/fake\n', 'utf8');
-    fs.copyFileSync(CDP_PATH, path.join(fakeWorktree, 'cdp.js'));
     const wtDaemon = new PrismDaemon({ rootDir: fakeWorktree, silent: true, enableAutoUpdateTimer: false });
     assert.equal(wtDaemon.resolveBundleCachePath(), null, 'PrismDaemon must recognize git worktree .git file');
 
@@ -516,13 +515,13 @@ test('v107 A2-7: default buildInjectExpression never pollutes repo, and PrismDae
   }
 });
 
-test('v107 A2-8: single-pass PrismDaemon.rebuildBundle cold hit parses .bundle-cache.json once across all 8 sub-channels and detects same-length same-mtime disk tampering', async () => {
+test('v107 A2-8: single-pass PrismDaemon.rebuildBundle cold hit parses .bundle-cache.json once across all enabled channels and detects same-length same-mtime disk tampering', async () => {
   const snap = await createIsolatedPluginSnapshot('prism-v107-cache-root-');
   const cachePath = path.join(snap.pluginDir, '.bundle-cache.json');
   const origReadFileSync = fs.readFileSync;
   const origJsonParse = JSON.parse;
   try {
-    // 1) Enable all 8 precompiled sub-channels (Channels 2-8 + 10 mascot) and cold-compile into .bundle-cache.json via PrismDaemon.rebuildBundle()
+    // 1) Enable the precompiled sub-channels and cold-compile into .bundle-cache.json via PrismDaemon.rebuildBundle()
     const cdpSeed = loadFreshCdp(snap.cdpPath);
     cdpSeed.writeConfig({
       ...cdpSeed.DEFAULT_CONFIG,
@@ -597,7 +596,9 @@ test('v107 A2-8: single-pass PrismDaemon.rebuildBundle cold hit parses .bundle-c
 
     const hitStats = dHit.cdp.getBundleCacheStats();
     assert.equal(hitStats.diskHits, 1);
-    assert.equal(hitStats.channelDiskHits, 9);
+    const enabledChannelCount = Object.values(hitStats.channelHitsByName).filter((count) => count > 0).length;
+    assert.equal(hitStats.channelDiskHits, enabledChannelCount, 'Every enabled channel must hit the disk cache on the warm rebuild');
+    assert.ok(hitStats.channelDiskHits >= 9);
     assert.equal(hitStats.channelHitsByName.wallpaper, 1);
     assert.equal(hitStats.channelHitsByName.periodicPicker, 1);
     assert.equal(hitStats.channelHitsByName.mascot, 1);

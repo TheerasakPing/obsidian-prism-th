@@ -625,7 +625,8 @@ test('OmniServer /sandbox/ enforces strict opaque-origin CSP on .html/.htm and /
   for (const lang of ['zh-CN', 'zh-TW', 'yue', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'th-TH']) {
     const res = await httpGetRaw(`${info.baseUrl}/viewer?token=${info.token}&kind=mermaid&lang=${encodeURIComponent(lang)}`);
     assert.equal(res.statusCode, 200);
-    assert.ok(res.text.includes(`<html lang="${lang}"`), `/viewer must preserve lang="${lang}"`);
+    const expectedLang = lang === 'yue' ? 'zh-CN' : lang;
+    assert.ok(res.text.includes(`<html lang="${expectedLang}"`), `/viewer must normalize lang="${lang}" to "${expectedLang}"`);
   }
   const fallbackRes = await httpGetRaw(`${info.baseUrl}/viewer?token=${info.token}&kind=mermaid&lang=xx-INVALID`);
   assert.equal(fallbackRes.statusCode, 200);

@@ -1,0 +1,802 @@
+{
+  "sourceLocale": "en",
+  "targetLocale": "th-TH",
+  "method": "manual-draft-with-English-fallback",
+  "totalKeys": 234,
+  "translatedKeys": 102,
+  "needsHumanReview": 132,
+  "items": [
+    {
+      "key": "sysZeroTools",
+      "source": "Pure text zero-tool chat mode is active; do not invoke any external tools, plugins, or local commands.",
+      "current": "Pure text zero-tool chat mode is active; do not invoke any external tools, plugins, or local commands.",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "sysAllowWeb",
+      "source": "Web search and page reading are available on demand",
+      "current": "Web search and page reading are available on demand",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "sysAllowImg",
+      "source": "Image generation and understanding user-provided images/attachments are enabled",
+      "current": "Image generation and understanding user-provided images/attachments are enabled",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "sysAllowFiles",
+      "source": "Read, edit, and organize documents inside the bound controlled workspace folder",
+      "current": "Read, edit, and organize documents inside the bound controlled workspace folder",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "sysAllowSchedule",
+      "source": "Can create scheduled reminders or recurring tasks (schedule)",
+      "current": "Can create scheduled reminders or recurring tasks (schedule)",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "sysAllowMcp",
+      "source": "{0} user-allowlisted MCP server(s) enabled",
+      "current": "{0} user-allowlisted MCP server(s) enabled",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "sysAllowPlugins",
+      "source": "{0} user-allowlisted extension plugin(s) enabled",
+      "current": "{0} user-allowlisted extension plugin(s) enabled",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "sysNoTools",
+      "source": "No external tools enabled; answer directly via conversation",
+      "current": "No external tools enabled; answer directly via conversation",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "sysPureId",
+      "source": "You are a general-purpose daily chat assistant focused on clear conversation, knowledge Q&A, writing polish, synthesis, and brainstorming. You run in an isolated chat mode rather than a local coding workspace; do not claim local repository access or terminal execution unless explicitly enabled for this session.",
+      "current": "You are a general-purpose daily chat assistant focused on clear conversation, knowledge Q&A, writing polish, synthesis, and brainstorming. You run in an isolated chat mode rather than a local coding workspace; do not claim local repository access or terminal execution unless explicitly enabled for this session.",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "sysSparkId",
+      "source": "You are the Spark files and tasks assistant, helping organize documents, synthesize notes, and plan reminders within a single user-selected folder. Stay strictly inside the bound workspace folder, never inspect sensitive files outside it, and never run system commands automatically.",
+      "current": "You are the Spark files and tasks assistant, helping organize documents, synthesize notes, and plan reminders within a single user-selected folder. Stay strictly inside the bound workspace folder, never inspect sensitive files outside it, and never run system commands automatically.",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "sysCapTpl",
+      "source": "Available session capabilities: {0}.",
+      "current": "Available session capabilities: {0}.",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "sysPureCapEnd",
+      "source": "Answer directly, clearly, and honestly without fabricating disabled tools.",
+      "current": "Answer directly, clearly, and honestly without fabricating disabled tools.",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "sysSparkSandbox",
+      "source": "Safety confirmation is active; ask for user approval before high-risk actions.",
+      "current": "Safety confirmation is active; ask for user approval before high-risk actions.",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "sysJoinSep",
+      "source": "; ",
+      "current": "; ",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "attPrefix",
+      "source": "[Attachment: {0}]",
+      "current": "[Attachment: {0}]",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "attDefaultPrompt",
+      "source": "Please analyze the attached image or file content.",
+      "current": "Please analyze the attached image or file content.",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "importPromptTpl",
+      "source": "Please process {0} in the workspace folder:",
+      "current": "Please process {0} in the workspace folder:",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "dropPromptTpl",
+      "source": "Please process the newly added {0}:",
+      "current": "Please process the newly added {0}:",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "fileRefPromptTpl",
+      "source": "Please review and process @{0}:",
+      "current": "Please review and process @{0}:",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "bgTaskTitle",
+      "source": "{0} background tasks ({1})",
+      "current": "{0} background tasks ({1})",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "batchArchDone",
+      "source": "Archived {0} chats",
+      "current": "Archived {0} chats",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "batchArchSkip",
+      "source": "Archived {0} chats ({1} running or protected skipped)",
+      "current": "Archived {0} chats ({1} running or protected skipped)",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "batchMoveDone",
+      "source": "Moved {0} chats",
+      "current": "Moved {0} chats",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "batchMoveSkip",
+      "source": "Moved {0} chats ({1} running or protected skipped)",
+      "current": "Moved {0} chats ({1} running or protected skipped)",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "movedToFolder",
+      "source": "Moved to folder \"{0}\"",
+      "current": "Moved to folder \"{0}\"",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "folderActions",
+      "source": "Folder actions",
+      "current": "Folder actions",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "wsActions",
+      "source": "Workspace actions",
+      "current": "Workspace actions",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "moveToPure",
+      "source": "Move to Pure root",
+      "current": "Move to Pure root",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "moveToFolder",
+      "source": "Move to: {0}",
+      "current": "Move to: {0}",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "renameFolder",
+      "source": "Rename folder",
+      "current": "Rename folder",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "renameFolderPh",
+      "source": "Enter new folder name…",
+      "current": "Enter new folder name…",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "deleteFolderMenu",
+      "source": "Delete folder…",
+      "current": "Delete folder…",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "renameWs",
+      "source": "Rename workspace",
+      "current": "Rename workspace",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "renameWsTitle",
+      "source": "Rename workspace label",
+      "current": "Rename workspace label",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "renameWsPh",
+      "source": "Enter workspace display name…",
+      "current": "Enter workspace display name…",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "previewImportFiles",
+      "source": "Preview / Import folder files…",
+      "current": "Preview / Import folder files…",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "openInFolder",
+      "source": "Reveal in folder",
+      "current": "Reveal in folder",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "delUnlinkWsMenu",
+      "source": "Delete / Unlink workspace…",
+      "current": "Delete / Unlink workspace…",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "exportEmpty",
+      "source": "No Markdown content available to export",
+      "current": "No Markdown content available to export",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "exportOk",
+      "source": "Exported Markdown and copied to clipboard",
+      "current": "Exported Markdown and copied to clipboard",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "exportFail",
+      "source": "Failed to export Markdown",
+      "current": "Failed to export Markdown",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "renamePhDef",
+      "source": "Enter new name…",
+      "current": "Enter new name…",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "delChatTitle",
+      "source": "Delete chat permanently?",
+      "current": "Delete chat permanently?",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "delChatBody",
+      "source": "Permanently delete \"{0}\"? This cannot be undone. Consider archiving if you only want to tuck it away.",
+      "current": "Permanently delete \"{0}\"? This cannot be undone. Consider archiving if you only want to tuck it away.",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "switchToArchive",
+      "source": "Archive instead (restorable)",
+      "current": "Archive instead (restorable)",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "delChatConfirm",
+      "source": "Delete permanently",
+      "current": "Delete permanently",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "delChatToast",
+      "source": "Chat permanently deleted",
+      "current": "Chat permanently deleted",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "delFolderToastDel",
+      "source": "Deleted folder and {0} chats",
+      "current": "Deleted folder and {0} chats",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "delFolderToastArch",
+      "source": "Archived {0} chats and deleted folder",
+      "current": "Archived {0} chats and deleted folder",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "delFolderToast",
+      "source": "Folder deleted",
+      "current": "Folder deleted",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "delFolderTitle",
+      "source": "Delete folder \"{0}\"",
+      "current": "Delete folder \"{0}\"",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "delFolderEmpty",
+      "source": "This folder is empty. Delete it?",
+      "current": "This folder is empty. Delete it?",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "delFolderBtn",
+      "source": "Delete folder",
+      "current": "Delete folder",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "delFolderHas",
+      "source": "This folder contains {0} chats. Choose what to do with them:",
+      "current": "This folder contains {0} chats. Choose what to do with them:",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "delFolderOnly",
+      "source": "Delete folder only (move {0} chats to Pure)",
+      "current": "Delete folder only (move {0} chats to Pure)",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "delFolderArchAll",
+      "source": "Archive all {0} chats & delete folder",
+      "current": "Archive all {0} chats & delete folder",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "delFolderDelAll",
+      "source": "Permanently delete all {0} chats & folder",
+      "current": "Permanently delete all {0} chats & folder",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "delWsToastDel",
+      "source": "Removed workspace and permanently deleted {0} chats",
+      "current": "Removed workspace and permanently deleted {0} chats",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "delWsToastArch",
+      "source": "Archived {0} chats and removed workspace",
+      "current": "Archived {0} chats and removed workspace",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "delWsToast",
+      "source": "Spark workspace removed",
+      "current": "Spark workspace removed",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "delWsTitle",
+      "source": "Remove Spark workspace \"{0}\"",
+      "current": "Remove Spark workspace \"{0}\"",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "delWsEmpty",
+      "source": "This workspace has no chats. Remove it from Spark?",
+      "current": "This workspace has no chats. Remove it from Spark?",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "delWsNoteEmpty",
+      "source": "Safety note: Only unlinks the workspace binding. Original files on disk are never deleted.",
+      "current": "Safety note: Only unlinks the workspace binding. Original files on disk are never deleted.",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "delWsHas",
+      "source": "This workspace contains {0} chats. Choose what to do with them:",
+      "current": "This workspace contains {0} chats. Choose what to do with them:",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "delWsNoteHas",
+      "source": "Safety note: All options affect chat records and bindings only. Files on your local disk are never deleted.",
+      "current": "Safety note: All options affect chat records and bindings only. Files on your local disk are never deleted.",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "delWsUnbind",
+      "source": "Unlink workspace (move {0} chats to Pure)",
+      "current": "Unlink workspace (move {0} chats to Pure)",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "delWsArchAll",
+      "source": "Archive all {0} chats & remove workspace",
+      "current": "Archive all {0} chats & remove workspace",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "delWsDelAll",
+      "source": "Permanently delete all {0} chats & remove workspace",
+      "current": "Permanently delete all {0} chats & remove workspace",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "dirFilesTitle",
+      "source": "Preview or import files in the workspace folder",
+      "current": "Preview or import files in the workspace folder",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "sharedProtected",
+      "source": "Shared · Protected",
+      "current": "Shared · Protected",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "fenceSharedNote",
+      "source": "Shared folder protected: This folder is shared with your coding project and uses safe compatibility isolation.",
+      "current": "Shared folder protected: This folder is shared with your coding project and uses safe compatibility isolation.",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "fenceSparkNote",
+      "source": "Spark safety guard: Operates only inside the selected workspace folder and asks confirmation before risky actions.",
+      "current": "Spark safety guard: Operates only inside the selected workspace folder and asks confirmation before risky actions.",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "manageSparkCap",
+      "source": "Manage Spark capabilities & extensions…",
+      "current": "Manage Spark capabilities & extensions…",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "attMaxToast",
+      "source": "Up to 6 files or screenshots per message",
+      "current": "Up to 6 files or screenshots per message",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "attTooLarge10",
+      "source": "\"{0}\" exceeds 10 MB and was skipped",
+      "current": "\"{0}\" exceeds 10 MB and was skipped",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "attTooLarge8",
+      "source": "\"{0}\" exceeds the 8 MB limit and was skipped",
+      "current": "\"{0}\" exceeds the 8 MB limit and was skipped",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "importedToast",
+      "source": "Imported {0} file(s) to \"{1}\": {2}",
+      "current": "Imported {0} file(s) to \"{1}\": {2}",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "pickSparkFirst",
+      "source": "Please select a Spark workspace folder first",
+      "current": "Please select a Spark workspace folder first",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "workFolderHdr",
+      "source": "Workspace · {0}",
+      "current": "Workspace · {0}",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "loadingFiles",
+      "source": "Reading folder files…",
+      "current": "Reading folder files…",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "importLocalToDir",
+      "source": "Import local files into this folder…",
+      "current": "Import local files into this folder…",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "openInSysFolder",
+      "source": "Open in system folder",
+      "current": "Open in system folder",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "cannotReadDir",
+      "source": "Unable to read folder contents",
+      "current": "Unable to read folder contents",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "emptyDirHint",
+      "source": "Folder is empty. Drag files onto the input box to import.",
+      "current": "Folder is empty. Drag files onto the input box to import.",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "copiedFileRef",
+      "source": "Copied file reference @{0}",
+      "current": "Copied file reference @{0}",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "attachMediaMenu",
+      "source": "Attach image / file (sent with first message)",
+      "current": "Attach image / file (sent with first message)",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "importSparkMenu",
+      "source": "Import local files to current Spark folder…",
+      "current": "Import local files to current Spark folder…",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "chatCapExtMenu",
+      "source": "Chat capabilities & extensions…",
+      "current": "Chat capabilities & extensions…",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "plusBtnTitle",
+      "source": "Attach files & options",
+      "current": "Attach files & options",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "phAskShort",
+      "source": "Ask anything…",
+      "current": "Ask anything…",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "phAskHome",
+      "source": "Ask anything, or organize an idea…",
+      "current": "Ask anything, or organize an idea…",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "phSpark",
+      "source": "Give me a task to handle…",
+      "current": "Give me a task to handle…",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "dismissChipsTitle",
+      "source": "Hide starter chips (re-enable in Capabilities & Extensions)",
+      "current": "Hide starter chips (re-enable in Capabilities & Extensions)",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "sumZeroTools",
+      "source": "Pure text (0 tools)",
+      "current": "Pure text (0 tools)",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "sumFiles",
+      "source": "Scoped files",
+      "current": "Scoped files",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "sumSchedule",
+      "source": "Schedule",
+      "current": "Schedule",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "sumWeb",
+      "source": "Web search",
+      "current": "Web search",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "sumImg",
+      "source": "Image/files",
+      "current": "Image/files",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "sumPlugins",
+      "source": "{0} plugin(s)",
+      "current": "{0} plugin(s)",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "sumMcps",
+      "source": "{0} MCP(s)",
+      "current": "{0} MCP(s)",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "sumNoExt",
+      "source": "No external tools",
+      "current": "No external tools",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "sumRules",
+      "source": "User preferences",
+      "current": "User preferences",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "sumSparkLbl",
+      "source": "Spark Workspace",
+      "current": "Spark Workspace",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "sumPureLbl",
+      "source": "Pure Chat",
+      "current": "Pure Chat",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "sumTpl",
+      "source": "{0} · {1} (Click to manage)",
+      "current": "{0} · {1} (Click to manage)",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "pureTextBadge",
+      "source": "Pure · Text only",
+      "current": "Pure · Text only",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "sysCustomHdr",
+      "source": "Persona and tone within the limits below:",
+      "current": "Persona and tone within the limits below:",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "polWebDescPure",
+      "source": "Search the web on demand and read web pages",
+      "current": "Search the web on demand and read web pages",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "polWebDescSpark",
+      "source": "Look up facts, verify live pages, and summarize findings",
+      "current": "Look up facts, verify live pages, and summarize findings",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "polImgDescPure",
+      "source": "Generate images and analyze uploaded images or files",
+      "current": "Generate images and analyze uploaded images or files",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "polImgDescSpark",
+      "source": "Generate images and parse uploaded docs, sheets, and screenshots",
+      "current": "Generate images and parse uploaded docs, sheets, and screenshots",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "polRulesDescPure",
+      "source": "Keep your preferred writing style while staying in clean chat mode",
+      "current": "Keep your preferred writing style while staying in clean chat mode",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "polRulesDescSpark",
+      "source": "Keep your communication preferences while isolating dev extensions",
+      "current": "Keep your communication preferences while isolating dev extensions",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "polZeroDesc",
+      "source": "Disable all external tools and extensions for pure text Q&A",
+      "current": "Disable all external tools and extensions for pure text Q&A",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "polFileDesc",
+      "source": "Organize, edit, and archive documents inside the selected Spark folder",
+      "current": "Organize, edit, and archive documents inside the selected Spark folder",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "polSchedDesc",
+      "source": "Create reminders, recurring schedules, and timed to-dos",
+      "current": "Create reminders, recurring schedules, and timed to-dos",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "polSandDesc",
+      "source": "Confine work to the selected folder and confirm risky actions (recommended)",
+      "current": "Confine work to the selected folder and confirm risky actions (recommended)",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "polPluginsLoading",
+      "source": "Loading installed plugins…",
+      "current": "Loading installed plugins…",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "tagBuiltin",
+      "source": "Built-in",
+      "current": "Built-in",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "tagDisabled",
+      "source": "Disabled",
+      "current": "Disabled",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "tagRules",
+      "source": "Rules",
+      "current": "Rules",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "tagSkills",
+      "source": "Skills",
+      "current": "Skills",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "tagHasTools",
+      "source": "Tools",
+      "current": "Tools",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "tagHooksBlocked",
+      "source": "Auto-hooks blocked",
+      "current": "Auto-hooks blocked",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "polMcpLoading",
+      "source": "Loading external tool servers…",
+      "current": "Loading external tool servers…",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "mcpToolCnt",
+      "source": "{0} tools",
+      "current": "{0} tools",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "mcpReadyDesc",
+      "source": "Ready · Enabled only for this Chat mode when checked",
+      "current": "Ready · Enabled only for this Chat mode when checked",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "mcpOnDemandDesc",
+      "source": "Enable on demand",
+      "current": "Enable on demand",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "polTelLbl",
+      "source": "Show compact status bar above input",
+      "current": "Show compact status bar above input",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "polTelDesc",
+      "source": "Show generation speed and context usage; hide for a cleaner view",
+      "current": "Show generation speed and context usage; hide for a cleaner view",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "polChipsLbl",
+      "source": "Show starter chips on home",
+      "current": "Show starter chips on home",
+      "status": "needs-human-translation-review"
+    },
+    {
+      "key": "polChipsDesc",
+      "source": "Show quick starter prompts below the composer; hide for clean whitespace",
+      "current": "Show quick starter prompts below the composer; hide for clean whitespace",
+      "status": "needs-human-translation-review"
+    }
+  ]
+}

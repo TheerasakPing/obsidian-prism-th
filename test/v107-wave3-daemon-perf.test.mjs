@@ -276,7 +276,7 @@ test('Wave3 P1-6b & P2-7a: Channel 2~5 share .bundle-cache.json, detect same-len
     cdpNoCache.buildHomeStudioChannelExpression({ ...cdpNoCache.DEFAULT_CONFIG, homeLayout: 'studio' });
     assert.equal(fs.existsSync(path.join(snap.pluginDir, '.bundle-cache.json')), false);
 
-    // 1) Cold compile all channels (incl. Ch8 periodicPicker, Ch9 settings, Ch10 mascot, Ch12 homeStudio) into the single shared .bundle-cache.json
+    // 1) Cold compile all channels (incl. Ch8 periodicPicker2d, Ch9 settings, Ch10 mascot, Ch12 homeStudio) into the single shared .bundle-cache.json
     const cdpCold = loadFreshCdp(snap.cdpPath);
     const ch1Cold = cdpCold.buildInjectExpression(cdpCold.DEFAULT_CONFIG, { cachePath, deferCacheWrite: true });
 
@@ -334,7 +334,9 @@ test('Wave3 P1-6b & P2-7a: Channel 2~5 share .bundle-cache.json, detect same-len
     const parsed = JSON.parse(fs.readFileSync(cachePath, 'utf8'));
     assert.equal(parsed.schemaVersion, cdpCold.BUNDLE_CACHE_SCHEMA_VERSION);
     assert.ok(parsed.channels && typeof parsed.channels === 'object');
-    for (const ch of ['omni', 'sidebar', 'thought', 'inlineDiff', 'periodicPicker', 'settings', 'mascot', 'homeStudio']) {
+    assert.ok(parsed.channels.periodicPicker || parsed.channels.periodicPicker2d, 'Expected the active 2D or 3D periodic picker cache entry');
+    assert.notEqual(Boolean(parsed.channels.periodicPicker), Boolean(parsed.channels.periodicPicker2d), 'Exactly one periodic picker variant should be persisted');
+    for (const ch of ['omni', 'sidebar', 'thought', 'inlineDiff', 'settings', 'mascot', 'homeStudio']) {
       assert.ok(parsed.channels[ch], `Expected channels.${ch} in .bundle-cache.json`);
       assert.match(parsed.channels[ch].sourceHash, /^[0-9a-f]{64}$/);
       assert.match(parsed.channels[ch].payloadSha256, /^[0-9a-f]{64}$/);
@@ -408,7 +410,10 @@ test('Wave3 P1-6b & P2-7a: Channel 2~5 share .bundle-cache.json, detect same-len
     assert.equal(hitStats.compileUnifiedRuns, 0);
     assert.equal(hitStats.channelDiskHits, 8, 'Only the 8 persisted channels count as disk hits; Thai hostI18n is injected on-demand and intentionally not cached');
     assert.equal(hitStats.channelCompileRuns, 0);
-    assert.deepEqual(hitStats.channelHitsByName, { omni: 1, sidebar: 1, hostI18n: 0, thought: 1, inlineDiff: 1, wallpaper: 0, periodicPicker: 1, settings: 1, mascot: 1, suggester: 0, homeStudio: 1 }, 'hostI18n is injected on-demand and is intentionally not a persisted cache hit');
+    const expectedChannelHits = { omni: 1, sidebar: 1, hostI18n: 0, thought: 1, inlineDiff: 1, wallpaper: 0, settings: 1, mascot: 1, suggester: 0, homeStudio: 1 };
+    assert.deepEqual(Object.fromEntries(Object.entries(hitStats.channelHitsByName).filter(([name]) => Object.hasOwn(expectedChannelHits, name))), expectedChannelHits, 'Persisted channel cache-hit counts must remain stable as new channel IDs are added');
+    assert.equal((hitStats.channelHitsByName.periodicPicker || 0) + (hitStats.channelHitsByName.periodicPicker2d || 0), 1, 'Exactly one periodic picker variant should hit the cache');
+    assert.ok(Object.entries(hitStats.channelHitsByName).filter(([name]) => !Object.hasOwn(expectedChannelHits, name) && !['periodicPicker', 'periodicPicker2d'].includes(name)).every(([, count]) => count === 0), 'New channels must not be counted as cache hits unless explicitly warmed');
     assert.ok(hitMs < coldMs, `Expected Channel 2~6 + 8~10 + 12 cache hit (${hitMs.toFixed(1)}ms) faster than cold compile (${coldMs.toFixed(1)}ms)`);
 
     // 3) P2-7a: Repeated warm-base-hit config updates defer 676KB exprSha256 until actual flush

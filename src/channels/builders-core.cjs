@@ -23,7 +23,7 @@ const {
 } = require('./host-guard.cjs');
 const { tagChannelExpressionHash } = require('./channel-spec.cjs');
 
-const SIDEBAR_LOCALES_9 = new Set(['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'tr']);
+const SIDEBAR_LOCALES_10 = new Set(['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'tr', 'th-TH']);
 function normalizeSidebarLocale9(raw, detectSystemUiLocale) {
   let s = String(raw || '').trim();
   if (!s || s.toLowerCase() === 'auto') {
@@ -37,9 +37,10 @@ function normalizeSidebarLocale9(raw, detectSystemUiLocale) {
   if (lo.startsWith('es')) return 'es';
   if (lo.startsWith('fr')) return 'fr';
   if (lo.startsWith('de')) return 'de';
+  if (lo === 'th' || lo.startsWith('th-') || lo === 'thai') return 'th-TH';
   if (lo.startsWith('tr') || lo === 'turkish' || lo === 'türkçe') return 'tr';
   if (lo.startsWith('en')) return 'en';
-  return SIDEBAR_LOCALES_9.has(s) ? s : 'en';
+  return SIDEBAR_LOCALES_10.has(s) ? s : 'en';
 }
 
 function isSafeV2SidebarClientSource(src) {
@@ -220,10 +221,11 @@ ${CHANNEL_OMNI_SIDEBAR_HOST_GUARD}
   })()`, codeHash);
   }
 
-  function buildSidebarI18nPrefix(i18nPath, targetLang) {
+  function buildSidebarI18nPrefix(i18nPath, thaiPath, targetLang) {
     if (!fs.existsSync(i18nPath)) return '';
     try {
       const dict = JSON.parse(fs.readFileSync(i18nPath, 'utf8'));
+      if (thaiPath && fs.existsSync(thaiPath)) dict['th-TH'] = JSON.parse(fs.readFileSync(thaiPath, 'utf8'));
       const enObj = dict && dict.en;
       if (!enObj) return '';
       const keys = Object.keys(enObj).sort();
@@ -231,7 +233,8 @@ ${CHANNEL_OMNI_SIDEBAR_HOST_GUARD}
       const lang = targetLang && dict[targetLang] ? targetLang : 'en';
       const langVals = keys.map((k) => dict[lang][k]);
       const packed = packTextJsExpr(JSON.stringify([kStr, langVals]));
-      return `window.__agPrismSidebarI18n=(()=>{const[k,v]=JSON.parse(${packed});return{l:${serializeJsonForEval(lang)},k,v};})();`;
+      const hero = lang === 'th-TH' ? (dict[lang]._hero || null) : null;
+      return `window.__agPrismSidebarI18n=(()=>{const[k,v]=JSON.parse(${packed});return{l:${serializeJsonForEval(lang)},k,v,h:${serializeJsonForEval(hero)}};})();`;
     } catch {
       return '';
     }
@@ -243,8 +246,10 @@ ${CHANNEL_OMNI_SIDEBAR_HOST_GUARD}
       return { minCode: '', codeHash: '' };
     }
     const i18nPath = path.join(rootDir, 'vendor', 'sidebar-studio', 'sidebar-i18n.json');
+    const thaiI18nPath = path.join(rootDir, 'vendor', 'sidebar-studio', 'sidebar-i18n-th.json');
     const hasI18n = fs.existsSync(i18nPath);
-    const sig = `${getFileSig(sidebarPath)}|${hasI18n ? getFileSig(i18nPath) : ''}|${targetLang}`;
+    const hasThaiI18n = fs.existsSync(thaiI18nPath);
+    const sig = `${getFileSig(sidebarPath)}|${hasI18n ? getFileSig(i18nPath) : ''}|${hasThaiI18n ? getFileSig(thaiI18nPath) : ''}|${targetLang}`;
     const cachePath = resolveBundleCachePathOption(opts);
     const curMem = bundleCache.getChannelMemCache('sidebar');
     if (!cachePath && curMem && curMem.sig === sig && curMem.codeHash) {
@@ -253,6 +258,9 @@ ${CHANNEL_OMNI_SIDEBAR_HOST_GUARD}
     const fileEntries = [{ rel: 'vendor/sidebar-studio/sidebar-client.js', fullPath: sidebarPath }];
     if (hasI18n) {
       fileEntries.push({ rel: 'vendor/sidebar-studio/sidebar-i18n.json', fullPath: i18nPath });
+    }
+    if (hasThaiI18n) {
+      fileEntries.push({ rel: 'vendor/sidebar-studio/sidebar-i18n-th.json', fullPath: thaiI18nPath });
     }
     return bundleCache.resolveChannelAssetsWithDiskCache({
       channelName: 'sidebar',
@@ -265,7 +273,7 @@ ${CHANNEL_OMNI_SIDEBAR_HOST_GUARD}
         if (!isSafeV2SidebarClientSource(rawText)) {
           return { minCode: '', codeHash: '' };
         }
-        const i18nPrefix = buildSidebarI18nPrefix(i18nPath, targetLang);
+        const i18nPrefix = buildSidebarI18nPrefix(i18nPath, thaiI18nPath, targetLang);
         const minClient = minifySingleSource(rawText, { allowMemberProps: false });
         const minCode = i18nPrefix ? `${i18nPrefix}${minClient}` : minClient;
         const codeHash = computeHash(minCode);

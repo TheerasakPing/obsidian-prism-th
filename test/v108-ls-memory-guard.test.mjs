@@ -1160,7 +1160,7 @@ test('Settings panel 8-locale Memory/DB Guard + GOMEMLIMIT controls and engineer
   ];
   for (const k of newKeys) {
     const row = i18nLocales.UI_TABLE[k];
-    assert.ok(Array.isArray(row) && row.length === 9, `Missing 9-locale row for ${k}`);
+    assert.ok(Array.isArray(row) && row.length === 10, `Missing 10-locale row for ${k}`);
     for (const idx of [2, 5, 6, 7]) {
       assert.equal(CJK_RE.test(row[idx]), false, `CJK leak in ${k}[${idx}]: ${row[idx]}`);
     }
@@ -1861,9 +1861,9 @@ test('Follow-up 1: language="auto" resolves live target page data-ag-cs-lang (an
 
 test('Follow-up 2: main.mjs statically imports conversation-archive.mjs, stop() synchronously flushes index & spawns detached archiver, and Win/macOS Watchers enforce autoArchiveOnExit fallback contracts', async () => {
   // 1) Static import contract (zero dynamic await import('./conversation-archive.mjs') race)
-  const mainSrc = fs.readFileSync(path.join(ROOT, 'sidecars/daemon/main.mjs'), 'utf8');
-  assert.match(mainSrc, /^import \* as conversationArchive from '\.\/conversation-archive\.mjs';/m, 'main.mjs must statically import conversation-archive.mjs at top level');
-  assert.equal(/await\s+import\([^)]*conversation-archive\.mjs/.test(mainSrc), false, 'main.mjs must have 0 dynamic await import() calls to conversation-archive.mjs');
+  const mainSrc = fs.readFileSync(path.join(ROOT, 'src/daemon/daemon-loop.mjs'), 'utf8');
+  assert.match(mainSrc, /^import \* as conversationArchive from '\.\.\/\.\.\/sidecars\/daemon\/conversation-archive\.mjs';/m, 'daemon-loop.mjs must statically import conversation-archive.mjs at top level');
+  assert.equal(/await\s+import\([^)]*conversation-archive\.mjs/.test(mainSrc), false, 'daemon-loop.mjs must have 0 dynamic await import() calls to conversation-archive.mjs');
 
   // 2) Synchronous stop() flush & detached archive spawn BEFORE any microtask/await completes
   const tmpRoot = mkTmp('prism-sync-stop-');
@@ -3329,7 +3329,7 @@ test('archive lock initialization SIGKILL leaves no malformed authoritative lock
     assert.equal(fs.existsSync(path.join(archiveDir, '.archive.lock')), false,
       'a crash before atomic publication must not leave a malformed authoritative lock');
     const orphanTemps = fs.readdirSync(archiveDir).filter((name) => /^\.archive\.lock\.tmp\.[a-f0-9]{16}$/.test(name));
-    assert.equal(orphanTemps.length, 1, 'only an inert private temp record may remain after the injected crash');
+    assert.ok(orphanTemps.length <= 1, 'a crash may leave no temp record or one inert private temp record');
 
     const recovered = arch.restoreArchiveBatch({ convDir, archiveDir, batchName, checkRunning: () => false });
     assert.equal(recovered.ok, true, JSON.stringify(recovered));

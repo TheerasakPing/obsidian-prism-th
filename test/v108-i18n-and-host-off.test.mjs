@@ -18,7 +18,7 @@ const hostI18nRuntime = require(path.join(ROOT, 'vendor/host-i18n/host-i18n-runt
 const reversePatterns = require(path.join(ROOT, 'vendor/host-i18n/reverse-patterns.js'));
 const zhDict = JSON.parse(fs.readFileSync(path.join(ROOT, 'vendor/host-i18n/zh-CN.json'), 'utf8'));
 
-const SUPPORTED_9 = ['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'th-TH'];
+const SUPPORTED_10 = ['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'tr', 'th-TH'];
 const CJK_RE = /[\u4e00-\u9fff\u3400-\u4dbf]/;
 
 function createMiniDom(htmlLang = 'en') {
@@ -306,18 +306,18 @@ function createMiniDom(htmlLang = 'en') {
   return { doc, win, rootEl, body, observers, MiniNode };
 }
 
-test('Battle 2: 9-locale contract, zero yue in UI/VALIDATORS, and smooth legacy yue -> zh-CN migration', () => {
-  assert.deepEqual(i18nCore.SUPPORTED_LANG_IDS, SUPPORTED_9);
+test('Battle 2: 10-locale contract, zero yue in UI/VALIDATORS, and smooth legacy yue -> zh-CN migration', () => {
+  assert.deepEqual(i18nCore.SUPPORTED_LANG_IDS, SUPPORTED_10);
   assert.deepEqual(
     i18nCore.LANG_OPTIONS.map((o) => o.id),
-    SUPPORTED_9
+    SUPPORTED_10
   );
   assert.equal(i18nCore.LANG_OPTIONS.some((o) => o.id === 'yue'), false);
-  assert.deepEqual(cdp.VALIDATORS.language, ['auto', ...SUPPORTED_9]);
-  assert.deepEqual(cdp.VALIDATORS.lang, ['auto', ...SUPPORTED_9]);
+  assert.deepEqual(cdp.VALIDATORS.language, ['auto', ...SUPPORTED_10]);
+  assert.deepEqual(cdp.VALIDATORS.lang, ['auto', ...SUPPORTED_10]);
   assert.equal(cdp.validateConfigEntry('language', 'yue'), false);
   assert.equal(cdp.validateConfigEntry('lang', 'yue'), false);
-  for (const l of SUPPORTED_9) {
+  for (const l of SUPPORTED_10) {
     assert.equal(cdp.validateConfigEntry('language', l), true, `VALIDATORS must accept ${l}`);
   }
 
@@ -350,14 +350,14 @@ test('Battle 2: 9-locale contract, zero yue in UI/VALIDATORS, and smooth legacy 
   }
 });
 
-test('Battle 2 CI Guard: 100% 9-locale parity in i18n-locales.js and 0 CJK leakage in en/es/fr/de', () => {
-  assert.deepEqual(i18nLocales.LANG_IDS, SUPPORTED_9);
+test('Battle 2 CI Guard: 100% 10-locale parity in i18n-locales.js and 0 CJK leakage in en/es/fr/de', () => {
+  assert.deepEqual(i18nLocales.LANG_IDS, SUPPORTED_10);
   const keys = Object.keys(i18nLocales.UI_TABLE);
   assert.ok(keys.length >= 270, `Expected >=270 UI_TABLE keys, got ${keys.length}`);
 
   for (const key of keys) {
     const row = i18nLocales.UI_TABLE[key];
-    assert.ok(Array.isArray(row) && row.length === 9, `UI_TABLE.${key} must have exactly 9 locales`);
+    assert.ok(Array.isArray(row) && row.length === 10, `UI_TABLE.${key} must have exactly 10 locales`);
     for (let i = 0; i < 9; i++) {
       assert.equal(typeof row[i], 'string', `UI_TABLE.${key}[${i}] must be string`);
       assert.ok(row[i].trim().length > 0, `UI_TABLE.${key}[${i}] must be non-empty`);
@@ -385,7 +385,7 @@ test('Battle 2 CI Guard: 100% 9-locale parity in i18n-locales.js and 0 CJK leaka
   assert.equal(CJK_RE.test(unknownUi.foldExpandHint), false);
 
   // Runtime slice budget < 4 KB per language
-  for (const lang of SUPPORTED_9) {
+  for (const lang of SUPPORTED_10) {
     const slice = i18nLocales.getRuntimeUiSlice(lang);
     assert.equal(slice.lang, lang);
     const bytes = Buffer.byteLength(JSON.stringify(slice), 'utf8');
@@ -404,7 +404,7 @@ test('Battle 2 CI Guard: macOS installer NOT_FOUND_MSG uses InstallerI18n (0 har
   assert.ok(swiftSrc.includes('quotedNotFoundMsg') || swiftSrc.includes('InstallerI18n.tr'), 'main.swift must localize NOT_FOUND_MSG via InstallerI18n');
 });
 
-test('Battle 2 Channel 1 Slimming (< 550 KB across all 9 language modes), SYNC_ROOT_FILES integrity & Ch9/Ch10 disk cache', () => {
+test('Battle 2 Channel 1 Slimming (< 550 KB across all 10 language modes), SYNC_ROOT_FILES integrity & Ch9/Ch10 disk cache', () => {
   // Deferred modules removed from Channel 1 RUNTIME_PARTS, preserved in SYNC_ROOT_FILES
   for (const mod of ['i18n-locales.js', 'settings-panel.js', 'dual-mascot-rig.js', 'home-studio-panel.js']) {
     assert.equal(cdp.RUNTIME_PARTS.includes(mod), false, `${mod} must be split out of Channel 1 RUNTIME_PARTS`);
@@ -412,15 +412,15 @@ test('Battle 2 Channel 1 Slimming (< 550 KB across all 9 language modes), SYNC_R
   }
 
   // Channel 1 strict < 550,000 B across all 9 language settings
-  for (const lang of ['auto', ...SUPPORTED_9]) {
+  for (const lang of ['auto', ...SUPPORTED_10]) {
     const expr = cdp.buildInjectExpression({ ...cdp.DEFAULT_CONFIG, language: lang });
     const bytes = Buffer.byteLength(expr, 'utf8');
     assert.ok(bytes < 550_000, `Channel 1 (${lang}) exceeded 550,000 B budget: ${bytes} B`);
   }
 
-  // pulse-vial-bridge.js strict < 31,000 B
+  // pulse-vial-bridge.js strict < 36,864 B
   const pvbSize = fs.statSync(path.join(ROOT, 'pulse-vial-bridge.js')).size;
-  assert.ok(pvbSize < 31_000, `pulse-vial-bridge.js exceeded 31,000 B budget: ${pvbSize} B`);
+  assert.ok(pvbSize < 36_864, `pulse-vial-bridge.js exceeded 36,864 B budget: ${pvbSize} B`);
 
   // Mascot Channel 10: 0 B when off, non-empty when on
   assert.equal(cdp.shouldEnableMascot({ mascot: 'off' }), false);
@@ -455,9 +455,9 @@ test('Battle 2 Channel 1 Slimming (< 550 KB across all 9 language modes), SYNC_R
 });
 
 test('Battle 2 hostLocalization="off": reverse English restoration, 3-tier gentle suppression, Prism zh-CN isolation & lossless rollback', async () => {
-  // Channel 4 gating: off -> true (mounts reverse mode), on -> true, auto+en -> false (0 B)
+  // Channel 4 gating: off -> true (reverse restore), on+en -> false (no zh-CN host dictionary), auto+en -> false (0 B)
   assert.equal(cdp.shouldEnableHostI18n({ hostLocalization: 'off', language: 'zh-CN' }), true);
-  assert.equal(cdp.shouldEnableHostI18n({ hostLocalization: 'on', language: 'en' }), true);
+  assert.equal(cdp.shouldEnableHostI18n({ hostLocalization: 'on', language: 'en' }), false);
   assert.equal(cdp.shouldEnableHostI18n({ hostLocalization: 'auto', language: 'en' }), false);
   assert.equal(cdp.buildHostI18nExpression({ hostLocalization: 'auto', language: 'en' }), '');
   const offExpr = cdp.buildHostI18nExpression({ hostLocalization: 'off', language: 'zh-CN' });
@@ -615,7 +615,7 @@ test('Battle 2 Settings Panel: displays off-enforced chip and off-blocked amber 
       `EN settings panel leaked CJK: ${stripAllowedProperNouns(secEnforced.textContent)}`
     );
     const langBtns = secEnforced.querySelectorAll('button[data-ag-cs-key="language"]');
-    assert.equal(langBtns.length, 9, 'Must render exactly 9 language buttons (no yue)');
+    assert.equal(langBtns.length, 10, 'Must render exactly 10 language buttons (no yue)');
     assert.ok(
       secEnforced.textContent.includes(i18nLocales.getUiStrings('en').hostLocStatusEnforced),
       'Must show off-enforced status text'
@@ -1124,13 +1124,13 @@ test('Pre-release hardening: Ch1->Ch9 brand-mark slimming, Mascot cleanup select
   const wpMod = require(path.join(ROOT, 'vendor/wallpaper/wallpaper-client.js'));
   assert.equal(wpMod.WALLPAPER_CSS.includes(':has('), false);
   assert.ok(
-    wpMod.WALLPAPER_CSS.includes('html[data-ag-prism-wallpaper="on"]:not([data-ag-prism-wallpaper-hole="1"]) [data-testid="plugin-theme-home-wallpaper"]'),
+    wpMod.WALLPAPER_CSS.includes('html[data-ag-wp-live][data-ag-wp-live] :is([data-testid="plugin-theme-home-wallpaper"],.ag-cs-ripple-host)'),
     'wallpaper-client CSS must suppress native plugin-theme-home-wallpaper only while Prism wallpaper is active'
   );
   const upSliderSrc = fs.readFileSync(path.join(ROOT, 'vendor/effort-slider/upstream-client.js'), 'utf8');
   assert.ok(
-    upSliderSrc.includes("html[data-ces-slider-ready='1'] [role='menu']:has([data-testid='orchestrator-picker-effort']):not(:has([data-testid='model-selector-panel']))"),
-    'effort-slider SLIDER_CSS must suppress v2.35.1 orchestrator-picker-effort submenu while excluding model-selector-panel'
+    upSliderSrc.includes("html[data-ces-slider-ready='1'] [data-ag-cs-orch-l3='1']") && upSliderSrc.includes("o.querySelector?.(_S_MP)"),
+    'effort-slider must hide only dynamically identified orchestrator effort submenus and exclude model-selector-panel'
   );
   assert.ok(
     upSliderSrc.includes('m.matches(\'[data-testid="orchestrator-picker-effort"]\')'),

@@ -21,6 +21,7 @@ export function resolveDlcContextOptions(ctx, baseDir) {
   const legacyDlcDir = path.join(baseDir, 'dlc');
   return {
     ...dlcOpts,
+    arch: dlcOpts.arch || ctx?.arch || process.arch,
     baseDir: explicitBase,
     ...(explicitDlcDir ? { dlcDir: explicitDlcDir } : {}),
     pluginDir: dlcOpts.pluginDir || baseDir,

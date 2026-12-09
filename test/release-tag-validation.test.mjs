@@ -10,8 +10,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 test('release tag must exactly match package, runtime, and changelog versions', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  const cdpText = fs.readFileSync(path.join(root, 'cdp.js'), 'utf8');
-  const pluginVersion = cdpText.match(/PLUGIN_VERSION\s*=\s*['\"]([^'\"]+)['\"]/)?.[1];
+  const plugin = JSON.parse(fs.readFileSync(path.join(root, 'plugin.json'), 'utf8'));
+  const pluginVersion = plugin.version;
   const changelog = fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8');
   assert.equal(validateReleaseTag({ tag: `v${pkg.version}`, packageVersion: pkg.version, pluginVersion, changelog }).version, pkg.version);
   assert.throws(() => validateReleaseTag({ tag: 'v9.9.9', packageVersion: pkg.version, pluginVersion, changelog }), /does not match/);

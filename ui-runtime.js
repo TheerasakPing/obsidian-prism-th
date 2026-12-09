@@ -1198,7 +1198,7 @@ clrPb(card); invRim();
 }
 if (bc) syncCrabClearance(bc.get(card));
 const p = qs(card, 'div.relative.w-full p.pointer-events-none');
-tA(p, 'data-ag-cs-placeholder', isCompOn() && cfg.placeholderStyle === 'studio', ui.studioPlaceholder || 'How can I help you today?');
+tA(p, 'data-ag-cs-placeholder', isCompOn() && cfg.placeholderStyle === 'studio', getLang() === 'th-TH' && (!ui.studioPlaceholder || ui.studioPlaceholder === 'How can I help you today?') ? 'พิมพ์…' : ui.studioPlaceholder || (getLang() === 'th-TH' ? 'พิมพ์…' : 'How can I help you today?'));
 const modelBtn = qs(card, _ts('model-selector-trigger')), mInfo = mg.syncModelGlyphOnButton?.(modelBtn);
 if (mInfo && !inSubCard) {
 if (isPrimary) primaryModelInfo = mInfo;

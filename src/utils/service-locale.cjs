@@ -162,6 +162,14 @@ function createMessageResolver(catalog) {
   return (key, langOrOpts = 'en', params = null) => pickServiceMessage(catalog, key, langOrOpts, params);
 }
 
+function withThaiFallback(catalog, overrides = {}) {
+  const english = catalog && catalog.en && typeof catalog.en === 'object' ? catalog.en : {};
+  return Object.freeze({
+    ...(catalog || {}),
+    'th-TH': Object.freeze({ ...english, ...(overrides && typeof overrides === 'object' ? overrides : {}) }),
+  });
+}
+
 module.exports = {
   SUPPORTED_SERVICE_LOCALES,
   NON_CJK_SERVICE_LOCALES,
@@ -171,4 +179,5 @@ module.exports = {
   formatTemplate,
   pickServiceMessage,
   createMessageResolver,
+  withThaiFallback,
 };

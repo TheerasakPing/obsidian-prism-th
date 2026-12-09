@@ -744,7 +744,6 @@ test('scripts/build-linux.mjs builds valid zero-dependency portable tar.gz in tm
       'native-plugin/vendor/pulse-dashboard/sidecars/panel/sdk.mjs',
       'native-plugin/vendor/pulse-dashboard/sidecars/panel/format.mjs',
       'native-plugin/vendor/pulse-dashboard/compat/inline-widget.cjs',
-      'native-plugin/vendor/pulse-dashboard/compat/usage-ui.cjs',
       'native-plugin/vendor/pulse-dashboard/compat/runtime-ui.mjs',
     ]) {
       assert.equal(byName.has(`${ARCHIVE_ROOT_PREFIX}/${excluded}`), false, `Linux tarball must NOT bundle excluded file: ${excluded}`);

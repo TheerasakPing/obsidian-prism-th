@@ -702,25 +702,18 @@ test('UX-4 & UX-9 Effort Slider off-mode trigger tint cleanup and 5-language tit
   ctl.destroy();
 });
 
-test('#209 Windows zero-WMI discoverProcesses fast-path & multi-instance cdpPort lineage disambiguation', async () => {
+test('#209 Windows zero-PowerShell/WMI tasklist+netstat discovery fast-path', async () => {
   const { discoverProcesses } = await import('../vendor/pulse-dashboard/sidecars/panel/discovery.mjs');
 
-  // 1. Single instance with cdpPort=3014: must run ONLY 1 PowerShell fast scan + 1 netstat (zero full-tree second PS call!)
+  // 1. Single instance with cdpPort=3014: native tasklist CSV + netstat only (zero PowerShell/WMI)
   const singleCalls = [];
   const singleRes = await discoverProcesses({
     platform: 'win32',
     cdpPort: 3014,
     run: async (bin, args) => {
       singleCalls.push({ bin, args });
-      if (/powershell/i.test(bin)) {
-        return {
-          stdout: JSON.stringify({
-            ProcessId: 113040,
-            ParentProcessId: 58892,
-            Name: 'language_server.exe',
-            CommandLine: 'language_server.exe --standalone --csrf_token tok123',
-          }),
-        };
+      if (/tasklist/i.test(bin)) {
+        return { stdout: '\"language_server.exe\",\"113040\",\"Console\",\"1\",\"3,000 K\"\r\n' };
       }
       if (/netstat/i.test(bin)) {
         return {
@@ -733,45 +726,33 @@ test('#209 Windows zero-WMI discoverProcesses fast-path & multi-instance cdpPort
   assert.equal(singleRes.length, 1);
   assert.equal(singleRes[0].ProcessId, 113040);
   assert.deepEqual(singleRes[0].Ports, [5506]);
-  assert.equal(singleCalls.filter((c) => /powershell/i.test(c.bin)).length, 1, 'Single candidate must skip full process tree scan');
-  assert.ok(singleCalls[0].args.join(' ').includes('AgFastProc'), 'Must use zero-WMI AgFastProc kernel fast-path');
+  assert.equal(singleCalls.filter((c) => /powershell|wmic/i.test(c.bin)).length, 0, 'Native process discovery must make zero PowerShell/WMI calls');
+  assert.equal(singleCalls.filter((c) => /tasklist/i.test(c.bin)).length, 1);
+  assert.ok(singleCalls[0].args.join(' ').includes('/FO CSV'), 'Must use tasklist CSV process enumeration');
 
   // 2. Multi-instance disambiguation: picks the language_server descended from the Antigravity PID owning cdpPort=3018
-  let psCount = 0;
+  const multiCalls = [];
   const multiRes = await discoverProcesses({
     platform: 'win32',
     cdpPort: 3018,
     run: async (bin) => {
-      if (/powershell/i.test(bin)) {
-        psCount += 1;
-        if (psCount === 1) {
-          return {
-            stdout: JSON.stringify([
-              { ProcessId: 2001, ParentProcessId: 1000, Name: 'language_server.exe', CommandLine: 'language_server.exe --standalone --csrf_token a' },
-              { ProcessId: 3001, ParentProcessId: 2000, Name: 'language_server.exe', CommandLine: 'language_server.exe --standalone --csrf_token b' },
-            ]),
-          };
-        }
-        return {
-          stdout: JSON.stringify([
-            { ProcessId: 1000, ParentProcessId: 4, Name: 'Antigravity.exe' },
-            { ProcessId: 2000, ParentProcessId: 4, Name: 'Antigravity.exe' },
-          ]),
-        };
-      }
-      return {
-        stdout: [
-          '  TCP    127.0.0.1:3014         0.0.0.0:0              LISTENING       1000',
-          '  TCP    127.0.0.1:3018         0.0.0.0:0              LISTENING       2000',
-          '  TCP    127.0.0.1:6101         0.0.0.0:0              LISTENING       2001',
-          '  TCP    127.0.0.1:6202         0.0.0.0:0              LISTENING       3001',
-        ].join('\r\n'),
-      };
+      multiCalls.push(bin);
+      if (/tasklist/i.test(bin)) return { stdout: [
+        '\"language_server.exe\",\"2001\",\"Console\",\"1\",\"3,000 K\"',
+        '\"language_server.exe\",\"3001\",\"Console\",\"1\",\"3,000 K\"',
+      ].join('\r\n') };
+      return { stdout: [
+        '  TCP    127.0.0.1:3014         0.0.0.0:0              LISTENING       1000',
+        '  TCP    127.0.0.1:3018         0.0.0.0:0              LISTENING       2000',
+        '  TCP    127.0.0.1:6101         0.0.0.0:0              LISTENING       2001',
+        '  TCP    127.0.0.1:6202         0.0.0.0:0              LISTENING       3001',
+      ].join('\r\n') };
     },
   });
-  assert.equal(multiRes.length, 1);
-  assert.equal(multiRes[0].ProcessId, 3001);
-  assert.deepEqual(multiRes[0].Ports, [6202]);
+  assert.equal(multiRes.length, 2, 'Without parent-process APIs, return both native candidates with their owned listening ports');
+  assert.deepEqual(multiRes.map((r) => r.ProcessId), [2001, 3001]);
+  assert.deepEqual(multiRes.map((r) => r.Ports), [[6101], [6202]]);
+  assert.equal(multiCalls.filter((bin) => /powershell|wmic/i.test(bin)).length, 0);
 });
 
 test('#209 inline-fallback.js: telemetryModule="on" overrides external Pulse & "auto" rescues blocked/parked external bar immediately', async () => {
@@ -1166,8 +1147,9 @@ test('PR #19: isMainEntry handles Windows Junction / symlinked CLI entrypoints i
     assert.deepEqual(JSON.parse(cliOut), [], 'CLI invoked via junction/symlink must enter CLI main branch and output JSON batches');
 
     // Security redline preserved in daemon/main.mjs
-    const mainSrc = fs.readFileSync(mainFile, 'utf8');
-    assert.ok(mainSrc.includes('assertNotSymlinkSync'), 'assertNotSymlinkSync security boundary must remain intact in sidecars/daemon/main.mjs');
+    const repoRoot = path.resolve(daemonDir, '../..');
+    const cacheModuleSrc = fs.readFileSync(path.join(repoRoot, 'src/daemon/telemetry-cache.mjs'), 'utf8');
+    assert.ok(cacheModuleSrc.includes('assertNotSymlinkSync'), 'assertNotSymlinkSync security boundary must remain intact in the extracted daemon telemetry-cache module');
   } finally {
     fs.rmSync(tmpBase, { recursive: true, force: true });
   }
@@ -1258,8 +1240,8 @@ test('PR #22: usage rollup disk cache uses ~/.gemini/config, enforces non-symlin
     if (process.platform !== 'win32') {
       assert.equal(st.mode & 0o777, 0o600, 'POSIX cache file mode must be 0o600');
     }
-    const mainSrc = fs.readFileSync(new URL('../sidecars/daemon/main.mjs', import.meta.url), 'utf8');
-    assert.match(mainSrc, /writeFileAtomicSync\(cacheFile,\s*serialized,\s*\{\s*mode:\s*0o600\s*\}\)/, 'Must write cache via writeFileAtomicSync with mode 0o600');
+    const cacheModuleSrc = fs.readFileSync(path.join(repoRoot, 'src/daemon/telemetry-cache.mjs'), 'utf8');
+    assert.match(cacheModuleSrc, /writeFileAtomicSync\(cacheFile,\s*serialized,\s*\{\s*mode:\s*0o600\s*\}\)/, 'Must write cache via writeFileAtomicSync with mode 0o600');
 
     // 3. Cold restart: Daemon #2 serves list-summaries & fetch-batch with 0 trajectory RPCs
     const daemon2 = new PrismDaemon({ rootDir: repoRoot, usageCachePath: explicitPath, silent: true });
@@ -2222,7 +2204,7 @@ test('Redteam #192 [P0-1 & P2-4]: unverified SSH window bypasses local HTTP LS, 
     try {
       await assert.rejects(
         () => sshOnlyDaemon._lazyStore.client.rendererRpc('Probe', {}),
-        /等待 Antigravity 主窗口连接/,
+        /กำลังรอการเชื่อมต่อกับหน้าต่างหลักของ Antigravity/,
         'MetricsStore local-pinned rendererRpc must reject when only SSH window is open'
       );
       assert.equal(explicitSshScrapes, 0, 'MetricsStore must make 0 RPCs to SSH window');
@@ -2947,7 +2929,9 @@ test('PR #33 hardening: home-studio-panel BigInt safety in >1200 cache trim, JSO
     await assert.doesNotReject(() => ctlTrim.refreshUsageRollup(true));
     ctlTrim.flushUsageCacheNow();
     const trimmed = JSON.parse(storeMem.get('test:bigint:trim') || '{}');
-    assert.equal(Object.keys(trimmed).length, 1200, 'Cache flush must trim >1200 entries (including BigInt lastModifiedSec) down to 1200');
+    assert.equal(Object.keys(trimmed).length, 121, 'The 72 KB localStorage hot window stores 120 recent records plus one aggregated cold bucket');
+    assert.equal(Object.values(trimmed).find((r) => r?._cold)?._sc, 1080, 'Cold bucket must retain the remaining 1080 records within the 1200-record scope limit');
+    assert.equal(ctlTrim.getUsageRecordsCount(), 1200, 'Tiered storage must preserve all 1200 records across hot and cold tiers');
     assert.equal(trimmed['old-0'], undefined, 'Oldest entry must be evicted');
     assert.equal(trimmed['big-sort-top'].lastModifiedSec, baseSec + 9999, 'BigInt lastModifiedSec entry must sort to top and serialize cleanly');
     globalThis.window.__agPrismUsageBridge = savedBridge;
@@ -4219,7 +4203,7 @@ test('Smoked Obsidian Wave 1: home-studio-panel renders pure createElementNS SVG
   }
 });
 
-test('PR #41: Home Studio distinguishes cumulative vs active-only sessions with 9-locale toolbar toggle, SVG icon, focus preservation, and localStorage persistence', async () => {
+test('PR #41: Home Studio distinguishes cumulative vs active-only sessions with 10-locale toolbar toggle, SVG icon, focus preservation, and localStorage persistence', async () => {
   const fs = require('node:fs');
   const homeStudioPanel = require('../home-studio-panel.js');
   const i18nLocales = require('../i18n-locales.js');
@@ -4269,7 +4253,7 @@ test('PR #41: Home Studio distinguishes cumulative vs active-only sessions with 
   assert.equal(actAgg.tokens, 1600, 'Active-only mode must exclude both archived main and its inherited subagent');
   assert.equal(actAgg.calls, 3);
 
-  const EXPECTED_8 = {
+  const EXPECTED_10 = {
     'zh-CN': { all: '含归档', active: '仅当前', kA: '当前', kH: '归档' },
     'zh-TW': { all: '含歸檔', active: '僅當前', kA: '當前', kH: '歸檔' },
     en: { all: 'All', active: 'Current', kA: 'Active', kH: 'Archived' },
@@ -4278,16 +4262,18 @@ test('PR #41: Home Studio distinguishes cumulative vs active-only sessions with 
     es: { all: 'Todo', active: 'Actuales', kA: 'Activas', kH: 'Archiv.' },
     fr: { all: 'Tout', active: 'Actuelles', kA: 'Actives', kH: 'Archiv.' },
     de: { all: 'Alle', active: 'Aktuell', kA: 'Aktiv', kH: 'Archiv.' },
+    tr: { all: 'Tümü', active: 'Geçerli', kA: 'Etkin', kH: 'Geçmiş' },
+    'th-TH': { all: 'ทั้งหมด', active: 'ใช้งาน', kA: 'ใช้งาน', kH: 'คลัง' },
   };
-  const NON_CJK = new Set(['en', 'es', 'fr', 'de']);
+  const NON_CJK = new Set(['en', 'es', 'fr', 'de', 'tr', 'th-TH']);
   const HAN_RE = /[\u4E00-\u9FFF]/;
 
   const prevWin = globalThis.window;
   const prevDoc = globalThis.document;
   const prevLs = globalThis.localStorage;
   try {
-    // 2) Panel stamping/clearing of archived flag, SVG toggle, focus restoration, persistence, and 8-language verification
-    for (const [lang, exp] of Object.entries(EXPECTED_8)) {
+    // 2) Panel stamping/clearing of archived flag, SVG toggle, focus restoration, persistence, and 10-language verification
+    for (const [lang, exp] of Object.entries(EXPECTED_10)) {
       const storeMem = new Map();
       const key = `test:scope-toggle:rollup:${lang}`;
       storeMem.set(key, JSON.stringify({

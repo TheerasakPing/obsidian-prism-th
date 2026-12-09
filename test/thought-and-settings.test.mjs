@@ -268,7 +268,7 @@ function createMockDomEnv(initialTheme = 'dark') {
   return { doc, win, storage, clipboardWrites };
 }
 
-test('mountOrSyncSettingsSection mounts all 27 settings (including omniModule, linkTarget & sidebarStudio), syncs presets, async export, cross-language import/reset toast, and 5-language UI', async () => {
+test('mountOrSyncSettingsSection mounts all 28 settings (including omniModule, linkTarget & sidebarStudio), syncs presets, async export, cross-language import/reset toast, and 10-language UI', async () => {
   const prevDoc = globalThis.document;
   const prevWin = globalThis.window;
   const prevStorage = globalThis.localStorage;
@@ -440,13 +440,13 @@ test('mountOrSyncSettingsSection mounts all 27 settings (including omniModule, l
     await new Promise((r) => setTimeout(r, 25));
     assert.equal(clipboardWrites.length, 1);
     const exportedObj = JSON.parse(clipboardWrites[0]);
-    assert.equal(Object.keys(exportedObj.settings).length, 39);
-    assert.equal(exportedObj.settings.darkAura, 'balanced');
+    assert.equal(Object.keys(exportedObj.settings).length, 47);
+    assert.equal(exportedObj.settings.darkAura, 'subtle');
     assert.equal(exportedObj.settings.darkAuraStyle, 'prism');
     assert.equal(exportedObj.settings.convRipple, 'off');
     assert.equal(exportedObj.settings.autoArchiveOnExit, false);
     assert.equal(exportedObj.settings.effortMemory, 'on');
-    assert.equal(exportedObj.settings.periodicModelPicker, 'on');
+    assert.equal(exportedObj.settings.periodicModelPicker, 'standard');
     assert.equal(exportedObj.settings.sidebarNavFold, 'off');
     assert.equal(exportedObj.settings.scrollBottomMotion, 'smooth');
     assert.equal(exportedObj.settings.updateChannel, 'stable');
@@ -478,20 +478,20 @@ test('mountOrSyncSettingsSection mounts all 27 settings (including omniModule, l
     assert.equal(statusAfterImport.getAttribute('data-tone'), 'ok', 'Green toast must survive cross-language panel rebuild');
     assert.equal(statusAfterImport.textContent, i18nLocales.getUiStrings('en').cfgImportOk);
 
-    // 6. Cross-language Reset Defaults (en -> auto -> zh-CN) restores defaults & preserves green 'ok' toast in zh-CN
+    // 6. Cross-language Reset Defaults (en -> th-TH) restores Thai defaults & preserves green 'ok' toast
     sec.querySelector('button[data-ag-cs-cfg-action="reset"]').click();
     sec = doc.getElementById(settingsPanel.SETTINGS_SEC_ID);
-    assert.equal(state.language, 'auto');
-    assert.equal(sec.getAttribute('data-ag-cs-lang'), 'zh-CN');
+    assert.equal(state.language, 'th-TH');
+    assert.equal(sec.getAttribute('data-ag-cs-lang'), 'th-TH');
     assert.equal(state.omniModule, 'on');
     assert.equal(state.linkTarget, 'builtin');
     const statusAfterReset = sec.querySelector('[data-ag-cs-cfg-status]');
     assert.equal(statusAfterReset.getAttribute('data-tone'), 'ok');
-    assert.equal(statusAfterReset.textContent, i18nLocales.getUiStrings('zh-CN').cfgResetOk);
+    assert.equal(statusAfterReset.textContent, i18nLocales.getUiStrings('th-TH').cfgResetOk);
 
     // 7. Dynamic lightPreset context hints across dark, light+warm, light+host, light+obsidian
     const getLpDesc = () => doc.getElementById(settingsPanel.SETTINGS_SEC_ID).querySelector('[data-ag-cs-row="lightPreset"] [data-k="d"]').textContent;
-    const zhUi = i18nLocales.getUiStrings('zh-CN');
+    const zhUi = i18nLocales.getUiStrings('th-TH');
     assert.equal(getLpDesc(), zhUi.lightPresetHintDark);
 
     doc.documentElement.setAttribute('data-ag-cs-theme', 'light');

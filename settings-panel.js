@@ -1754,6 +1754,7 @@
       restoreScriptBtn: 'Çevrimdışı Geri Yükleme Betiği',
       restoreScriptReadyTpl: 'Geri yükleme betiği hazır ({0}). Antigravity’yi kapatıp çalıştırın: {1}',
     }),
+    'th-TH': _thStorageWb,
   });
 
   const getStorageWbUi = (lang) => {
@@ -1765,7 +1766,7 @@
     if (s === 'es' || s.startsWith('es-')) return STORAGE_WB_UI.es;
     if (s === 'fr' || s.startsWith('fr-')) return STORAGE_WB_UI.fr;
     if (s === 'de' || s.startsWith('de-')) return STORAGE_WB_UI.de;
-    if (s === 'th' || s.startsWith('th-') || s === 'thai') return _thStorageWb || STORAGE_WB_UI.en;
+    if (s === 'th' || s.startsWith('th-') || s === 'thai') return STORAGE_WB_UI['th-TH'] || STORAGE_WB_UI.en;
     if (s === 'tr' || s.startsWith('tr-') || s === 'turkish' || s === 'türkçe' || s === 'turkce') return STORAGE_WB_UI.tr;
     return STORAGE_WB_UI.en;
   };

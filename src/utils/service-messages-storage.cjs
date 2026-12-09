@@ -1,10 +1,11 @@
 // 存储守卫、遥测与离线无损归档 9 语面向用户消息词典（L0 纯 CJS，合并 CLI 词典，单文件严格 <= 40 KB）
 'use strict';
 
-const { SUPPORTED_SERVICE_LOCALES, createMessageResolver } = require('./service-locale.cjs');
+const { SUPPORTED_SERVICE_LOCALES, createMessageResolver, withThaiFallback } = require('./service-locale.cjs');
+const THAI_SERVICE_MESSAGES = require('./service-messages-th.cjs');
 const { ARCHIVE_CLI_MESSAGES } = require('./service-messages-archive-cli.cjs');
 
-const STORAGE_CORE_MESSAGES = Object.freeze({
+const STORAGE_CORE_MESSAGES_BASE = Object.freeze({
   'zh-CN': {
     archiveInProgress: '已有归档或还原任务正在执行，请勿重复触发。',
     hostBusyArchive: '检测到运行中的对话、后台/定时任务或 Swarm 会话，请先停止后再点立即归档；或使用下方离线脚本在手动退出 Antigravity 后双击运行。',
@@ -223,11 +224,12 @@ const STORAGE_CORE_MESSAGES = Object.freeze({
   },
 });
 
+const STORAGE_CORE_MESSAGES = withThaiFallback(STORAGE_CORE_MESSAGES_BASE, THAI_SERVICE_MESSAGES.storage);
 const STORAGE_MESSAGES = Object.freeze(
   Object.fromEntries(
     SUPPORTED_SERVICE_LOCALES.map((loc) => [
       loc,
-      Object.freeze({ ...STORAGE_CORE_MESSAGES[loc], ...ARCHIVE_CLI_MESSAGES[loc] }),
+      Object.freeze({ ...(STORAGE_CORE_MESSAGES[loc] || STORAGE_CORE_MESSAGES.en), ...(ARCHIVE_CLI_MESSAGES[loc] || ARCHIVE_CLI_MESSAGES.en) }),
     ])
   )
 );

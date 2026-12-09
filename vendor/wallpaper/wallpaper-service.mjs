@@ -140,7 +140,7 @@ export function createWallpaperService(opts = {}) {
     configPath, baseDir, sidecarDataDir: opts.sidecarDataDir, homeDir: opts.homeDir,
     weConfigPath: opts.weConfigPath, legacyDirs: opts.legacyDirs,
     pluginDir: opts.pluginDir || opts.rootDir, legacyDlcDir: opts.legacyDlcDir,
-    dlcDir, renderedCacheDir, platform, arch: opts.arch, validateOpts, weBridge, wgcRunner, setLiveSlotState, clearLiveSlotState,
+    dlcDir, renderedCacheDir, platform, arch: opts.arch || process.arch, validateOpts, weBridge, wgcRunner, setLiveSlotState, clearLiveSlotState,
     getLiveSceneState: () => liveSceneState,
     toPublicLiveScene,
     getSlotMediaUrl: (s) => streamCtrl.getSlotMediaUrl(s),

@@ -352,7 +352,6 @@ test('Obsidian Prism brand compliance, GPL-3.0 LICENSE, NOTICE, CITATION.cff, TH
     'vendor/pulse-dashboard/sidecars/panel/sdk.mjs',
     'vendor/pulse-dashboard/sidecars/panel/format.mjs',
     'vendor/pulse-dashboard/compat/inline-widget.cjs',
-    'vendor/pulse-dashboard/compat/usage-ui.cjs',
     'vendor/pulse-dashboard/compat/runtime-ui.mjs',
   ];
   for (const rel of prunedDeadVendorFiles) {

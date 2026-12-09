@@ -326,7 +326,7 @@ test('createDomTranslator returns null and leaves Antigravity host DOM untouched
   assert.equal(html.hasAttribute('data-ag-cs-cjk'), false);
 });
 
-test('v1.0.1 i18n keys cover all 8 languages for scene presets, 6 new config keys, sub-tabs, backup/reset & quotas', () => {
+test('v1.0.1 i18n keys cover all 10 locales for scene presets, 6 new config keys, sub-tabs, backup/reset & quotas', () => {
   const requiredNewKeys = [
     'presetBarLabel',
     'presetUltra',
@@ -412,25 +412,25 @@ test('v1.0.1 i18n keys cover all 8 languages for scene presets, 6 new config key
 });
 
 test('settings-panel schema, scene presets, strict apiKey-stripping JSON export, and allowlist-validated JSON import', () => {
-  // Verify all 39 global config keys (including darkAura, darkAuraStyle, convRipple, effortMemory, periodicModelPicker, contextMenu, sidebarNavFold, scrollBottomMotion, hostLocalization, omniModule, linkTarget, sidebarStudio, autoUpdate, updateChannel & autoArchiveOnExit) match exact contract
+  // Verify all 47 global config keys, including Thai Edition and upstream v1.0.9 additions, match exact contract
   const { PRISM_SETTINGS_SCHEMA, SCENE_PRESETS, buildSanitizedConfigExport, validateImportedConfigJson, getDefaultSettingsPatch } =
     settingsPanel;
-  assert.equal(Object.keys(PRISM_SETTINGS_SCHEMA).length, 39);
+  assert.equal(Object.keys(PRISM_SETTINGS_SCHEMA).length, 47);
   assert.deepEqual(PRISM_SETTINGS_SCHEMA.homeRipple.allowed, [true, false]);
   assert.equal(PRISM_SETTINGS_SCHEMA.homeRipple.default, true);
   assert.deepEqual(PRISM_SETTINGS_SCHEMA.convRipple.allowed, ['off', 'subtle', 'medium', 'full']);
   assert.equal(PRISM_SETTINGS_SCHEMA.convRipple.default, 'off');
   assert.deepEqual(PRISM_SETTINGS_SCHEMA.darkAura.allowed, ['subtle', 'balanced', 'vivid']);
-  assert.equal(PRISM_SETTINGS_SCHEMA.darkAura.default, 'balanced');
+  assert.equal(PRISM_SETTINGS_SCHEMA.darkAura.default, 'subtle');
   assert.deepEqual(PRISM_SETTINGS_SCHEMA.darkAuraStyle.allowed, ['prism', 'neon']);
   assert.equal(PRISM_SETTINGS_SCHEMA.darkAuraStyle.default, 'prism');
   assert.deepEqual(PRISM_SETTINGS_SCHEMA.autoArchiveOnExit.allowed, [true, false]);
   assert.equal(PRISM_SETTINGS_SCHEMA.autoArchiveOnExit.default, false);
   assert.deepEqual(PRISM_SETTINGS_SCHEMA.effortMemory.allowed, ['on', 'off']);
   assert.equal(PRISM_SETTINGS_SCHEMA.effortMemory.default, 'on');
-  assert.deepEqual(PRISM_SETTINGS_SCHEMA.periodicModelPicker.allowed, ['on', 'off']);
-  assert.equal(PRISM_SETTINGS_SCHEMA.periodicModelPicker.default, 'on');
-  for (const lang of ['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de']) {
+  assert.deepEqual(PRISM_SETTINGS_SCHEMA.periodicModelPicker.allowed, ['standard', 'keyboard3d', 'off']);
+  assert.equal(PRISM_SETTINGS_SCHEMA.periodicModelPicker.default, 'standard');
+  for (const lang of ['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'tr', 'th-TH']) {
     const ui = i18nLocales.getUiStrings(lang);
     assert.ok(typeof ui.setPeriodicPickerTitle === 'string' && ui.setPeriodicPickerTitle.trim().length > 0, `Missing setPeriodicPickerTitle for ${lang}`);
     assert.ok(typeof ui.setPeriodicPickerDesc === 'string' && ui.setPeriodicPickerDesc.trim().length > 0, `Missing setPeriodicPickerDesc for ${lang}`);
@@ -443,7 +443,7 @@ test('settings-panel schema, scene presets, strict apiKey-stripping JSON export,
   assert.equal(PRISM_SETTINGS_SCHEMA.hostLocalization.default, 'auto');
   assert.deepEqual(PRISM_SETTINGS_SCHEMA.accentTone.allowed, ['follow', 'cobalt', 'iris', 'amber', 'mono']);
   assert.deepEqual(PRISM_SETTINGS_SCHEMA.cornerStyle.allowed, ['sharp', 'balanced', 'soft']);
-  assert.deepEqual(PRISM_SETTINGS_SCHEMA.codeFont.allowed, ['default', 'jetbrains', 'cascadia', 'sfmono']);
+  assert.deepEqual(PRISM_SETTINGS_SCHEMA.codeFont.allowed, ['default', 'jetbrains', 'cascadia', 'sfmono', 'custom']);
   assert.deepEqual(PRISM_SETTINGS_SCHEMA.codeLigatures.allowed, [true, false]);
   assert.deepEqual(PRISM_SETTINGS_SCHEMA.ambientIntensity.allowed, ['0', '35', '70', '100']);
   assert.deepEqual(PRISM_SETTINGS_SCHEMA.thoughtView.allowed, ['immersive', 'bilingual']);
@@ -537,18 +537,18 @@ test('settings-panel schema, scene presets, strict apiKey-stripping JSON export,
   assert.equal(validateImportedConfigJson('not-json').ok, false);
   assert.equal(validateImportedConfigJson('{"unknownOnly": 1}').ok, false);
   const defaultPatch = getDefaultSettingsPatch();
-  assert.equal(Object.keys(defaultPatch).length, 39);
+  assert.equal(Object.keys(defaultPatch).length, 47);
   assert.equal(defaultPatch.homeRipple, true);
   assert.equal(defaultPatch.convRipple, 'off');
-  assert.equal(defaultPatch.darkAura, 'balanced');
+  assert.equal(defaultPatch.darkAura, 'subtle');
   assert.equal(defaultPatch.darkAuraStyle, 'prism');
   assert.equal(defaultPatch.autoArchiveOnExit, false);
   assert.equal(defaultPatch.effortMemory, 'on');
-  assert.equal(defaultPatch.periodicModelPicker, 'on');
+  assert.equal(defaultPatch.periodicModelPicker, 'standard');
   assert.equal(defaultPatch.sidebarNavFold, 'off');
   assert.equal(defaultPatch.scrollBottomMotion, 'smooth');
 
-  // convRipple & darkAura/darkAuraStyle 8-language i18n coverage (0 CJK in en/es/fr/de, 0 runtime slice leak)
+  // convRipple & darkAura/darkAuraStyle 10-locale i18n coverage (0 CJK in en/es/fr/de, 0 runtime slice leak)
   const CJK_RE_CR = /[\u3000-\u30ff\u3400-\u9fff\uac00-\ud7af\uff00-\uffef]/;
   const runtimeKeySetCr = new Set(i18nLocales.RUNTIME_UI_KEYS);
   const convI18nKeys = [
@@ -559,7 +559,7 @@ test('settings-panel schema, scene presets, strict apiKey-stripping JSON export,
   for (const ck of convI18nKeys) {
     assert.equal(runtimeKeySetCr.has(ck), false, `${ck} must NOT be in RUNTIME_UI_KEYS`);
   }
-  for (const lang of ['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de']) {
+  for (const lang of ['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'tr', 'th-TH']) {
     const ui = i18nLocales.getUiStrings(lang);
     for (const ck of convI18nKeys) {
       assert.ok(typeof ui[ck] === 'string' && ui[ck].trim().length > 0, `Missing ${ck} for ${lang}`);
@@ -609,13 +609,13 @@ test('UX-1 / OP-5 / UX-4 / UX-9 regressions: async thought config export, tech->
   assert.equal(importedLegacy.ok, true);
   assert.equal(importedLegacy.thought.stylePreset, 'technical');
 
-  // 3. 8-language lightPreset context hints, optFontSfmono, and swarmSplitSub
-  for (const lang of ['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de']) {
+  // 3. 10-locale lightPreset context hints, optFontSfmono, and swarmSplitSub
+  for (const lang of ['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'tr', 'th-TH']) {
     const ui = i18nLocales.getUiStrings(lang);
     assert.ok(ui.lightPresetHintDark && ui.lightPresetHintDark.length > 4);
     assert.ok(ui.lightPresetHintWarm && ui.lightPresetHintWarm.length > 4);
     assert.ok(ui.lightPresetHintHost && ui.lightPresetHintHost.length > 4);
-    assert.equal(ui.optFontSfmono, 'SF Mono / Consolas');
+    assert.equal(ui.optFontSfmono, lang === 'th-TH' ? 'ฟอนต์ SF Mono / Consolas' : 'SF Mono / Consolas');
     assert.equal(typeof ui.swarmSplitSub, 'function');
     const splitStr = ui.swarmSplitSub(62, 38);
     assert.ok(/\b62\s*%/.test(splitStr) && /\b38\s*%/.test(splitStr), `Unexpected swarmSplitSub(${lang}): ${splitStr}`);
@@ -629,7 +629,7 @@ test('Thai Edition defaults to th-TH; auto import still resolves navigator.langu
   assert.equal(exCfg.language, 'th-TH');
   assert.equal(exCfg.lang, 'th-TH');
 
-  // PR #41 & PR #49: 6 new runtime UI keys present in i18n-locales (8-lang, 0 CJK in en/es/fr/de) AND in Channel 1 __uiSlice
+  // Home Studio runtime UI keys are localized in i18n-locales and carried by the dedicated Ch12 __uiSlice.
   const homeKeys = [
     'homeScopeAll',
     'homeScopeActive',
@@ -639,7 +639,7 @@ test('Thai Edition defaults to th-TH; auto import still resolves navigator.langu
     'homeLocalScopeNote',
   ];
   const CJK_RE = /[\u4e00-\u9fff\u3400-\u4dbf]/;
-  for (const lang of ['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de']) {
+  for (const lang of ['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'tr', 'th-TH']) {
     const ui = i18nLocales.getUiStrings(lang);
     const slice = i18nLocales.getRuntimeUiSlice(lang);
     for (const k of homeKeys) {
@@ -652,11 +652,12 @@ test('Thai Edition defaults to th-TH; auto import still resolves navigator.langu
   }
   const ch1Expr = cdp.buildInjectExpression(cdp.DEFAULT_CONFIG);
   assert.ok(Buffer.byteLength(ch1Expr, 'utf8') < 685000, 'Channel 1 bundle must stay < 685,000 B');
+  const ch12Expr = cdp.buildHomeStudioChannelExpression({ language: 'th-TH' }, { noDiskCache: true });
   for (const k of homeKeys) {
-    assert.ok(ch1Expr.includes(`"${k}"`), `Channel 1 bootCfg __uiSlice must include ${k}`);
+    assert.ok(ch12Expr.includes(`"${k}"`), `Channel 12 bootCfg __uiSlice must include ${k}`);
   }
 
-  // Run Channel 1 + Channel 9 settings in VM to verify auto language resolution across 8 languages
+  // Run Channel 1 + Channel 9 settings in VM to verify auto language resolution across 10 locales
   const settingsCh9Expr = cdp.buildSettingsChannelExpression();
   const runRuntimeWithNav = (cfgOverride, navObj) => {
     const createDom = () => {

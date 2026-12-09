@@ -2825,7 +2825,7 @@ test('27. Dock Track 2 regressions: Appearance zoom/font/native bridge, AI clear
 
   try {
     // features: { dockWidthPx: null } must NOT be miscounted as a modified item
-  dock.sync({ language: 'auto', hiddenDockTabs: '', features: { dockWidthPx: null } });
+  dock.sync({ language: 'th-TH', hiddenDockTabs: '', features: { dockWidthPx: null } });
   const nullWidthMods = ht.collectMods(dock.getState(), win.__agPrismDockStore.DEFAULT_CONFIG, new Set(), win.__agPrismDockStore);
   assert.equal(nullWidthMods.some((m) => m.key === 'features.dockWidthPx'), false, 'features.dockWidthPx=null must not appear in collectMods');
   assert.equal(dock.getState().modifiedCount, 0, 'features.dockWidthPx=null must keep modifiedCount at 0');

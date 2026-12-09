@@ -453,7 +453,7 @@ test('WallpaperService + PrismDock RPC: select-steam live-wgc、不落盘 token�
   makeSampleMp4(path.join(videoDir, 'loop.mp4'));
   makeSampleJpg(path.join(videoDir, 'preview.jpg'));
 
-  assert.equal(installLocalEngineDlc('wallpaper-scene-engine', { baseDir: tmp, dlcDir, platform: 'win32' }).ok, true);
+  assert.equal(installLocalEngineDlc('wallpaper-scene-engine', { baseDir: tmp, dlcDir, platform: 'win32', arch: 'x64' }).ok, true);
   fs.mkdirSync(path.dirname(wgcBinExe), { recursive: true });
   fs.writeFileSync(wgcBinExe, Buffer.from('MZ-mock-wgc-bridge'));
 
@@ -467,7 +467,7 @@ test('WallpaperService + PrismDock RPC: select-steam live-wgc、不落盘 token�
     configPath,
     dlcDir,
     wgcBridgeExe: wgcBinExe,
-    platform: 'win32',
+    platform: 'win32', arch: 'x64',
     openWaitMs: 5,
     stopGraceMs: 10,
     readyTimeoutMs: 250,
@@ -627,7 +627,7 @@ test('live-wgc 启动仅下发偏离默认值的增量覆盖属性，we-scene-pr
     },
   }));
   makeSampleJpg(path.join(sceneDir, 'preview.jpg'));
-  assert.equal(installLocalEngineDlc('wallpaper-scene-engine', { baseDir: tmp, dlcDir, platform: 'win32' }).ok, true);
+  assert.equal(installLocalEngineDlc('wallpaper-scene-engine', { baseDir: tmp, dlcDir, platform: 'win32', arch: 'x64' }).ok, true);
   fs.mkdirSync(path.dirname(wgcBinExe), { recursive: true });
   fs.writeFileSync(wgcBinExe, Buffer.from('MZ-mock-wgc-bridge'));
 
@@ -638,7 +638,7 @@ test('live-wgc 启动仅下发偏离默认值的增量覆盖属性，we-scene-pr
     configPath,
     dlcDir,
     wgcBridgeExe: wgcBinExe,
-    platform: 'win32',
+    platform: 'win32', arch: 'x64',
     openWaitMs: 5,
     stopGraceMs: 10,
     readyTimeoutMs: 250,
@@ -1638,7 +1638,7 @@ test('Task B4: legacy manifest.json without integrity fails isSceneDlcInstalled,
       baseDir: tmp,
       dlcDir,
       configPath: path.join(tmp, 'wallpaper.json'),
-      platform: 'win32',
+      platform: 'win32', arch: 'x64',
       detectEnvironmentImpl: async () => ({
         ok: true, supported: true, weExe: 'C:\\WE\\wallpaper64.exe', ffmpegExe: 'C:\\ffmpeg\\ffmpeg.exe',
         preferredEncoder: 'libx264', wgcAvailable: false,
@@ -1767,7 +1767,7 @@ test('Task B4: pre-await epoch lock in we-scene-render & we-scene-switch-mode ab
   fs.mkdirSync(sceneDir, { recursive: true });
   fs.writeFileSync(path.join(sceneDir, 'project.json'), JSON.stringify({ type: 'scene', title: 'Epoch Scene', preview: 'preview.jpg' }));
   makeSampleJpg(path.join(sceneDir, 'preview.jpg'));
-  assert.equal(installLocalEngineDlc('wallpaper-scene-engine', { baseDir: tmp, dlcDir, platform: 'win32' }).ok, true);
+  assert.equal(installLocalEngineDlc('wallpaper-scene-engine', { baseDir: tmp, dlcDir, platform: 'win32', arch: 'x64' }).ok, true);
 
   let stopCalls = 0;
   let bakeCalls = 0;
@@ -1785,7 +1785,7 @@ test('Task B4: pre-await epoch lock in we-scene-render & we-scene-switch-mode ab
     baseDir: tmp,
     dlcDir,
     configPath: path.join(tmp, 'wallpaper.json'),
-    platform: 'win32',
+    platform: 'win32', arch: 'x64',
     weBridge: {
       computePropertiesHash: () => 'abcdef012345',
       detectEnvironment: async () => {

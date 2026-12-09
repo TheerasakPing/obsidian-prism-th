@@ -1048,7 +1048,7 @@ return true;
         let trigBtn = qs(rail, S_TRIG) || null;
         if (!trigBtn && doc.createElement && rail.appendChild) {
           trigBtn = markOwn(mkBtn('ag-cs-nav-outline-trigger', '☰'), false);
-          sa(trigBtn, 'aria-label', getStrings().outlineBtn || 'Outline');
+          sa(trigBtn, 'aria-label', getStrings().outlineBtn || '');
           trigBtn.addEventListener('pointerenter', () => scheduleOpenNavOutline(rail), PO);
           trigBtn.addEventListener('click', (ev) => { ev?.stopPropagation?.(); outlineOpen ? closeNavOutline() : openNavOutline(rail); });
           trigBtn = markNoTr(mk('button', 'ag-cs-nav-outline-trigger', '☰'));

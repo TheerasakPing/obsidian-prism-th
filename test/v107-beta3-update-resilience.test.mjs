@@ -845,9 +845,10 @@ test('任务 2 & 3: 四端 --purge-data 补齐 obsidian-prism-wallpaper.json（�
   assert.ok(readmeZh.includes('npm run install:plugin') && readmeZh.includes('node tools/install-plugin.cjs --status'));
   assert.ok(readmeZh.includes('ห้ามใช้ `npm run inject` เพียงอย่างเดียวในการติดตั้ง'));
   assert.ok(readmeZh.includes('วินิจฉัยในคลิกเดียว'), 'Thai README must document the one-click diagnostic action');
-  assert.ok(readmeEn.includes('npm run install:plugin') && readmeEn.includes('node tools/install-plugin.cjs --status'));
-  assert.ok(readmeEn.includes('Do NOT use `npm run inject`'));
-  assert.ok(readmeEn.includes('1-Click Diagnose'));
+  assert.ok(readmeEn.includes('English documentation is now the primary') && readmeEn.includes('[`README.md`](./README.md)'), 'README.en.md must remain a working pointer to the canonical English README');
+  assert.ok(readmeZh.includes('npm run install:plugin') && readmeZh.includes('node tools/install-plugin.cjs --status'));
+  assert.ok(readmeZh.includes('Do NOT use `npm run inject`'));
+  assert.ok(readmeZh.includes('1-Click Diagnose'));
 });
 
 test('#229 [P1-6] (Windows C#): 内存级 hostKey 去重兜底、ACCESS_DENIED/无窗跳过 PowerShell 风暴、连续 2 次探活判死与 ConnectionRefused 立即判死', {

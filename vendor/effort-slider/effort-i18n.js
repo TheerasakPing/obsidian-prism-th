@@ -1,11 +1,11 @@
 // Obsidian Prism — Effort Slider Settings 9-Locale Dictionary (UMD, 0 CJK in non-CJK locales)
 (function (root, factory) {
-  var api = factory();
+  var api = factory(root);
   if (typeof module === 'object' && module && typeof module.exports === 'object') module.exports = api;
   if (root && typeof root === 'object') root.__agEffortSliderI18n = api;
   if (typeof globalThis === 'object' && globalThis) globalThis.__agEffortSliderI18n = api;
   if (typeof window === 'object' && window) window.__agEffortSliderI18n = api;
-})(typeof globalThis !== 'undefined' ? globalThis : typeof window !== 'undefined' ? window : this, function () {
+})(typeof globalThis !== 'undefined' ? globalThis : typeof window !== 'undefined' ? window : this, function (root) {
   'use strict';
 
   var KEYS = [
@@ -20,7 +20,7 @@
     return Object.freeze(out);
   }
 
-  var EFFORT_SETTINGS_I18N = Object.freeze({
+  var EFFORT_SETTINGS_I18N = {
     'zh-CN': pack([
       '动画效果',
       '快速动画', '拨过 1/3 即切档 · ~70ms 快速吸附',
@@ -120,10 +120,23 @@
       'Gizli', 'Tüm kademe noktalarını gizle',
       'Tanı Kopyala', 'Kopyalandı', 'Sıfırla', 'Kapat',
     ]),
-  });
+  };
+
+  var thaiPack = null;
+  try {
+    thaiPack = typeof require === 'function' ? require('./effort-i18n-th.js') : root && root.__agEffortSliderI18nTh;
+  } catch (_) {
+    thaiPack = root && root.__agEffortSliderI18nTh;
+  }
+  if (thaiPack && typeof thaiPack === 'object') {
+    EFFORT_SETTINGS_I18N['th-TH'] = pack(KEYS.map(function (key) { return thaiPack[key] || EFFORT_SETTINGS_I18N.en[key]; }));
+  }
+  Object.freeze(EFFORT_SETTINGS_I18N);
 
   function getPack(lang) {
-    return EFFORT_SETTINGS_I18N[lang] || EFFORT_SETTINGS_I18N.en;
+    var normalized = String(lang || 'en').trim().replace(/_/g, '-');
+    if (/^th(?:-|$)/i.test(normalized) || /^thai$/i.test(normalized)) normalized = 'th-TH';
+    return EFFORT_SETTINGS_I18N[normalized] || EFFORT_SETTINGS_I18N.en;
   }
 
   return Object.freeze({

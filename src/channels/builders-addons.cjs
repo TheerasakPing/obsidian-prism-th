@@ -212,6 +212,13 @@ ${CHANNEL_MAIN_FRAME_HOST_GUARD}
           const packedTr = packTextJsExpr(trJson, 5600);
           parts.push(`globalThis.__agPrismI18nTr=JSON.parse(${packedTr});if(typeof window!=="undefined")window.__agPrismI18nTr=globalThis.__agPrismI18nTr`);
         }
+        if (hasLocTh) {
+          try { delete require.cache[require.resolve(locThPath)]; } catch {}
+          const thData = require(locThPath);
+          const thJson = JSON.stringify(thData).replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+          const packedTh = packTextJsExpr(thJson, 5600);
+          parts.push(`globalThis.__agPrismThaiUiLocale=JSON.parse(${packedTh});if(typeof window!=="undefined")window.__agPrismThaiUiLocale=globalThis.__agPrismThaiUiLocale`);
+        }
         parts.push(minifySingleSource(fs.readFileSync(locPath, 'utf8'), { allowMemberProps: false }));
         if (hasBrand) parts.push(minifySingleSource(fs.readFileSync(brandPath, 'utf8'), { allowMemberProps: false }));
         if (hasI18nExt) {

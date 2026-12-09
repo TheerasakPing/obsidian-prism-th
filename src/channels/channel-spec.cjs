@@ -25,6 +25,7 @@ function resolveChannelLocaleSig(cfg) {
   if (lo.startsWith('es')) return 'es';
   if (lo.startsWith('fr')) return 'fr';
   if (lo.startsWith('de')) return 'de';
+  if (lo === 'th' || lo.startsWith('th-') || lo === 'thai') return 'th-TH';
   if (lo.startsWith('tr') || lo === 'turkish' || lo === 'türkçe') return 'tr';
   return 'en';
 }

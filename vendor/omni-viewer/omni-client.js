@@ -198,6 +198,7 @@
     [/^fr\b|^french$/, 'fr'],
     [/^de\b|^german$/, 'de'],
     [/^tr\b|^turkish$|^türkçe$|^turkce$/, 'tr'],
+    [/^th\b|^thai$/, 'th-TH'],
     [/^en\b|^english$/, 'en'],
   ];
 

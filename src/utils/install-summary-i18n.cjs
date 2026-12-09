@@ -5,9 +5,11 @@ const {
   resolveServiceLocale,
   detectSystemServiceLocale,
   formatTemplate,
+  withThaiFallback,
 } = require('./service-locale.cjs');
+const THAI_SERVICE_MESSAGES = require('./service-messages-th.cjs');
 
-const INSTALL_SUMMARY_I18N = Object.freeze({
+const INSTALL_SUMMARY_I18N_BASE = Object.freeze({
   'zh-CN': {
     header: '================ Obsidian Prism 安装自检摘要 ================',
     prefix: '[中文] ',
@@ -225,6 +227,9 @@ const INSTALL_SUMMARY_I18N = Object.freeze({
     healthy: 'Durum sağlıklı. İstediğiniz zaman `node tools/install-plugin.cjs --status` ile doğrulayabilirsiniz.',
   },
 });
+
+
+const INSTALL_SUMMARY_I18N = withThaiFallback(INSTALL_SUMMARY_I18N_BASE, THAI_SERVICE_MESSAGES.installSummary);
 
 function buildLocaleSummaryLines(lang, ctx, includePrefix) {
   const d = INSTALL_SUMMARY_I18N[lang] || INSTALL_SUMMARY_I18N.en;

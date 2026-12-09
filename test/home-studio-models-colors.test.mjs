@@ -348,7 +348,7 @@ test('Issue #82: Models tab renders matching unique segment & legend swatch colo
 
 test('Quota loading and refresh labels use locale strings without English hardcoded fallbacks', () => {
   const src = fs.readFileSync(path.join(ROOT, 'home-studio-panel.js'), 'utf8');
-  assert.ok(src.includes("ui.thinkingEllipsis || ui.quotaLoading || ''"));
+  assert.ok(src.includes("ui.quotaLoading || ui.thinkingEllipsis || ''"));
   assert.ok(src.includes("ui.refreshBtnTitle || ''"));
   assert.ok(src.includes("ui.quotaLoading || ui.thinkingEllipsis || ''"));
   assert.ok(src.includes("ui.quotaEmptyHint || ''"));

@@ -1,4 +1,6 @@
-import { THAI_WORKBENCH_I18N } from './workbench-th-i18n.mjs';
+import { THAI_WORKBENCH_I18N as THAI_WORKBENCH_I18N_IMPORTED } from './workbench-th-i18n.mjs';
+const THAI_WORKBENCH_I18N = (typeof globalThis !== 'undefined' && globalThis.__agPrismWorkbenchThaiI18n) || (typeof THAI_WORKBENCH_I18N_IMPORTED !== 'undefined' ? THAI_WORKBENCH_I18N_IMPORTED : Object.freeze({}));
+export { THAI_WORKBENCH_I18N };
 // Obsidian Prism — Omni Streaming Workbench Frontend (workbench-page.mjs)
 import { WORKBENCH_I18N_TR } from './workbench-i18n-tr.mjs';
 
@@ -509,7 +511,7 @@ html, body {
 
 
 
-function bootPrismWorkbench(INIT_STATE, I18N_TABLE) {
+function bootPrismWorkbench(INIT_STATE, I18N_TABLE, THAI_WORKBENCH_I18N = {}) {
   const LANG_IDX = { 'zh-CN': 0, 'zh-TW': 1, en: 2, ja: 3, ko: 4, es: 5, fr: 6, de: 7, tr: 8, 'th-TH': 9 };
   const normalizeLang = (raw) => {
     const s = String(raw || '').trim();
@@ -2823,7 +2825,7 @@ export function renderWorkbenchHtml(ctx = {}) {
     parseJsonLinesTable.toString().replace(/^export\s+/, ''),
     formatTimecodeMs.toString().replace(/^export\s+/, ''),
     bootPrismWorkbench.toString(),
-    `bootPrismWorkbench(${serializeSafeJson(initPayload)}, ${serializeSafeJson(WORKBENCH_I18N)});`,
+    `bootPrismWorkbench(${serializeSafeJson(initPayload)}, ${serializeSafeJson(WORKBENCH_I18N)}, ${serializeSafeJson(THAI_WORKBENCH_I18N)});`,
   ].join('\n');
 
   return `<!DOCTYPE html>

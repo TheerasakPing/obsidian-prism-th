@@ -322,6 +322,7 @@
       'Aviso de memoria y BD de chats',
       'Alerte mémoire et base de chats',
       'Speicher- & Chat-DB-Schutzhinweis',
+      'Bellek ve sohbet veritabanı koruması',
     ],
     storageGuardSummaryTpl: [
       '对话库 {0} · 可安全归档子代理 {1} 个（{2}）· 后台服务内存 {3}（主对话 100% 保留、零删除）',
@@ -1367,10 +1368,10 @@
 
     workspaceAll: ['全部项目', '全部專案', 'All Projects', '全プロジェクト', '전체 프로젝트', 'Todos los proyectos', 'Tous les projets', 'Alle Projekte'],
     workspaceFilterAria: ['按项目筛选用量', '依專案篩選用量', 'Filter usage by workspace', 'ワークスペースで絞り込み', '프로젝트별 사용량 필터', 'Filtrar uso por proyecto', 'Filtrer par espace de travail', 'Nutzung nach Projekt filtern'],
-    homeScopeAll: ['含历史', '含歷史', 'All', '履歴含む', '이력 포함', 'Todo', 'Tout', 'Alle'],
+    homeScopeAll: ['含归档', '含歸檔', 'All', '履歴含む', '보관 포함', 'Todo', 'Tout', 'Alle'],
     homeScopeActive: ['仅当前', '僅當前', 'Current', '現在のみ', '현재만', 'Actuales', 'Actuelles', 'Aktuell'],
     homeScopeActiveCount: ['当前', '當前', 'Active', '現在', '현재', 'Activas', 'Actives', 'Aktiv'],
-    homeScopeArchivedCount: ['历史', '歷史', 'History', '履歴', '이력', 'Hist.', 'Hist.', 'Verlauf'],
+    homeScopeArchivedCount: ['归档', '歸檔', 'Archived', 'アーカイブ', '보관', 'Archiv.', 'Archiv.', 'Archiv.'],
     homeLocalOnlyTag: ['仅本地', '僅本機', 'Local only', 'ローカルのみ', '로컬만', 'Solo local', 'Local', 'Nur lokal'],
     homeLocalScopeNote: [
       '仅统计本机已保存会话（不含云端）',
@@ -1682,6 +1683,7 @@
   };
 
   const RUNTIME_UI_KEYS = Object.freeze([
+    'aboutDisclaimer',
     'studioPlaceholder',
     'optObsidian',
     'optWarm',

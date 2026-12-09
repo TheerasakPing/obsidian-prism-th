@@ -2012,7 +2012,7 @@ test('WallpaperStudioServer: 无宿主环境变量自举（127.0.0.1:0 + 48位�
   }
 });
 
-test('dispatchWallpaperUiCommand(target=settings) 优先打开 Prism Dock wallpaper Tab，且 HUD/设置卡片 9 语种无 Wallpaper Studio 残留', async () => {
+test('dispatchWallpaperUiCommand(target=settings) 优先打开 Prism Dock wallpaper Tab，且 HUD/设置卡片 10 语种无 Wallpaper Studio 残留', async () => {
   const entry = createTrustedMockEntry({ id: 'win-dock-open', contextId: 21 });
   const openedTabs = [];
   entry.session.send = async (method, params) => {
@@ -2038,13 +2038,13 @@ test('dispatchWallpaperUiCommand(target=settings) 优先打开 Prism Dock wallpa
   assert.equal(res.via, 'prism-dock');
   assert.deepEqual(JSON.parse(JSON.stringify(openedTabs)), [{ tab: 'wallpaper' }]);
 
-  // 校验 9 语种 hud-i18n 与 settings-ui-i18n 无 "Wallpaper Studio" 残留且非 CJK 0 汉字
+  // 校验 10 语种 hud-i18n 与 settings-ui-i18n 无 "Wallpaper Studio" 残留且非 CJK 0 汉字
   const hudI18n = require(path.join(ROOT, 'vendor', 'wallpaper', 'hud-i18n.js'));
   const setI18n = require(path.join(ROOT, 'vendor', 'wallpaper', 'settings-ui-i18n.js'));
-  const locales = ['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'tr'];
-  const nonCjk = ['en', 'ko', 'es', 'fr', 'de', 'tr'];
+  const locales = ['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'tr', 'th-TH'];
+  const nonCjk = ['en', 'ko', 'es', 'fr', 'de', 'tr', 'th-TH'];
   for (const [name, dict] of [['hud-i18n', hudI18n.HUD_I18N], ['settings-ui-i18n', setI18n.WALLPAPER_I18N]]) {
-    assert.deepEqual(Object.keys(dict).sort(), [...locales].sort(), `${name} must cover exact 9 locales`);
+    assert.deepEqual(Object.keys(dict).sort(), [...locales].sort(), `${name} must cover exact 10 locales`);
     for (const loc of locales) {
       for (const [k, v] of Object.entries(dict[loc])) {
         assert.ok(typeof v === 'string' && v.trim().length > 0, `${name}[${loc}].${k} must be non-empty`);

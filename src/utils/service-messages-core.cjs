@@ -1,9 +1,10 @@
 // 思考翻译服务与侧栏工作室服务 9 语面向用户消息词典（L0 纯 CJS，非 CJK 零汉字）
 'use strict';
 
-const { createMessageResolver } = require('./service-locale.cjs');
+const { createMessageResolver, withThaiFallback } = require('./service-locale.cjs');
+const THAI_SERVICE_MESSAGES = require('./service-messages-th.cjs');
 
-const TRANSLATOR_MESSAGES = Object.freeze({
+const TRANSLATOR_MESSAGES_BASE = Object.freeze({
   'zh-CN': {
     defaultProfileName: 'OpenAI 兼容主力渠道',
     profileFallbackName: '渠道 {n}',
@@ -96,7 +97,7 @@ const TRANSLATOR_MESSAGES = Object.freeze({
   },
 });
 
-const SIDEBAR_MESSAGES = Object.freeze({
+const SIDEBAR_MESSAGES_BASE = Object.freeze({
   'zh-CN': {
     folderNameType: '文件夹名称必须为字符串',
     folderNameEmpty: '文件夹名称不能为空',
@@ -324,6 +325,8 @@ const SIDEBAR_MESSAGES = Object.freeze({
   },
 });
 
+const TRANSLATOR_MESSAGES = withThaiFallback(TRANSLATOR_MESSAGES_BASE, THAI_SERVICE_MESSAGES.translator);
+const SIDEBAR_MESSAGES = withThaiFallback(SIDEBAR_MESSAGES_BASE, THAI_SERVICE_MESSAGES.sidebar);
 const getTranslatorMessage = createMessageResolver(TRANSLATOR_MESSAGES);
 const getSidebarMessage = createMessageResolver(SIDEBAR_MESSAGES);
 
