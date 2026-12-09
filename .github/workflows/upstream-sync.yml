@@ -1,0 +1,127 @@
+name: Upstream Sync (Thai Edition)
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      upstream_ref:
+        description: 'Upstream ref to sync (default: main)'
+        required: false
+        default: 'main'
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upstream-sync-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'TheerasakPing/obsidian-prism-th'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout Thai integration branch
+        uses: actions/checkout@v4
+        with:
+          ref: integration/upstream-v1.0.8-beta.3
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Configure Git identity and fetch upstream
+        shell: bash
+        env:
+          UPSTREAM_REF: ${{ inputs.upstream_ref || 'main' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git check-ref-format --branch "$UPSTREAM_REF" >/dev/null || {
+            echo "Invalid upstream branch ref: ${UPSTREAM_REF}" >&2
+            exit 1
+          }
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/RMvdesi/obsidian-prism.git
+          # Upstream is fetch-only by policy. Never allow a push destination.
+          git remote set-url --push upstream DISABLED
+          test "$(git remote get-url --push upstream)" = "DISABLED"
+          git fetch upstream --tags --prune
+          git show-ref --verify --quiet "refs/remotes/upstream/${UPSTREAM_REF}" || {
+            echo "Upstream ref not found: ${UPSTREAM_REF}" >&2
+            exit 1
+          }
+          echo "UPSTREAM_SHA=$(git rev-parse "refs/remotes/upstream/${UPSTREAM_REF}")" >> "$GITHUB_ENV"
+          echo "UPSTREAM_REF=${UPSTREAM_REF}" >> "$GITHUB_ENV"
+
+      - name: Merge upstream without overwriting Thai-specific history
+        shell: bash
+        run: |
+          if git merge-base --is-ancestor "$UPSTREAM_SHA" HEAD; then
+            echo "Already contains upstream commit $UPSTREAM_SHA"
+            echo "SYNC_CHANGED=false" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          if git merge-base --is-ancestor HEAD "$UPSTREAM_SHA"; then
+            echo "Thai branch is behind upstream; fast-forwarding integration branch candidate"
+          fi
+          # Preserve the Thai Edition locale tree byte-for-byte across upstream merges.
+          # Translation is applied explicitly in the next step, with unknown strings queued for review.
+          mkdir -p "$RUNNER_TEMP/prism-thai-preserve"
+          git archive HEAD locales/th-TH | tar -x -C "$RUNNER_TEMP/prism-thai-preserve"
+          git merge --no-ff --no-edit "$UPSTREAM_SHA"
+          rm -rf locales/th-TH
+          mkdir -p locales
+          cp -R "$RUNNER_TEMP/prism-thai-preserve/locales/th-TH" locales/th-TH
+          echo "SYNC_CHANGED=true" >> "$GITHUB_ENV"
+
+      - name: Update upstream provenance metadata
+        if: env.SYNC_CHANGED == 'true'
+        run: node scripts/update-upstream-metadata.mjs "$UPSTREAM_SHA" "$UPSTREAM_REF"
+
+      - name: Translate new English locale strings offline into Thai
+        if: env.SYNC_CHANGED == 'true'
+        run: npm run translate:th
+
+      - name: Validate Thai locale resources
+        if: env.SYNC_CHANGED == 'true'
+        run: npm run validate:locales
+
+      - name: Run fast regression suite
+        if: env.SYNC_CHANGED == 'true'
+        run: npm run test:fast
+
+      - name: Push isolated sync branch safely
+        if: env.SYNC_CHANGED == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          AUTH_HEADER="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          if git ls-remote --exit-code --heads origin automation/upstream-sync >/dev/null 2>&1; then
+            git fetch origin refs/heads/automation/upstream-sync:refs/remotes/origin/automation/upstream-sync
+            EXPECTED_SHA="$(git rev-parse refs/remotes/origin/automation/upstream-sync)"
+            git -c http.https://github.com/.extraheader="AUTHORIZATION: basic ${AUTH_HEADER}" push --force-with-lease="refs/heads/automation/upstream-sync:${EXPECTED_SHA}" origin HEAD:refs/heads/automation/upstream-sync
+          else
+            git -c http.https://github.com/.extraheader="AUTHORIZATION: basic ${AUTH_HEADER}" push origin HEAD:refs/heads/automation/upstream-sync
+          fi
+
+      - name: Create or update upstream integration pull request
+        if: env.SYNC_CHANGED == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PR_URL="$(gh pr list --state open --head automation/upstream-sync --base integration/upstream-v1.0.8-beta.3 --json url --jq '.[0].url')"
+          if [ -n "$PR_URL" ]; then
+            gh pr edit "$PR_URL" \
+              --title 'chore(upstream): sync latest Obsidian Prism changes' \
+              --body "Automated upstream sync\n\nSource: https://github.com/RMvdesi/obsidian-prism\nRef: $UPSTREAM_REF\nCommit: $UPSTREAM_SHA\n\nLocale validation and fast regression suite passed before PR creation. Review Thai terminology, placeholders, vendor provenance and platform compatibility. Never auto-merged or auto-released."
+          else
+            gh pr create \
+              --base integration/upstream-v1.0.8-beta.3 \
+              --head automation/upstream-sync \
+              --title 'chore(upstream): sync latest Obsidian Prism changes' \
+              --body "Automated upstream sync\n\nSource: https://github.com/RMvdesi/obsidian-prism\nRef: $UPSTREAM_REF\nCommit: $UPSTREAM_SHA\n\nLocale validation and fast regression suite passed before PR creation. Review Thai terminology, placeholders, vendor provenance and platform compatibility. Never auto-merged or auto-released."
+          fi
