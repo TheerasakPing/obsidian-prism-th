@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master, integration/upstream-v1.0.8-beta.3]
+  pull_request:
+    branches: [main, master, integration/upstream-v1.0.8-beta.3]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }} (${{ matrix.os }})
+    if: github.event.repository.private == false
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-26-intel]
+        node: [22]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js ${{ matrix.node }}
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Secret & private-path hygiene gate
+        shell: bash
+        run: |
+          if git grep -nE '(^|[^A-Za-z0-9_-])(sk-[A-Za-z0-9_-]{20,}|AIza[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})' -- . ':!test/'; then
+            echo "ERROR: Potential secret token detected in tracked source!"
+            exit 1
+          fi
+
+      - name: Run full test suite
+        run: npm test
+
+      - name: Build native Windows installer
+        if: runner.os == 'Windows'
+        run: npm run build:installer
+
+      - name: Verify Windows installer artifact
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $artifact = Join-Path $PWD 'dist/obsidian-prism-installer.exe'
+          if (-not (Test-Path -LiteralPath $artifact -PathType Leaf)) {
+            throw "Windows installer was not produced: $artifact"
+          }
+          $item = Get-Item -LiteralPath $artifact
+          if ($item.Length -lt 102400) {
+            throw "Windows installer is unexpectedly small ($($item.Length) bytes)"
+          }
+          Get-FileHash -Algorithm SHA256 -LiteralPath $artifact | Format-List
+
+      - name: Upload Windows CI installer
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v7
+        with:
+          name: obsidian-prism-windows-ci-${{ github.sha }}
+          path: dist/obsidian-prism-installer.exe
+          if-no-files-found: error
+          retention-days: 14
