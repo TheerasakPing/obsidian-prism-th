@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import { quotaAccountHash, quotaContextKey, runWithQuotaAccountContext } from '../../../../src/daemon/quota-guard.mjs';
 import { AntigravityClient } from './client.mjs';
 import { quotaMetrics, trajectoryMetrics } from './metrics.mjs';
+import { extractModelEnums, extractModelLabelMap } from './renderer-rpc-normalizers.mjs';
 import { SessionHistory, usableMetrics, reconcileMetrics, safeMetrics } from './history.mjs';
 import { TranscriptReader } from './transcript.mjs';
 import { DelegatedUsage } from './delegated-usage.mjs';
@@ -79,8 +80,16 @@ export function fallbackQuotaFromUserStatus(user, now = Date.now()) {
     else if (/claude|anthropic|gpt|openai|\bo[134]\b/.test(hay)) { family = 'claude'; displayName = 'Claude / GPT'; }
     else if (/gemini|google|carbon|hydrogen/.test(hay)) { family = 'gemini'; displayName = 'Gemini'; }
     else if (modelId || label) { family = (modelId || label).toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') || 'model'; }
-    const winKey = typeof qi.window === 'string' && /week|7d|7_days/i.test(qi.window) ? 'weekly' : '5h';
     const resetTime = toIsoResetTime(qi.resetTime ?? qi.resetAt);
+    let winKey = '5h';
+    if (typeof qi.window === 'string' && qi.window.trim()) {
+      winKey = /week|7d|7_days/i.test(qi.window) ? 'weekly' : '5h';
+    } else if (resetTime) {
+      const resetMs = Date.parse(resetTime);
+      if (Number.isFinite(resetMs) && resetMs - now > 12 * 3600 * 1000) {
+        winKey = 'weekly';
+      }
+    }
     const bucket = {
       bucketId: `${family}-${winKey}`,
       window: winKey,
@@ -329,6 +338,8 @@ export class MetricsStore {
       const identity = quotaAccountHash(user.userStatus?.email);
       if (identity !== this.identity) {
         epoch = ++this.epoch;
+        this.knownModelEnums = null;
+        this.knownModelLabels = null;
         this.background?.reset();
         this.delegated.reset();
         this.transcripts?.reset();
@@ -353,6 +364,10 @@ export class MetricsStore {
         this.clearUsagePersistenceErrors();
       }
       this.identity = identity;
+      const enums = extractModelEnums(user);
+      if (enums.size > 0) this.knownModelEnums = enums;
+      const labels = extractModelLabelMap(user);
+      if (labels.size > 0) this.knownModelLabels = labels;
       let fetchedAt;
       let primaryQuota = null;
       let quotaErr = null;
@@ -626,7 +641,9 @@ export class MetricsStore {
       const rawStepsCount = Number(raw?.numTotalSteps ?? raw?.trajectory?.steps?.length);
       if (Number.isSafeInteger(rawStepsCount) && rawStepsCount >= 0) entry.lastStepCount = rawStepsCount;
       if (typeof raw?.lastStepSig === 'string' && raw.lastStepSig) entry.lastStepSig = raw.lastStepSig;
-      const fresh = trajectoryMetrics(raw);
+      const fresh = trajectoryMetrics(raw, null, (this.knownModelEnums || this.knownModelLabels)
+        ? { knownModelEnums: this.knownModelEnums, knownModelLabels: this.knownModelLabels }
+        : null);
       fresh.delegatedConversations = [...new Set([...delegatedIds(id, raw, this.client.reader?.summaries || {}), ...(entry.data?.delegatedConversations || [])])].slice(0, 128);
       fresh.taskUsage = this.delegated.request(scope, id, raw, { saved: entry.data?.taskUsage, knownIds: fresh.delegatedConversations, force, isCurrent: current });
       try {

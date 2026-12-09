@@ -1,6 +1,6 @@
 {
   "name": "obsidian-prism",
-  "version": "1.0.9-beta.10",
+  "version": "1.0.9",
   "description": "Obsidian Prism Thai Edition — Thai-first localization and local-first productivity enhancements for Google Antigravity.",
   "license": "GPL-3.0-only",
   "author": "Thai Edition community contributors; based on Obsidian Prism by RMvdesi",
@@ -29,7 +29,7 @@
     "obsidian-prism-th"
   ],
   "scripts": {
-    "test": "node --test test/*.test.mjs test/gates/*.test.mjs",
+    "test": "node --test --test-concurrency=4 test/*.test.mjs test/gates/*.test.mjs",
     "test:gates": "node scripts/run-tests.mjs --gates",
     "test:fast": "node scripts/run-tests.mjs --fast",
     "version:check": "node scripts/bump-version.mjs --check",

@@ -1,6 +1,5 @@
 // Obsidian Prism 遥测服务懒加载、闲置释放与 4MB LRU 磁盘缓存引擎（无原型 Mixin，供 TelemetrySubsystem 组合调用）
 import fs from 'node:fs';
-import { lstat } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import {
@@ -20,6 +19,7 @@ import {
   writeFileAtomicAsync,
 } from './fs-atomic.mjs';
 import { normalizeUsageScopeKey, resolveUsageScopeKey, sanitizeUsageRecord, hasRealUsageRecord } from './telemetry-scope.mjs';
+import { hasAnyLocalConversationFile } from './telemetry-rollup-helpers.mjs';
 
 export function isTelemetryDisabled(tel, cfgOverride = null) {
   try {
@@ -181,6 +181,26 @@ export function disposeEntryMetrics(tel, entry) {
   }, () => {});
 }
 
+async function ensureLazySharedMetricsStore(tel) {
+  if (!tel._lazyStore) {
+    const { MetricsStore } = await import('../../vendor/pulse-dashboard/sidecars/panel/store.mjs');
+    const activePort = discoverActivePort(tel._overridePort, tel._portFile);
+    tel._lazyStore ??= new MetricsStore({
+      dataDir: resolveTelemetryDataDir(tel),
+      rendererRpc: (m, b) => {
+        const ctx = RPC_ROUTE_STORAGE.getStore();
+        const routeOpts = ctx && ctx.owner === tel
+          ? { ...ctx, scopeKey: ctx.scopeKey || 'local' }
+          : { scopeKey: 'local' };
+        return tel.invokeRendererLsRpc(m, b, routeOpts);
+      },
+      quotaGuard: tel._quotaForceRefreshGuard,
+      ...(activePort ? { cdpPort: activePort } : {}),
+    });
+  }
+  return tel._lazyStore;
+}
+
 export async function ensureMetricsCollector(tel, entry = null) {
   const now = Date.now();
   tel._lastTelemetryActivityAt = now;
@@ -214,31 +234,28 @@ export async function ensureMetricsCollector(tel, entry = null) {
     store = await slot.storePromise;
   } else {
     if (entry) disposeEntryMetrics(tel, entry);
-    if (!tel._lazyStore) {
-      const { MetricsStore } = await import('../../vendor/pulse-dashboard/sidecars/panel/store.mjs');
-      const activePort = discoverActivePort(tel._overridePort, tel._portFile);
-      tel._lazyStore ??= new MetricsStore({
-        dataDir: resolveTelemetryDataDir(tel),
-        rendererRpc: (m, b) => {
-          const ctx = RPC_ROUTE_STORAGE.getStore();
-          const routeOpts = ctx && ctx.owner === tel
-            ? { ...ctx, scopeKey: ctx.scopeKey || 'local' }
-            : { scopeKey: 'local' };
-          return tel.invokeRendererLsRpc(m, b, routeOpts);
-        },
-        quotaGuard: tel._quotaForceRefreshGuard,
-        ...(activePort ? { cdpPort: activePort } : {}),
-      });
-    }
-    store = tel._lazyStore;
+    store = await ensureLazySharedMetricsStore(tel);
   }
   return async (input) => {
     const callNow = Date.now();
     tel._lastTelemetryActivityAt = callNow;
     if (entry) entry._lastTelemetryTouchAt = callNow;
     if (isolatedSlot) isolatedSlot.lastUsedAt = callNow;
-    if (!isolated) syncClientCdpPort(tel, store);
+    let isIsolatedCall = Boolean(isolated);
+    let activeStore = store;
     const safeId = input?.conversationId && GUID_RE.test(input.conversationId) ? input.conversationId : null;
+    if (isIsolatedCall && scopeKey === 'local' && entry && resolveUsageScopeKey({ entry }) === 'local') {
+      const alreadyVerified = entry._usageScopeVerified === true;
+      const verifiedByDisk = !alreadyVerified && Boolean(safeId) &&
+        (await hasAnyLocalConversationFile([safeId], tel._localConversationHomeDir || os.homedir()));
+      if (alreadyVerified || verifiedByDisk) {
+        if (verifiedByDisk) entry._usageScopeVerified = true;
+        isIsolatedCall = false;
+        disposeEntryMetrics(tel, entry);
+        activeStore = await ensureLazySharedMetricsStore(tel);
+      }
+    }
+    if (!isIsolatedCall) syncClientCdpPort(tel, activeStore);
     const snapParams = {
       conversationId: safeId,
       force: Boolean(input?.force),
@@ -247,25 +264,26 @@ export async function ensureMetricsCollector(tel, entry = null) {
       selectLatest: input?.selectLatest === false ? false : true,
       includeConversations: input?.includeConversations !== false,
     };
-    const base = !isolated && entry
-      ? await RPC_ROUTE_STORAGE.run({ owner: tel, preferredEntry: entry, scopeKey: 'local' }, () => store.snapshot(snapParams))
-      : await store.snapshot(snapParams);
-    if (isolated && !store.owned()) throw new Error('renderer_document_replaced');
-    if (isolated && scopeKey === 'local' && entry && entry._usageScopeVerified !== true && base?.connection === 'live' && resolveUsageScopeKey({ entry }) === 'local') {
-      const ids = [safeId, ...(Array.isArray(base?.conversations) ? base.conversations.slice(0, 8).map((c) => c?.id) : [])]
-        .filter((x) => typeof x === 'string' && GUID_RE.test(x))
-        .map((x) => x.toLowerCase());
-      const convDir = path.join(tel._localConversationHomeDir || os.homedir(), '.gemini', 'antigravity', 'conversations');
-      const localMatch = ids.length > 0 && (await Promise.all(
-        ids.flatMap((cid) => [lstat(path.join(convDir, `${cid}.pb`)).then((s) => !s.isSymbolicLink() && s.isFile(), () => false), lstat(path.join(convDir, `${cid}.db`)).then((s) => !s.isSymbolicLink() && s.isFile(), () => false)])
-      )).some(Boolean);
-      if (localMatch) {
+    const base = !isIsolatedCall && entry
+      ? await RPC_ROUTE_STORAGE.run({ owner: tel, preferredEntry: entry, scopeKey: 'local' }, () => activeStore.snapshot(snapParams))
+      : await activeStore.snapshot(snapParams);
+    if (isIsolatedCall && !activeStore.owned()) throw new Error('renderer_document_replaced');
+    if (isIsolatedCall && scopeKey === 'local' && entry && entry._usageScopeVerified !== true && (base?.connection === 'live' || base?.connection === 'degraded') && resolveUsageScopeKey({ entry }) === 'local') {
+      const ids = [safeId, ...(Array.isArray(base?.conversations) ? base.conversations.slice(0, 8).map((c) => c?.id) : [])];
+      if (await hasAnyLocalConversationFile(ids, tel._localConversationHomeDir || os.homedir())) {
         entry._usageScopeVerified = true;
         disposeEntryMetrics(tel, entry);
+        if (base?.connection === 'degraded') {
+          const localMetrics = await ensureMetricsCollector(tel, entry).catch(() => null);
+          if (localMetrics) {
+            const upgraded = await localMetrics(input).catch(() => null);
+            if (upgraded && upgraded.connection === 'live') return upgraded;
+          }
+        }
       }
     }
     let usageSnap = null;
-    if (!isolated && input?.includeUsage === true) {
+    if (!isIsolatedCall && input?.includeUsage === true) {
       if (!tel._lazyUsage) {
         await ensureLazyDesktopUsage(tel).catch(() => null);
       }
@@ -276,8 +294,8 @@ export async function ensureMetricsCollector(tel, entry = null) {
           .catch(() => null);
       }
     }
-    const transportMode = store.client?.server?.mode === 'renderer-proxy' ? 'renderer-proxy' : '';
-    const scopeTag = isolated && scopeKey && scopeKey !== 'local' ? { scopeKey } : {};
+    const transportMode = activeStore.client?.server?.mode === 'renderer-proxy' ? 'renderer-proxy' : '';
+    const scopeTag = isIsolatedCall && scopeKey && scopeKey !== 'local' ? { scopeKey } : {};
     return { ...base, ...(transportMode ? { transport: transportMode } : {}), ...scopeTag, usage: usageSnap };
   };
 }
@@ -340,6 +358,8 @@ export function loadUsageDiskCache(tel) {
           lastModifiedSec: lm,
           ...(dbMtimeSec > 0 ? { dbMtimeSec } : {}),
           ...(dbSize > 0 ? { dbSize } : {}),
+          ...(v.wsResolved ? { wsResolved: 1 } : {}),
+          ...(v.forkSliced ? { forkSliced: 1 } : {}),
           record: clean,
         });
       }
@@ -464,7 +484,9 @@ function isUsageCacheEntryEqual(a, b) {
     (a.stepCount || 0) !== (b.stepCount || 0) ||
     (a.lastModifiedSec || 0) !== (b.lastModifiedSec || 0) ||
     (a.dbMtimeSec || 0) !== (b.dbMtimeSec || 0) ||
-    (a.dbSize || 0) !== (b.dbSize || 0)
+    (a.dbSize || 0) !== (b.dbSize || 0) ||
+    Boolean(a.wsResolved) !== Boolean(b.wsResolved) ||
+    Boolean(a.forkSliced) !== Boolean(b.forkSliced)
   ) {
     return false;
   }
@@ -481,17 +503,21 @@ export function putUsageDiskCache(tel, id, stepCount, lastModifiedSec, record, s
   const lm = Math.max(0, Number(lastModifiedSec || cleanRec.lastModifiedSec || 0));
   const dbMtimeSec = Math.max(0, Number(diskMeta?.dbMtimeSec || cleanRec.dbMtimeSec || 0));
   const dbSize = Math.max(0, Number(diskMeta?.dbSize || cleanRec.dbSize || 0));
-  if (lm <= 0 || (sc <= 0 && !(dbMtimeSec > 0 && dbSize > 0) && !hasRealUsageRecord(cleanRec))) return;
+  if (lm <= 0 || (sc <= 0 && !(dbMtimeSec > 0 && dbSize > 0) && !hasRealUsageRecord(cleanRec) && !(diskMeta?.forkSliced && existing))) return;
   const safeScope = normalizeUsageScopeKey(scopeKey) || 'local';
   const bucket = getUsageDiskCacheScope(tel, safeScope, true);
   const key = id.toLowerCase();
   const existing = bucket.get(key);
-  if (existing && hasRealUsageRecord(existing.record) && !hasRealUsageRecord(cleanRec)) {
+  const wsResolved = Boolean(diskMeta?.wsResolved || existing?.wsResolved);
+  const forkSliced = Boolean(diskMeta?.forkSliced || existing?.forkSliced);
+  if (existing && !(diskMeta?.forkSliced && !existing.forkSliced) && hasRealUsageRecord(existing.record) && !hasRealUsageRecord(cleanRec)) {
     const cleanExisting = sanitizeUsageRecord(id, existing.record);
     const nextReal = {
       ...existing,
       ...(dbMtimeSec > 0 ? { dbMtimeSec } : {}),
       ...(dbSize > 0 ? { dbSize } : {}),
+      ...(wsResolved ? { wsResolved: 1 } : {}),
+      ...(forkSliced ? { forkSliced: 1 } : {}),
       record: cleanExisting,
     };
     if (!isUsageCacheEntryEqual(existing, nextReal)) {
@@ -509,6 +535,8 @@ export function putUsageDiskCache(tel, id, stepCount, lastModifiedSec, record, s
     lastModifiedSec: lm,
     ...(dbMtimeSec > 0 ? { dbMtimeSec } : existing?.dbMtimeSec > 0 ? { dbMtimeSec: existing.dbMtimeSec } : {}),
     ...(dbSize > 0 ? { dbSize } : existing?.dbSize > 0 ? { dbSize: existing.dbSize } : {}),
+    ...(wsResolved ? { wsResolved: 1 } : {}),
+    ...(forkSliced ? { forkSliced: 1 } : {}),
     record: nextRecord,
   };
   // 字段等值 dirty diff 守卫：无变化严禁设 _usageCacheDirty 与触发 fsync 写盘
