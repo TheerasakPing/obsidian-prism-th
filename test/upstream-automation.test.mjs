@@ -19,6 +19,7 @@ test('upstream sync automation is scheduled and requires a review PR', () => {
   assert.match(workflow, /known-bad candidate forever/);
   assert.match(workflow, /git tag \"\$BLOCK_TAG\" HEAD/);
   assert.match(workflow, /SYNC_CHANGED != 'false'/);
+  assert.ok(workflow.indexOf('Already contains upstream commit ${UPSTREAM_SHA}; ignoring any stale conflict block tag.') < workflow.indexOf('if [ "$FORCE_RECHECK" != "true" ]'), 'An already-merged upstream SHA must bypass stale conflict block tags');
   assert.match(workflow, /git check-ref-format --branch/);
   assert.match(workflow, /persist-credentials: false/);
   assert.match(workflow, /actions\/setup-node@v4[\s\S]*?node-version: 22/);

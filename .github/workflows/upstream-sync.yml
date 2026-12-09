@@ -67,6 +67,13 @@ jobs:
           UPSTREAM_SHA="$(git rev-parse "refs/remotes/upstream/${UPSTREAM_REF}")"
           echo "UPSTREAM_SHA=${UPSTREAM_SHA}" >> "$GITHUB_ENV"
           echo "UPSTREAM_REF=${UPSTREAM_REF}" >> "$GITHUB_ENV"
+          # A previously blocked SHA is resolved once it is already in HEAD.
+          # Check ancestry before the block tag so stale conflict tags cannot mask a successful manual merge.
+          if git merge-base --is-ancestor "$UPSTREAM_SHA" HEAD; then
+            echo "Already contains upstream commit ${UPSTREAM_SHA}; ignoring any stale conflict block tag."
+            echo "SYNC_CHANGED=false" >> "$GITHUB_ENV"
+            exit 0
+          fi
           BLOCK_TAG="automation/upstream-blocked-${UPSTREAM_SHA}"
           if [ "$FORCE_RECHECK" != "true" ] && git ls-remote --exit-code --tags origin "refs/tags/${BLOCK_TAG}" >/dev/null 2>&1; then
             echo "Upstream SHA ${UPSTREAM_SHA} is already blocked by a merge conflict; skipping repeated attempts."
