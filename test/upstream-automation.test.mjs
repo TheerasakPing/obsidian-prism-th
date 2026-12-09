@@ -13,6 +13,9 @@ test('upstream sync automation is scheduled and requires a review PR', () => {
   assert.match(workflow, /schedule:/);
   assert.match(workflow, /cron: '0 \*\/6 \* \* \*'/);
   assert.match(workflow, /workflow_dispatch:/);
+  assert.match(workflow, /force_recheck:/);
+  assert.match(workflow, /automation\/upstream-blocked-/);
+  assert.match(workflow, /SYNC_CHANGED != 'false'/);
   assert.match(workflow, /git check-ref-format --branch/);
   assert.match(workflow, /persist-credentials: false/);
   assert.match(workflow, /git remote set-url --push upstream DISABLED/);

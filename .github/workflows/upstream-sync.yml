@@ -10,6 +10,11 @@ on:
         required: false
         default: 'main'
         type: string
+      force_recheck:
+        description: 'Retry an upstream SHA previously blocked by merge conflicts'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -37,6 +42,7 @@ jobs:
         shell: bash
         env:
           UPSTREAM_REF: ${{ inputs.upstream_ref || 'main' }}
+          FORCE_RECHECK: ${{ inputs.force_recheck || 'false' }}
         run: |
           git config user.name "github-actions[bot]"
           git check-ref-format --branch "$UPSTREAM_REF" >/dev/null || {
@@ -53,10 +59,19 @@ jobs:
             echo "Upstream ref not found: ${UPSTREAM_REF}" >&2
             exit 1
           }
-          echo "UPSTREAM_SHA=$(git rev-parse "refs/remotes/upstream/${UPSTREAM_REF}")" >> "$GITHUB_ENV"
+          UPSTREAM_SHA="$(git rev-parse "refs/remotes/upstream/${UPSTREAM_REF}")"
+          echo "UPSTREAM_SHA=${UPSTREAM_SHA}" >> "$GITHUB_ENV"
           echo "UPSTREAM_REF=${UPSTREAM_REF}" >> "$GITHUB_ENV"
+          BLOCK_TAG="automation/upstream-blocked-${UPSTREAM_SHA}"
+          if [ "$FORCE_RECHECK" != "true" ] && git ls-remote --exit-code --tags origin "refs/tags/${BLOCK_TAG}" >/dev/null 2>&1; then
+            echo "Upstream SHA ${UPSTREAM_SHA} is already blocked by a merge conflict; skipping repeated attempts."
+            echo "SYNC_CHANGED=false" >> "$GITHUB_ENV"
+            exit 0
+          fi
 
       - name: Merge upstream without overwriting Thai-specific history
+        id: merge_upstream
+        if: env.SYNC_CHANGED != 'false'
         shell: bash
         run: |
           if git merge-base --is-ancestor "$UPSTREAM_SHA" HEAD; then
@@ -71,7 +86,12 @@ jobs:
           # Translation is applied explicitly in the next step, with unknown strings queued for review.
           mkdir -p "$RUNNER_TEMP/prism-thai-preserve"
           git archive HEAD locales/th-TH | tar -x -C "$RUNNER_TEMP/prism-thai-preserve"
-          git merge --no-ff --no-edit "$UPSTREAM_SHA"
+          if ! git merge --no-ff --no-edit "$UPSTREAM_SHA"; then
+            if [ -n "$(git diff --name-only --diff-filter=U)" ]; then
+              echo "conflicted=true" >> "$GITHUB_OUTPUT"
+            fi
+            exit 1
+          fi
           rm -rf locales/th-TH
           mkdir -p locales
           cp -R "$RUNNER_TEMP/prism-thai-preserve/locales/th-TH" locales/th-TH
@@ -79,6 +99,8 @@ jobs:
 
       - name: Capture failed sync diagnostics
         if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
           REPORT="$RUNNER_TEMP/upstream-sync-conflicts.md"
@@ -95,6 +117,14 @@ jobs:
             git status --short || true
           } > "$REPORT"
           cat "$REPORT"
+          if [ -n "$(git diff --name-only --diff-filter=U)" ]; then
+            BLOCK_TAG="automation/upstream-blocked-${UPSTREAM_SHA}"
+            if ! git ls-remote --exit-code --tags origin "refs/tags/${BLOCK_TAG}" >/dev/null 2>&1; then
+              git tag "$BLOCK_TAG" "$UPSTREAM_SHA"
+              AUTH_HEADER="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+              git -c http.https://github.com/.extraheader="AUTHORIZATION: basic ${AUTH_HEADER}" push origin "refs/tags/${BLOCK_TAG}"
+            fi
+          fi
 
       - name: Upload failed sync report
         if: failure()
