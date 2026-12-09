@@ -2,13 +2,21 @@
 
 ## Pipeline
 
-1. GitHub Actions ทำงานทุกวันเวลา 03:17 UTC หรือสั่งด้วย `workflow_dispatch`
+1. GitHub Actions ตรวจสอบ Upstream ทุก 6 ชั่วโมง หรือสั่งด้วย `workflow_dispatch`
 2. Fetch upstream tags และ branch ที่กำหนด (ค่าเริ่มต้น `main`)
-3. Merge upstream commit เข้ากับ branch `integration/upstream-v1.0.8-beta.3` ใน branch automation แยกต่างหาก
+3. สำรอง `locales/th-TH/**` จาก branch ของเรา แล้ว Merge upstream commit ใน branch automation แยกต่างหาก; หาก Conflict ให้หยุดทันที
 4. บันทึก upstream ref, version/tag และ commit SHA ลง `package.json`
 5. แปลข้อความ locale ที่รู้จักด้วย phrasebook และ glossary ภายในเครื่อง โดยไม่เรียก API หรือบริการแปลภายนอก
 6. ข้อความที่ไม่มั่นใจจะอยู่ใน `locales/th-TH/translation-queue.json` เพื่อให้ผู้ตรวจภาษาไทยทำ human review และตรวจทาน
 7. รัน Locale Validation และ Fast Regression Suite แล้วเปิด/ปรับปรุง PR
+
+## การแยกตัวตนและเวอร์ชันของ Thai Edition
+
+- Repository และ Release feed ของแอปต้องชี้ไปที่ `TheerasakPing/obsidian-prism-th` เท่านั้น
+- Upstream `RMvdesi/obsidian-prism` ใช้เป็นแหล่ง Fetch/Compare เท่านั้น; ตั้ง push URL เป็น `DISABLED` ทั้งใน workflow และ local clone
+- Release tag และ GitHub Release จะเกิดใน repository ของเราเมื่อผู้ดูแลสร้าง tag ที่ผ่าน Release Gate เท่านั้น; ไม่คัดลอก tag หรือ release จาก upstream อัตโนมัติ
+- `package.json.upstream` เก็บ upstream version/commit แยกจาก repository identity ของ Thai Edition
+- `package.json.version` และ `plugin.json.version` ยังคงเป็น runtime compatibility version จนกว่าจะทำ version bump ของ Thai Edition พร้อมกันทั้ง runtime, installer และ tests
 
 ## ข้อกำหนดการแปลแบบ Offline
 
@@ -20,7 +28,7 @@
 
 ## ขอบเขตความปลอดภัย
 
-- ไม่มี auto-merge, auto-release หรือ auto-install
+- ไม่มี auto-merge, auto-release หรือ auto-install; ระบบสร้าง PR ให้ตรวจสอบก่อนเท่านั้น
 - Checkout ปิด `persist-credentials`; token ถูกส่งให้เฉพาะขั้นตอน push/เปิด PR ไม่ติดไปกับการรันโค้ด upstream ระหว่างทดสอบ
 - Workflow ใช้สิทธิ์อ่านเป็นค่าเริ่มต้น และยกระดับ `contents`/`pull-requests` เฉพาะ job ซิงก์ที่จำเป็น
 - หากเกิด merge conflict workflow จะหยุดและไม่เขียนทับไฟล์ที่ขัดแย้ง

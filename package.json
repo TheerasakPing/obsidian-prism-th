@@ -47,5 +47,11 @@
     "statusline": "node cli/statusline.mjs",
     "translate:th": "node scripts/translate-thai-locale.mjs",
     "translation:queue": "node scripts/translate-thai-locale.mjs --dry-run"
+  },
+  "edition": {
+    "name": "Obsidian Prism Thai Edition",
+    "repository": "https://github.com/TheerasakPing/obsidian-prism-th",
+    "releasePolicy": "independent-fork-only",
+    "upstreamRepository": "https://github.com/RMvdesi/obsidian-prism"
   }
 }

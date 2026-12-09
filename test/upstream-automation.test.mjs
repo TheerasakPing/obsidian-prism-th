@@ -11,9 +11,14 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 test('upstream sync automation is scheduled and requires a review PR', () => {
   const workflow = fs.readFileSync(path.join(root, '.github/workflows/upstream-sync.yml'), 'utf8');
   assert.match(workflow, /schedule:/);
+  assert.match(workflow, /cron: '0 \*\/6 \* \* \*'/);
   assert.match(workflow, /workflow_dispatch:/);
   assert.match(workflow, /git check-ref-format --branch/);
   assert.match(workflow, /persist-credentials: false/);
+  assert.match(workflow, /git remote set-url --push upstream DISABLED/);
+  assert.match(workflow, /git remote get-url --push upstream/);
+  assert.match(workflow, /git archive HEAD locales\/th-TH/);
+  assert.match(workflow, /cp -R .*prism-thai-preserve/);
   assert.match(workflow, /contents: read/);
   assert.match(workflow, /AUTH_HEADER=/);
   assert.match(workflow, /GITHUB_TOKEN/);
@@ -38,6 +43,11 @@ test('upstream automation documents Thai localization review and no unsafe fallb
   assert.match(doc, /localization debt/i);
   assert.match(doc, /human review/i);
   assert.match(doc, /ไม่มี auto-merge/);
+  assert.match(doc, /TheerasakPing\/obsidian-prism-th/);
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.equal(pkg.repository.url, 'https://github.com/TheerasakPing/obsidian-prism-th.git');
+  assert.equal(pkg.edition.releasePolicy, 'independent-fork-only');
+  assert.equal(pkg.upstream.repository, 'https://github.com/RMvdesi/obsidian-prism');
 });
 
 
