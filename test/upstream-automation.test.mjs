@@ -19,6 +19,9 @@ test('upstream sync automation is scheduled and requires a review PR', () => {
   assert.match(workflow, /git remote get-url --push upstream/);
   assert.match(workflow, /git archive HEAD locales\/th-TH/);
   assert.match(workflow, /cp -R .*prism-thai-preserve/);
+  assert.match(workflow, /Capture failed sync diagnostics/);
+  assert.match(workflow, /git diff --name-only --diff-filter=U/);
+  assert.match(workflow, /actions\/upload-artifact@v4/);
   assert.match(workflow, /contents: read/);
   assert.match(workflow, /AUTH_HEADER=/);
   assert.match(workflow, /GITHUB_TOKEN/);

@@ -31,7 +31,7 @@
 - ไม่มี auto-merge, auto-release หรือ auto-install; ระบบสร้าง PR ให้ตรวจสอบก่อนเท่านั้น
 - Checkout ปิด `persist-credentials`; token ถูกส่งให้เฉพาะขั้นตอน push/เปิด PR ไม่ติดไปกับการรันโค้ด upstream ระหว่างทดสอบ
 - Workflow ใช้สิทธิ์อ่านเป็นค่าเริ่มต้น และยกระดับ `contents`/`pull-requests` เฉพาะ job ซิงก์ที่จำเป็น
-- หากเกิด merge conflict workflow จะหยุดและไม่เขียนทับไฟล์ที่ขัดแย้ง
+- หากเกิด merge conflict workflow จะหยุดและไม่เขียนทับไฟล์ที่ขัดแย้ง พร้อมเก็บรายชื่อไฟล์และ Git status เป็น Artifact 14 วัน
 - ไม่แก้ไขข้อมูลผู้ใช้, Conversation DB, Sessions หรือการตั้งค่า Host
 - ไม่เปิด ACP หรือ provider ใด ๆ
 - PR ต้องผ่านการตรวจโค้ด, Thai localization, vendor provenance, platform tests และผู้ดูแลอนุมัติเอง

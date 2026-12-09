@@ -77,6 +77,34 @@ jobs:
           cp -R "$RUNNER_TEMP/prism-thai-preserve/locales/th-TH" locales/th-TH
           echo "SYNC_CHANGED=true" >> "$GITHUB_ENV"
 
+      - name: Capture failed sync diagnostics
+        if: failure()
+        shell: bash
+        run: |
+          REPORT="$RUNNER_TEMP/upstream-sync-conflicts.md"
+          {
+            echo "# Upstream sync did not complete"
+            echo
+            echo "- Upstream ref: ${UPSTREAM_REF:-unknown}"
+            echo "- Upstream SHA: ${UPSTREAM_SHA:-unknown}"
+            echo
+            echo "## Conflicting paths"
+            git diff --name-only --diff-filter=U || true
+            echo
+            echo "## Git status"
+            git status --short || true
+          } > "$REPORT"
+          cat "$REPORT"
+
+      - name: Upload failed sync report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: upstream-sync-failure-${{ github.run_id }}
+          path: ${{ runner.temp }}/upstream-sync-conflicts.md
+          if-no-files-found: ignore
+          retention-days: 14
+
       - name: Update upstream provenance metadata
         if: env.SYNC_CHANGED == 'true'
         run: node scripts/update-upstream-metadata.mjs "$UPSTREAM_SHA" "$UPSTREAM_REF"
