@@ -15,6 +15,7 @@ test('upstream sync automation is scheduled and requires a review PR', () => {
   assert.match(workflow, /workflow_dispatch:/);
   assert.match(workflow, /force_recheck:/);
   assert.match(workflow, /automation\/upstream-blocked-/);
+  assert.match(workflow, /git tag \"\$BLOCK_TAG\" HEAD/);
   assert.match(workflow, /SYNC_CHANGED != 'false'/);
   assert.match(workflow, /git check-ref-format --branch/);
   assert.match(workflow, /persist-credentials: false/);

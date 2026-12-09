@@ -120,7 +120,7 @@ jobs:
           if [ -n "$(git diff --name-only --diff-filter=U)" ]; then
             BLOCK_TAG="automation/upstream-blocked-${UPSTREAM_SHA}"
             if ! git ls-remote --exit-code --tags origin "refs/tags/${BLOCK_TAG}" >/dev/null 2>&1; then
-              git tag "$BLOCK_TAG" "$UPSTREAM_SHA"
+              git tag "$BLOCK_TAG" HEAD
               AUTH_HEADER="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
               git -c http.https://github.com/.extraheader="AUTHORIZATION: basic ${AUTH_HEADER}" push origin "refs/tags/${BLOCK_TAG}"
             fi
