@@ -11,6 +11,7 @@
     { id: 'es', label: 'Español', htmlLang: 'es', intl: 'es-ES' },
     { id: 'fr', label: 'Français', htmlLang: 'fr', intl: 'fr-FR' },
     { id: 'de', label: 'Deutsch', htmlLang: 'de', intl: 'de-DE' },
+    { id: 'tr', label: 'Türkçe', htmlLang: 'tr', intl: 'tr-TR' },
     { id: 'th-TH', label: 'ไทย', htmlLang: 'th-TH', intl: 'th-TH' },
   ]);
 
@@ -19,6 +20,7 @@
   const LANG_META = Object.fromEntries(LANG_OPTIONS.map((opt) => [opt.id, opt]));
 
   /**
+   * 规范化界面语言标识至插件支持的 9 种本地化语言之一（历史 yue 平滑迁移至 zh-CN）。
    * Normalize UI language to a supported locale (legacy yue migrates to zh-CN).
    */
   function normalizeLanguage(lang, fallback = 'zh-CN') {
@@ -38,6 +40,7 @@
       return 'fr';
     }
     if (clean === 'de' || clean.startsWith('de-') || clean === 'german' || clean === 'deutsch') return 'de';
+    if (clean === 'tr' || clean.startsWith('tr-') || clean === 'turkish' || clean === 'türkçe' || clean === 'turkce') return 'tr';
     if (clean === 'th' || clean.startsWith('th-') || clean === 'thai' || clean === 'ภาษาไทย') return 'th-TH';
     if (clean === 'yue' || clean.startsWith('yue-') || clean === 'zh-yue' || clean.includes('cantonese')) {
       return 'zh-CN';

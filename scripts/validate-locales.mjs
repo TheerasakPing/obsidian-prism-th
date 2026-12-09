@@ -46,7 +46,7 @@ for (const locale of fs.readdirSync(localesDir).filter((name) =>
 
 const uiLocales = require(path.join(root, "i18n-locales.js"));
 const uiTable = uiLocales.UI_TABLE;
-const expectedLocaleCount = 9;
+const expectedLocaleCount = 10;
 const expectedUiKeyCount = 345;
 if (!uiLocales.LANG_IDS.includes("th-TH")) {
   failed = true;
@@ -71,7 +71,8 @@ for (const [key, row] of Object.entries(uiTable)) {
     failed = true;
     console.error(`  Empty/invalid UI translation: ${key}`);
   }
-  if (row[8] !== row[2]) thaiDifferentFromEnglish++;
+  const thaiIndex = uiLocales.LANG_IDS.indexOf("th-TH");
+  if (thaiIndex >= 0 && row[thaiIndex] !== row[2]) thaiDifferentFromEnglish++;
 }
 if (thaiDifferentFromEnglish < 330) {
   failed = true;

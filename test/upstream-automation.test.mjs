@@ -15,10 +15,13 @@ test('upstream sync automation is scheduled and requires a review PR', () => {
   assert.match(workflow, /workflow_dispatch:/);
   assert.match(workflow, /force_recheck:/);
   assert.match(workflow, /automation\/upstream-blocked-/);
+  assert.match(workflow, /if \[ -n \"\$\{UPSTREAM_SHA:-\}\" \]; then/);
+  assert.match(workflow, /known-bad candidate forever/);
   assert.match(workflow, /git tag \"\$BLOCK_TAG\" HEAD/);
   assert.match(workflow, /SYNC_CHANGED != 'false'/);
   assert.match(workflow, /git check-ref-format --branch/);
   assert.match(workflow, /persist-credentials: false/);
+  assert.match(workflow, /actions\/setup-node@v4[\s\S]*?node-version: 22/);
   assert.match(workflow, /git remote set-url --push upstream DISABLED/);
   assert.match(workflow, /git remote get-url --push upstream/);
   assert.match(workflow, /git archive HEAD locales\/th-TH/);

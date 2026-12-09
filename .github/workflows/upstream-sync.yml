@@ -38,6 +38,11 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - name: Configure Git identity and fetch upstream
         shell: bash
         env:
@@ -117,10 +122,14 @@ jobs:
             git status --short || true
           } > "$REPORT"
           cat "$REPORT"
-          if [ -n "$(git diff --name-only --diff-filter=U)" ]; then
+          # Block every fetched SHA that fails merge, localization, validation, regression, or PR publication.
+          # Otherwise the six-hour schedule would repeat the same known-bad candidate forever.
+          if [ -n "${UPSTREAM_SHA:-}" ]; then
             BLOCK_TAG="automation/upstream-blocked-${UPSTREAM_SHA}"
             if ! git ls-remote --exit-code --tags origin "refs/tags/${BLOCK_TAG}" >/dev/null 2>&1; then
-              git tag "$BLOCK_TAG" HEAD
+              if ! git show-ref --verify --quiet "refs/tags/${BLOCK_TAG}"; then
+                git tag "$BLOCK_TAG" HEAD
+              fi
               AUTH_HEADER="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
               git -c http.https://github.com/.extraheader="AUTHORIZATION: basic ${AUTH_HEADER}" push origin "refs/tags/${BLOCK_TAG}"
             fi

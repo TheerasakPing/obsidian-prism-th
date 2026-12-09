@@ -69,7 +69,7 @@ Repository inventory แสดง vendor directories ที่ยังต้อ
 
 นอกจากนี้ต้องตรวจ:
 - Embedded Gemini / Antigravity SVG ใน `vendor/sidebar-studio/sidebar-client.js`
-- Octopath Traveler HD-2D naming และ atlas/assets ใน `vendor/clawd-mascot/`
+- HD-2D Traveler HD-2D naming และ atlas/assets ใน `vendor/clawd-mascot/`
 - `assets/logo.svg` และ screenshots ใน `assets/screenshots/`
 - Binary/build tooling ที่รวมใน installer และ generated release bundle
 

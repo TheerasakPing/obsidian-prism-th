@@ -2,7 +2,7 @@
 
 ## Pipeline
 
-1. GitHub Actions ตรวจสอบ Upstream ทุก 6 ชั่วโมง หรือสั่งด้วย `workflow_dispatch`
+1. GitHub Actions ตรวจสอบ Upstream ทุก 6 ชั่วโมง หรือสั่งด้วย `workflow_dispatch` โดยตรึง Node.js 22 สำหรับขั้นตอนแปล ตรวจสอบ และทดสอบ
 2. Fetch upstream tags และ branch ที่กำหนด (ค่าเริ่มต้น `main`)
 3. สำรอง `locales/th-TH/**` จาก branch ของเรา แล้ว Merge upstream commit ใน branch automation แยกต่างหาก; หาก Conflict ให้หยุดทันที
 4. บันทึก upstream ref, version/tag และ commit SHA ลง `package.json`
@@ -31,7 +31,7 @@
 - ไม่มี auto-merge, auto-release หรือ auto-install; ระบบสร้าง PR ให้ตรวจสอบก่อนเท่านั้น
 - Checkout ปิด `persist-credentials`; token ถูกส่งให้เฉพาะขั้นตอน push/เปิด PR ไม่ติดไปกับการรันโค้ด upstream ระหว่างทดสอบ
 - Workflow ใช้สิทธิ์อ่านเป็นค่าเริ่มต้น และยกระดับ `contents`/`pull-requests` เฉพาะ job ซิงก์ที่จำเป็น
-- หากเกิด merge conflict workflow จะหยุดและไม่เขียนทับไฟล์ที่ขัดแย้ง พร้อมเก็บรายชื่อไฟล์และ Git status เป็น Artifact 14 วัน และสร้าง marker tag เพื่อไม่ให้ลอง SHA เดิมซ้ำทุก 6 ชั่วโมง; หลังแก้ Conflict แล้วใช้ `workflow_dispatch` พร้อม `force_recheck=true` เพื่อทดลองใหม่
+- หาก merge, Thai localization, validation, regression หรือการเผยแพร่ PR ล้มเหลว workflow จะหยุด ไม่ปล่อย Release และสร้าง marker tag สำหรับ SHA นั้นเพื่อไม่ให้ลองซ้ำทุก 6 ชั่วโมง พร้อมเก็บ diagnostics เป็น Artifact 14 วัน; หลังแก้ Conflict แล้วใช้ `workflow_dispatch` พร้อม `force_recheck=true` เพื่อทดลองใหม่
 - ไม่แก้ไขข้อมูลผู้ใช้, Conversation DB, Sessions หรือการตั้งค่า Host
 - ไม่เปิด ACP หรือ provider ใด ๆ
 - PR ต้องผ่านการตรวจโค้ด, Thai localization, vendor provenance, platform tests และผู้ดูแลอนุมัติเอง

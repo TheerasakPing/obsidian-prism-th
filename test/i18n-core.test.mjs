@@ -248,6 +248,7 @@ test('normalizeLanguage, LANG_OPTIONS, and UI_TABLE support all 9 locales + yue 
       ['es', 'Español'],
       ['fr', 'Français'],
       ['de', 'Deutsch'],
+      ['tr', 'Türkçe'],
       ['th-TH', 'ไทย'],
     ]
   );

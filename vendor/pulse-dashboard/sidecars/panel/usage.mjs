@@ -5,33 +5,19 @@ import {Worker} from 'node:worker_threads';
 import {readFile,writeFile,mkdir,rename,readdir,unlink,open,stat,lstat} from 'node:fs/promises';
 import {join} from 'node:path';
 import {createHash,randomUUID} from 'node:crypto';
-import {tokenCount,requestCacheMetrics} from './metrics.mjs';
+import {tokenCount,resolveInputTokens,requestCacheMetrics} from './metrics.mjs';
 import {buildRequestLog} from './request-analytics.mjs';
 import {platformPaths} from '../../compat/platform.mjs';
 import {discoverLocalConversations,conversationId} from './local-conversations.mjs';
 import {setImmediate as yieldToLiveRequests} from 'node:timers/promises';
 import {delegatedIds} from './delegation.mjs';
 import {collectionFailure} from './collection-state.mjs';
+import {quotaModelFamily,classifyQuotaGroupId,dateKey,weekStart} from './usage-keys.mjs';
+export {quotaModelFamily,classifyQuotaGroupId,dateKey,weekStart};
 const HASH=/^[a-f0-9]{64}$/,GUID=/^[a-f0-9-]{36}$/i;
 const hash=value=>createHash('sha256').update(value).digest('hex');
 export const LOCAL_SCOPE=hash('ag-pulse:local-unauthenticated');
 const keys=['uncached','cacheRead','cacheWrite','output'];
-export function quotaModelFamily(value){
-  const s=String(value||'');
-  if(/(?:^|[^a-z])argon(?:$|[^a-z])/i.test(s))return 'gemini-argon';
-  if(/gemini|neon|hydrogen|carbon|orchestrator/i.test(s))return 'gemini';
-  if(/claude|sonnet|opus|haiku|anthropic|gpt|openai/i.test(s)||/(?:^|[^a-z0-9])o[134](?:$|[^a-z0-9])/i.test(s)||/^3p(?:$|[-_])/i.test(s))return '3p';
-  return null;
-}
-export function classifyQuotaGroupId(groups,model){
-  const list=Array.isArray(groups)?groups.filter(g=>g&&typeof g.id==='string'):[];
-  if(!list.length)return null;
-  const kind=quotaModelFamily(model);
-  const specific=kind&&list.find(g=>quotaModelFamily(`${g.id} ${g.name||''}`)===kind);
-  if(specific)return specific.id;
-  if(kind==='gemini-argon'){const shared=list.find(g=>g.id==='gemini'&&quotaModelFamily(`${g.id} ${g.name||''}`)==='gemini');if(shared)return shared.id;}
-  return kind?null:list[0].id;
-}
 function buildQuotaWindowSpecs(groups){
   const specs=[],groupInfos=[];
   for(const g of (Array.isArray(groups)?groups:[])){
@@ -100,24 +86,13 @@ async function readBounded(file,budget){
     return Buffer.concat(chunks,bytes).toString('utf8');
   }finally{await handle.close();}
 }
-const DATE_FMT_CACHE = new Map();
-export function dateKey(time,zone='Asia/Shanghai'){
-  let fmt=DATE_FMT_CACHE.get(zone);
-  if(!fmt){
-    fmt=new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'});
-    if(DATE_FMT_CACHE.size>=32)DATE_FMT_CACHE.delete(DATE_FMT_CACHE.keys().next().value);
-    DATE_FMT_CACHE.set(zone,fmt);
-  }
-  const parts=fmt.formatToParts(time);
-  const get=key=>parts.find(p=>p.type===key).value;return `${get('year')}-${get('month')}-${get('day')}`;
-}
 export function usageRecords(raw,conversationId,{maxRows=Infinity,maxBytes=Infinity}={}){
   const trajectory=raw?.trajectory||{},rows=new Map(),steps=trajectory.steps||[];let bytes=0;
   const compacted = new Set([...(Array.isArray(trajectory.compactedAtStepIndices)?trajectory.compactedAtStepIndices:[]), ...(Array.isArray(trajectory.compactionInfo?.compactedAtStepIndices)?trajectory.compactionInfo.compactedAtStepIndices:[])].filter(Number.isSafeInteger));
   for(const [index,g] of (trajectory.generatorMetadata||[]).entries()){
     const chat=g.chatModel,u=chat?.usage;if(!u)continue;
     const output=tokenCount(u.outputTokens),cache=requestCacheMetrics(u);
-    const uncached=cache?.uncachedTokens??tokenCount(u.inputTokens);
+    const uncached=cache?.uncachedTokens??resolveInputTokens(u);
     const read=tokenCount(u.cacheReadTokens)??(u.cacheReadTokens===undefined?0:null);
     const write=tokenCount(u.cacheWriteTokens)??(u.cacheWriteTokens===undefined?0:null);
     // Empty failed-attempt records have no reported consumption.
@@ -186,13 +161,9 @@ export class UsageLedger{
   set diskSummaryRetry(value){this._diskSummaryRetry=value;if(!value)this.diskSummaryRetries.clear();else if(value.key)this._setBounded(this.diskSummaryRetries,value.key,value,64);}
   beginUsageWrite(scope){this.usageWrites.set(scope,(this.usageWrites.get(scope)||0)+1);}
   endUsageWrite(scope){const n=(this.usageWrites.get(scope)||0)-1;if(n>0)this.usageWrites.set(scope,n);else this.usageWrites.delete(scope);}
-  // Public queue remains a snapshot barrier for all outstanding writes. Its
-  // setter also preserves the legacy test/caller ability to suspend new work.
   get queue(){return this._barrier;}
   set queue(value){this._gate=Promise.resolve(value);this._barrier=Promise.allSettled([this._gate,...this._writes]).then(()=>{});}
   enqueue(file,operation){
-    // Fail explicitly instead of retaining an unbounded number of projected
-    // requests while a disk is slow. Callers can retry on a later refresh.
     if(this._writes.size>=32)return Promise.reject(Error('Usage write queue is full'));
     const previous=this._files.get(file),gate=this._gate;
     const pending=Promise.all([gate.catch(()=>{}),previous?.catch(()=>{})]).then(operation);
@@ -224,8 +195,6 @@ export class UsageLedger{
         let previous;try{previous=await stat(file);}catch(e){if(e.code!=='ENOENT')throw e;}
         if(isCurrent()!==true)return;
         if(previous?.size>BACKFILL_BYTES){
-          // Keep oversized legacy metadata recoverable without reading/copying
-          // it into memory. New checkpoints are bounded, so this happens once.
           await rename(file,join(this.directory,scope,`backfill-v1.oversized-${randomUUID()}.json`));
           if(isCurrent()!==true)return;
         }
@@ -237,8 +206,6 @@ export class UsageLedger{
   async readSummaryRecord(file){return readBounded(file,16*1024*1024);}
   file(scope,id){if(!HASH.test(scope)||!GUID.test(id))throw Error('Invalid usage scope');return join(this.directory,scope,hash(id.toLowerCase())+'.json');}
   ingest(scope,id,raw,options={}){
-    // Enter the per-conversation queue before the first asynchronous stat.
-    // Otherwise a later disk import could overtake this older observation.
     return this.ingestMemory(scope,id,raw,options);
   }
   ingestMemory(scope,id,raw,{isCurrent=()=>true}={}){
@@ -264,8 +231,6 @@ export class UsageLedger{
       await mkdir(join(this.directory,scope),{recursive:true});if(isCurrent()!==true)return;const temp=file+'.'+randomUUID()+'.tmp';
       try{await this.writeRecord(temp,JSON.stringify({schema:1,account:scope,records}));if(isCurrent()!==true)return;await rename(temp,file);await this._maybePrune(!previous);}
       finally{await unlink(temp).catch(()=>{});}
-      // Keep the last same-account/day result as a visibly stale fallback
-      // while a potentially expensive disk-backed summary is rebuilt.
       this.revision++;
     }).catch(error=>{if(isCurrent()===true)throw error;}).finally(()=>this.endUsageWrite(scope));
   }
@@ -300,9 +265,6 @@ export class UsageLedger{
       if(isCurrent()!==true)return;
       await mkdir(join(this.directory,scope),{recursive:true});
       let previous=null;for(const candidate of [file,this.file(scope,id)]){try{await stat(candidate);previous=candidate;break;}catch(e){if(e.code!=='ENOENT')throw e;}}
-      // Repeated settled-conversation polls often produce the same bounded row
-      // set. Remember a verified signature for each recently touched SQLite
-      // ledger so those polls neither start workers nor reread large databases.
       // File identity is rechecked to avoid trusting external edits/deletion.
       let signature=null;
       if(previous===file&&Array.isArray(input.records)){
@@ -432,7 +394,6 @@ export class UsageLedger{
     return {...finalize(value),summaryStale:true};
   }
 }
-export function weekStart(date){const d=new Date(date+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10);}
 
 export class DesktopUsage{
   constructor(store,ledgerOrOpts=undefined,maybeOpts={}){

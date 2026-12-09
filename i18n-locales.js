@@ -2,71 +2,33 @@
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.__agCsLocales = factory();
 })(typeof globalThis !== 'undefined' ? globalThis : window, function () {
-  const LANG_IDS = ['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'th-TH'];
-
-  const LANG_INDEX = {
-    'zh-CN': 0,
-    'zh-TW': 1,
-    en: 2,
-    ja: 3,
-    ko: 4,
-    es: 5,
-    fr: 6,
-    de: 7,
-    'th-TH': 8,
-  };
-
+  const LANG_IDS = ['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'tr', 'th-TH'];
+  const LANG_INDEX = { 'zh-CN': 0, 'zh-TW': 1, en: 2, ja: 3, ko: 4, es: 5, fr: 6, de: 7, tr: 8, 'th-TH': 9 };
   function resolveLangId(lang) {
     if (Object.prototype.hasOwnProperty.call(LANG_INDEX, lang)) return lang;
     const core = typeof globalThis !== 'undefined' ? globalThis.__agCsI18nCore : null;
-    if (core && typeof core.normalizeLanguage === 'function') {
-      return core.normalizeLanguage(lang, 'en');
-    }
+    if (core && typeof core.normalizeLanguage === 'function') return core.normalizeLanguage(lang, 'en');
     if (typeof lang !== 'string') return 'en';
-    const clean = lang.trim().toLowerCase().replace(/_/g, '-').split(/[.@]/)[0];
-    if (!clean) return 'en';
-    if (clean === 'ja' || clean.startsWith('ja-') || clean === 'jp') return 'ja';
-    if (clean === 'ko' || clean.startsWith('ko-') || clean === 'kr') return 'ko';
-    if (clean === 'es' || clean.startsWith('es-')) return 'es';
-    if (clean === 'fr' || clean.startsWith('fr-')) return 'fr';
-    if (clean === 'de' || clean.startsWith('de-')) return 'de';
-    if (clean === 'th' || clean.startsWith('th-') || clean === 'thai') return 'th-TH';
-    if (clean === 'yue' || clean.startsWith('yue-') || clean === 'zh-yue') return 'zh-CN';
-    if (
-      clean === 'zh-tw' ||
-      clean.startsWith('zh-tw-') ||
-      clean === 'zh-hk' ||
-      clean.startsWith('zh-hk-') ||
-      clean === 'zh-mo' ||
-      clean.startsWith('zh-mo-') ||
-      clean === 'zh-hant' ||
-      clean.startsWith('zh-hant-')
-    ) {
-      return 'zh-TW';
-    }
-    if (clean === 'zh' || clean === 'zh-cn' || clean === 'zh-hans' || clean.startsWith('zh-')) return 'zh-CN';
+    const c = lang.trim().toLowerCase().replace(/_/g, '-').split(/[.@]/)[0];
+    if (!c) return 'en';
+    if (c === 'ja' || c.startsWith('ja-') || c === 'jp') return 'ja';
+    if (c === 'ko' || c.startsWith('ko-') || c === 'kr') return 'ko';
+    if (c === 'es' || c.startsWith('es-')) return 'es';
+    if (c === 'fr' || c.startsWith('fr-')) return 'fr';
+    if (c === 'de' || c.startsWith('de-')) return 'de';
+    if (c === 'tr' || c.startsWith('tr-') || c === 'turkish' || c === 'türkçe' || c === 'turkce') return 'tr';
+    if (c === 'th' || c.startsWith('th-') || c === 'thai' || c === 'ภาษาไทย') return 'th-TH';
+    if (c === 'yue' || c.startsWith('yue-') || c === 'zh-yue') return 'zh-CN';
+    if (/^zh-(?:tw|hk|mo|hant)(?:-|$)/.test(c)) return 'zh-TW';
+    if (c === 'zh' || c === 'zh-cn' || c === 'zh-hans' || c.startsWith('zh-')) return 'zh-CN';
     return 'en';
   }
-
   function pick(lang, arr) {
-    const norm = resolveLangId(lang);
-    const idx = Object.prototype.hasOwnProperty.call(LANG_INDEX, norm) ? LANG_INDEX[norm] : 2;
+    const idx = Object.prototype.hasOwnProperty.call(LANG_INDEX, lang) ? LANG_INDEX[lang] : 2;
     return arr[idx] !== undefined ? arr[idx] : arr[2];
   }
-
-  // Unified locale table for Obsidian Prism UI [zh-CN, zh-TW, en, ja, ko, es, fr, de, th-TH]
   const UI_TABLE = {
-    // ── Brand Header & Collapsible Banner ────────────────────────────────────
-    sectionTitle: [
-      'Obsidian Prism · 黑曜棱镜',
-      'Obsidian Prism · 黑曜稜鏡',
-      'Obsidian Prism',
-      'Obsidian Prism · 黒曜プリズム',
-      'Obsidian Prism · 흑요석 프리즘',
-      'Obsidian Prism',
-      'Obsidian Prism',
-      'Obsidian Prism',
-    ],
+    sectionTitle: ['Obsidian Prism · 黑曜棱镜', 'Obsidian Prism · 黑曜稜鏡', 'Obsidian Prism', 'Obsidian Prism · 黒曜プリズム', 'Obsidian Prism · 흑요석 프리즘', 'Obsidian Prism', 'Obsidian Prism', 'Obsidian Prism'],
     sectionSubtitle: [
       'Clean UI & Productivity Suite for Antigravity',
       'Clean UI & Productivity Suite for Antigravity',
@@ -98,7 +60,6 @@
       'Klicken, um das Einstellungsfeld einzuklappen',
     ],
 
-    // ── About, Repo Sync & Open-Source Credits ───────────────────────────────
     aboutGroupTitle: [
       '关于、更新与开源致谢',
       '關於、更新與開源致謝',
@@ -707,7 +668,6 @@
       'Deinstallation läuft; UI wird wiederhergestellt',
     ],
 
-    // ── Studio Placeholder & Home Dashboard ──────────────────────────────────
     studioPlaceholder: [
       '描述任务或提出问题',
       '描述任務或提出問題',
@@ -744,7 +704,6 @@
     tokenUnit: ['Token', 'Token', 'tokens', 'トークン', '토큰', 'tokens', 'jetons', 'Tokens'],
     showLess: ['收起', '收合', 'Show less', '折りたたむ', '접기', 'Mostrar menos', 'Réduire', 'Weniger'],
 
-    // ── Studio Quotas & Effort Slider ────────────────────────────────────────
     thinkingEllipsis: ['思考中…', '思考中…', 'Thinking…', '思考中…', '생각 중…', 'Pensando…', 'Réflexion…', 'Denkt nach…'],
     kpiCacheHit: ['缓存命中率', '快取命中率', 'Cache Hit Rate', 'キャッシュ率', '캐시 적중률', 'Tasa de caché', 'Taux de cache', 'Cache-Trefferquote'],
     cacheRead: ['缓存读取', '快取讀取', 'Cache Read', 'キャッシュ読込', '캐시 읽기', 'Lectura de caché', 'Lecture cache', 'Cache-Lesevorgänge'],
@@ -783,7 +742,6 @@
     tabQuotas: ['模型配额', '模型配額', 'Quotas', 'クォータ', '할당량', 'Cuotas', 'Quotas', 'Kontingente'],
     effortTitle: ['推理等级', '推理等級', 'Reasoning effort', '推論レベル', '추론 강도', 'Nivel de razonamiento', 'Effort de raisonnement', 'Denktiefe'],
 
-    // ── Settings Panel ───────────────────────────────────────────────────────
     grpAppearance: [
       '外观与版面',
       '外觀與版面',
@@ -1317,7 +1275,6 @@
     optConvRippleMedium: ['标准', '標準', 'Medium', '標準', '보통', 'Medio', 'Moyen', 'Mittel'],
     optConvRippleFull: ['鲜明', '鮮明', 'Full', '鮮明', '선명', 'Intenso', 'Intense', 'Kräftig'],
 
-    // ── Thought Translator & OpenAI Polisher ─────────────────────────────────
     grpThought: [
       '思考链转译与润色',
       '思考鏈轉譯與潤色',
@@ -1408,13 +1365,12 @@
       'API-Keys und eigene Prompts werden ausschließlich lokal gespeichert und niemals hochgeladen.',
     ],
 
-    // ── Studio Quotas, Scene Presets, Config Keys & Backup ───────────────────
     workspaceAll: ['全部项目', '全部專案', 'All Projects', '全プロジェクト', '전체 프로젝트', 'Todos los proyectos', 'Tous les projets', 'Alle Projekte'],
     workspaceFilterAria: ['按项目筛选用量', '依專案篩選用量', 'Filter usage by workspace', 'ワークスペースで絞り込み', '프로젝트별 사용량 필터', 'Filtrar uso por proyecto', 'Filtrer par espace de travail', 'Nutzung nach Projekt filtern'],
-    homeScopeAll: ['含归档', '含歸檔', 'All', '履歴含む', '보관 포함', 'Todo', 'Tout', 'Alle'],
+    homeScopeAll: ['含历史', '含歷史', 'All', '履歴含む', '이력 포함', 'Todo', 'Tout', 'Alle'],
     homeScopeActive: ['仅当前', '僅當前', 'Current', '現在のみ', '현재만', 'Actuales', 'Actuelles', 'Aktuell'],
     homeScopeActiveCount: ['当前', '當前', 'Active', '現在', '현재', 'Activas', 'Actives', 'Aktiv'],
-    homeScopeArchivedCount: ['归档', '歸檔', 'Archived', 'アーカイブ', '보관', 'Archiv.', 'Archiv.', 'Archiv.'],
+    homeScopeArchivedCount: ['历史', '歷史', 'History', '履歴', '이력', 'Hist.', 'Hist.', 'Verlauf'],
     homeLocalOnlyTag: ['仅本地', '僅本機', 'Local only', 'ローカルのみ', '로컬만', 'Solo local', 'Local', 'Nur lokal'],
     homeLocalScopeNote: [
       '仅统计本机已保存会话（不含云端）',
@@ -1707,7 +1663,6 @@
     thoughtClearCacheBtn: ['清空缓存', '清除快取', 'Clear Cache', 'キャッシュ消去', '캐시 비우기', 'Limpiar caché', 'Vider le cache', 'Cache leeren'],
     thoughtViewLabel: ['译文排版视图', '譯文排版檢視', 'Reading View', '翻訳表示レイアウト', '번역 보기 레이아웃', 'Vista de lectura', 'Vue de lecture', 'Leseansicht'],
 
-    // ── Omni Context Menu & Built-in Side-Pane Browser / Viewer ──────────────
     omniOpenBuiltin: ['在右侧面板打开', '在右側面板開啟', 'Open in Side Pane', '右パネルで開く', '오른쪽 패널에서 열기', 'Abrir en panel lateral', 'Ouvrir dans le panneau latéral', 'Im Seitenpanel öffnen'],
     omniOpenPreview: ['在右侧检视台预览', '在右側檢視台預覽', 'Preview in Workbench', 'ワークベンチでプレビュー', '워크벤치에서 미리보기', 'Vista previa en el banco', 'Aperçu dans l’atelier', 'In Workbench vorschauen'],
     omniOpenExternal: ['使用系统默认程序打开', '使用系統預設程式開啟', 'Open in Default App', '既定のアプリで開く', '기본 앱으로 열기', 'Abrir con app predeterminada', 'Ouvrir avec l’app par défaut', 'In Standard-App öffnen'],
@@ -1726,265 +1681,6 @@
     omniForward: ['前进', '前進', 'Forward', '進む', '앞으로', 'Adelante', 'Suivant', 'Vor'],
   };
 
-
-  // Thai Edition translations. Brand names, named visual presets, font names and units
-  // intentionally retain their canonical labels; all other UI copy is localized.
-  const THAI_UI = {
-    sectionTitle: 'Obsidian Prism · ฉบับภาษาไทย',
-    sectionSubtitle: 'ชุดเครื่องมือเพิ่มประสิทธิภาพและปรับแต่งหน้าตาสำหรับ Antigravity',
-    foldExpandHint: 'คลิกเพื่อขยายการตั้งค่าหน้าตาและฟีเจอร์',
-    foldCollapseHint: 'คลิกเพื่อยุบแผงการตั้งค่า',
-    aboutGroupTitle: 'เกี่ยวกับ · อัปเดต · เครดิตโอเพนซอร์ส',
-    aboutRepoSyncTitle: 'สถานะและการซิงก์ Git Repository',
-    aboutRepoSyncBtn: 'ตรวจสอบ / ซิงก์การอัปเดต Git',
-    aboutRepoChecking: 'กำลังตรวจสอบสถานะ Git…',
-    aboutRepoUpToDate: 'Repository เป็นเวอร์ชันล่าสุดแล้ว',
-    aboutRepoUpdated: 'ดึง commit ล่าสุดและโหลด UI ใหม่แล้ว',
-    aboutRepoNoRemote: 'Git Repository ในเครื่อง (ยังไม่ได้ตั้งค่า remote)',
-    setAutoUpdateTitle: 'อัปเดตอัตโนมัติ',
-    setAutoUpdateDesc: 'ปิดเป็นค่าเริ่มต้น; จะตรวจเมื่อสั่งเอง หากเปิดจะตรวจเป็นระยะและโหลด UI ใหม่อัตโนมัติ',
-    setUpdateChannelTitle: 'ช่องทางการอัปเดต',
-    setUpdateChannelDesc: 'รับเฉพาะรุ่นเสถียร หรือเลือกใช้รุ่นทดสอบ -beta / -rc',
-    optChannelStable: 'รุ่นเสถียร',
-    optChannelBeta: 'รุ่นเบตา',
-    updCheckBtn: 'ตรวจสอบอัปเดต',
-    updApplyBtn: 'อัปเดตทันที (โหลด UI ใหม่)',
-    updUpToDate: 'เป็นเวอร์ชันล่าสุดแล้ว v{0}',
-    updAvailTpl: 'มีเวอร์ชัน v{0} พร้อมอัปเดต',
-    updUpdating: 'กำลังดาวน์โหลดและโหลด UI ใหม่…',
-    updHotDone: 'โหลด UI ใหม่แล้ว (กด Ctrl+R / Cmd+R หรือเริ่มระบบใหม่หากมีการเปลี่ยน Core)',
-    updManualHint: 'ดาวน์โหลดตัวติดตั้งจากหน้า Release เพื่ออัปเดตเป็น v{0}',
-    updHotNote: 'การโหลด UI ใหม่มีผลทันที; หากแก้ไข Core, style หรือ background service ต้องรีโหลดด้วย Ctrl+R / Cmd+R หรือเริ่ม Antigravity ใหม่',
-    storageHealthTitle: 'สุขภาพฐานข้อมูลบทสนทนา',
-    storageHealthIdle: 'ตรวจสอบขนาดฐานข้อมูลที่อาจเพิ่มขึ้นโดยอัตโนมัติสำหรับ background service',
-    storageArchiveBtn: 'เตรียมเก็บถาวร',
-    storageOk: 'ปกติ',
-    storageWarn: 'แนะนำให้เก็บถาวร',
-    studioPlaceholder: 'พิมพ์…',
-    tabOverview: 'ภาพรวม',
-    tabModels: 'โมเดล',
-    kpiSessions: 'แชต',
-    kpiCalls: 'ข้อความ',
-    kpiTokens: 'โทเคน',
-    kpiDays: 'วัน',
-    kpiFavModel: 'โมเดลโปรด',
-    noModelUsage: 'ไม่มีข้อมูลโมเดล',
-    sessionsUnit: 'แชต',
-    subagentsUnit: 'ลูกทีม',
-    swarmBadge: 'Swarm',
-    tokensInShort: 'เข้า',
-    tokensOutShort: 'ออก',
-    quotaJustNow: 'เมื่อกี้',
-    tokenUnit: 'โทเคน',
-    showLess: 'ย่อ',
-    thinkingEllipsis: 'คิด…',
-    kpiCacheHit: 'Hit Rate',
-    cacheRead: 'อ่านแคช',
-    cacheShort: 'Cache',
-    quotaPoolsTitle: 'โควตา',
-    quotaLoading: 'กำลังโหลด',
-    weeklyLabel: 'สัปดาห์',
-    refreshBtnTitle: 'รีเฟรช',
-    tabQuotas: 'โควตา',
-    effortTitle: 'ระดับการใช้เหตุผล',
-    grpAppearance: 'หน้าตาและการจัดวาง',
-    grpInteraction: 'ช่องพิมพ์ · แถบด้านข้าง · มาสคอต',
-    groupModules: 'โมดูลเครื่องมือ',
-    grpBeta: 'ฟีเจอร์เบตา',
-    onLabel: 'เปิด',
-    offLabel: 'ปิด',
-    optAutoCoexist: 'อัตโนมัติ',
-    setLanguageTitle: 'ภาษาของส่วนติดต่อ',
-    setLanguageDesc: 'เปลี่ยนภาษาของแดชบอร์ดและหน้าตั้งค่า',
-    setHostI18nTitle: 'การแปลส่วนติดต่อของ Host (zh-CN)',
-    optHostI18nAuto: 'อัตโนมัติ',
-    optHostI18nOn: 'เปิด (zh-CN)',
-    optHostI18nOff: 'ใช้ภาษาอังกฤษเดิม',
-    setHomeLayoutTitle: 'รูปแบบหน้าแรก',
-    setHomeLayoutDesc: 'เลือกรูปแบบหน้าเริ่มต้นสำหรับการสนทนาใหม่',
-    optStudio: 'Studio',
-    optClassic: 'คลาสสิก',
-    optNativeOff: 'ปิด',
-    grpThought: 'การแปลกระบวนการคิด (Thought)',
-    cfgToolbarTitle: 'สำรองและรีเซ็ตการตั้งค่า',
-    cfgExportBtn: 'ส่งออก JSON',
-    cfgImportBtn: 'นำเข้า JSON',
-    cfgResetBtn: 'คืนค่าเริ่มต้น',
-    cfgExportOk: 'ส่งออกการตั้งค่าที่ล้าง API keys แล้ว',
-    cfgImportOk: 'ตรวจสอบและกู้คืนการตั้งค่าแล้ว',
-    cfgImportErr: 'JSON ไม่ถูกต้องหรือไม่มีคีย์การตั้งค่าที่รองรับ',
-    cfgResetOk: 'คืนค่าการตั้งค่าทั้งหมดแล้ว',
-    omniReload: 'รีโหลด',
-    omniBack: 'กลับ',
-    omniForward: 'ถัดไป',
-    omniCopyText: 'คัดลอก',
-    omniCopyLink: 'คัดลอก URL',
-    omniOpenBuiltin: 'เปิดในแผงด้านข้าง',
-    omniOpenExternal: 'เปิดด้วยแอปเริ่มต้น',
-    omniOpenBrowser: 'เปิดในเบราว์เซอร์ของระบบ',
-    inlineDiffLoading: 'โหลด diff…',
-    sidebarMoreLabel: 'เพิ่ม',
-    sidebarLessLabel: 'ย่อ',
-    homeScopeAll: 'ทั้งหมด',
-    homeScopeActive: 'ใช้งาน',
-    homeScopeActiveCount: 'ใช้งาน',
-    homeScopeArchivedCount: 'คลัง',
-    homeLocalOnlyTag: 'ในเครื่อง',
-    homeLocalScopeNote: 'นับเฉพาะแชตในเครื่อง',
-    workspaceAll: 'ทั้งหมด',
-    quotaEmptyHint: 'รอโควตา กดรีเฟรช',
-    fiveHourLabel: 'รอบ 5 ชม.',
-    presetBarLabel: 'ชุดค่าฉาก',
-    presetUltra: 'แสดงเอฟเฟกต์ทั้งหมด',
-    presetFocus: 'โฟกัสลึก',
-    presetEco: 'ประหยัดทรัพยากร',
-  };
-  Object.assign(THAI_UI, {
-    storageSummaryTpl: '{0} (หลัก {1} · เอเจนต์ {2} / {3}) · {4}',
-    storageReadyTpl: 'สคริปต์พร้อมแล้ว (เอเจนต์ {0} / {1}) ปิด Antigravity แล้วรัน: {2}',
-    storageGuardTitle: 'ระบบป้องกันหน่วยความจำและฐานข้อมูลบทสนทนา',
-    storageGuardSummaryTpl: 'ฐานข้อมูล {0} · เอเจนต์ที่เก็บถาวรได้ {1} รายการ ({2}) · RAM เบื้องหลัง {3} (เก็บแชตหลัก 100% และไม่ลบข้อมูล)',
-    storageGuardEnableAutoExitBtn: 'เปิดเก็บถาวรอัตโนมัติเมื่อออก',
-    storageGuardSnooze24hBtn: 'พักการแจ้งเตือน 24 ชั่วโมง',
-    storageGuardBusyMsg: 'ขณะนี้ AI หรือ Swarm กำลังทำงาน โปรดลองอีกครั้งเมื่อระบบว่าง',
-    storageAutoExitTitle: 'เก็บถาวรอัตโนมัติเมื่อออก',
-    storageAutoExitDesc: 'ย้ายเอเจนต์ที่เสร็จแล้ว (>2 ชม.) ไปเก็บออฟไลน์ 4 วินาทีหลัง Antigravity และ background service ปิด โดยไม่แตะแชตหลักหรือลบข้อมูล',
-    storageAutoExitOff: 'ปิด (ค่าเริ่มต้น)', storageAutoExitOn: 'เปิด',
-    storageAutoExitEnabledMsg: 'เปิดการเก็บถาวรอัตโนมัติเมื่อออกแล้ว',
-    storageArchiveRestartBtn: 'เก็บถาวรและเริ่มระบบใหม่',
-    storageArchiveRestartConfirmDesc: 'ระบบจะบันทึกสถิติโทเคน ปิด Antigravity หลัง background service หยุด แล้วเก็บเฉพาะเอเจนต์ที่เสร็จแล้ว (>2 ชม.) แบบออฟไลน์ โดยไม่ลบไฟล์หรือแชตหลัก ก่อนเปิดโปรแกรมใหม่',
-    storageArchiveRestartConfirmBtn: 'ยืนยันและเริ่มใหม่',
-    storageArchiveRestartRunning: 'กำลังบันทึกสถิติการใช้งานและเริ่มระบบเก็บถาวรอย่างปลอดภัย…',
-    storageArchiveRestartScheduled: 'เริ่มเก็บถาวรแบบออฟไลน์อย่างปลอดภัยแล้ว Antigravity จะปิดและเปิดใหม่โดยอัตโนมัติ',
-    storageRestoreBtn: 'กู้คืนรายการเก็บถาวร',
-    storageRestoreConfirmDesc: 'ระบบจะปิด Antigravity อย่างปลอดภัย กู้คืนชุดล่าสุด ({0}) โดยไม่สูญเสียข้อมูล แล้วเปิดโปรแกรมใหม่',
-    storageRestoreConfirmBtn: 'ยืนยันการกู้คืน',
-    storageRestoreScheduled: 'กำหนดการกู้คืนแบบไม่สูญเสียข้อมูลแล้ว Antigravity จะเปิดใหม่โดยอัตโนมัติ',
-    storageRestoreEmpty: 'ยังไม่มีชุดข้อมูลที่เก็บถาวร', storageLsMemTpl: 'RAM เบื้องหลัง {0}',
-    goMemLimitTitle: 'จำกัดหน่วยความจำของโปรเซสเบื้องหลัง (Go GOMEMLIMIT · ไม่บังคับ)',
-    goMemLimitDesc: 'ใช้ GOMEMLIMIT ของ Go 1.19+ จำกัด heap ของ background service โดยไม่แก้ไบนารีทางการ มีผลหลังเริ่ม Antigravity ใหม่',
-    goMemLimitUnset: 'ไม่ได้ตั้งค่า (ค่าเริ่มต้นของระบบ)', goMemLimitActiveTpl: 'ตัวแปรสภาพแวดล้อมผู้ใช้: {0}',
-    goMemLimitRestartNote: '(เริ่ม Antigravity ใหม่เพื่อให้มีผล)', goMemLimitApplyBtn: 'นำไปใช้', goMemLimitClearBtn: 'ล้างค่า',
-    goMemLimitAppliedTpl: 'ตั้งค่า GOMEMLIMIT={0} แล้ว; เริ่ม Antigravity ใหม่เพื่อให้มีผล',
-    goMemLimitCleared: 'ล้างค่า GOMEMLIMIT แล้ว; เริ่ม Antigravity ใหม่เพื่อกลับไปใช้ค่าเริ่มต้น',
-    aboutCreditsTitle: 'เครดิตโอเพนซอร์สต้นทางและแรงบันดาลใจ',
-    aboutLicenseTitle: 'ใบอนุญาต GPL-3.0 และประกาศการระบุที่มา',
-    aboutDisclaimer: 'Obsidian Prism เป็นโครงการโอเพนซอร์สอิสระ ไม่มีส่วนเกี่ยวข้องหรือได้รับการรับรองจาก Google LLC',
-    uninstallBtn: 'ถอนการติดตั้ง Prism', uninstallPurge: 'ล้างการตั้งค่า คีย์ และแคช',
-    uninstallKeepNote: 'เก็บแชต conversations_archive, Spark และคลังความรู้ไว้',
-    uninstallCancelBtn: 'ยกเลิก', uninstallConfirmBtn: 'ยืนยัน', uninstallDone: 'กำลังถอนการติดตั้งและคืนค่าหน้าตาเดิม',
-    betaPlaceholderNotice: 'หมายเหตุ: ส่วนนี้มีฟีเจอร์ทดลองซึ่งปิดไว้เป็นค่าเริ่มต้น และอาจเปลี่ยนแปลงได้ในรุ่นถัดไป',
-    setHostI18nDesc: 'อัตโนมัติ: ใช้เฉพาะ zh-CN และยอมให้ส่วนขยายภายนอกทำงานแทน; เปิด: บังคับแปล zh-CN ด้วย Prism; ปิด: คืนภาษาอังกฤษเดิมและระงับ overlay ภายนอก โดยไม่แก้แพ็กเกจ Host',
-    hostLocStatusEnforced: 'กำลังบังคับใช้หน้าตาภาษาอังกฤษดั้งเดิม',
-    hostLocStatusBlocked: 'ส่วนขยายแปลภาษาภายนอกยังเขียนทับหน้าจอ ระบบป้องกันลูปทำงานแล้ว โปรดปิดส่วนขยายดังกล่าวใน Extensions',
-    hostI18nYieldHint: 'ตรวจพบการแปลภาษาจากภายนอก — เปลี่ยนให้ส่วนขยายภายนอกทำงานแทนอัตโนมัติ',
-    hostI18nOffExtHint: 'ปิดการแปลภาษา Host ของ Prism แล้ว แต่ยังพบปลั๊กอินแปลภาษาภายนอกหรือการแก้ไข Client ทำงานอยู่',
-    setPaletteTitle: 'ชุดสี', setPaletteDesc: 'ใช้ธีมของ Host หรือเลือกชุดสี Obsidian / Alabaster Warm ที่ปรับแต่งอย่างประณีต',
-    optObsidian: 'Obsidian', optWarm: 'Alabaster Warm', optClaude: 'Alabaster Warm', optHost: 'ธีม Host',
-    setLightPresetTitle: 'ชุดพื้นผิวโหมดสว่าง', setLightPresetDesc: 'ปรับระดับพื้นผิว ความโปร่งใสของกระจก และโทนสีในโหมดสว่าง',
-    optLightCrystal: 'Daylight Crystal', optLightAlabaster: 'Warm Alabaster',
-    lightPresetHintDark: 'ทำงานในโหมดสว่าง — เปลี่ยนธีม Host เป็น Light เพื่อดูตัวอย่าง',
-    lightPresetHintWarm: 'ชุดสี Alabaster Warm จะใช้พื้นผิวโทนผ้าลินินโดยอัตโนมัติ',
-    lightPresetHintHost: 'กำลังใช้ธีม Host — เลือกชุดสี Obsidian ในโหมด Light เพื่อปรับแต่ง',
-    setTelemetryTitle: 'แถบ Telemetry และ Context HUD ด้านล่าง',
-    setTelemetryDesc: 'แสดงความเร็ว แคช และปริมาณ Context; ใช้งานร่วมกับปลั๊กอินภายนอกได้',
-    setEffortSliderTitle: 'แถบปรับระดับคิดของโมเดล',
-    setEffortSliderDesc: 'เพิ่มแถบปรับระดับคิดไว้ในเมนูโมเดล',
-    setEffortMemoryTitle: 'จดจำระดับคิดแยกตามโมเดล',
-    setEffortMemoryDesc: 'จดจำระดับคิดล่าสุดของแต่ละโมเดลและ Orchestrator planner แม้ปิดแถบปรับระดับแล้ว',
-    setPeriodicPickerTitle: 'ตัวเลือกตารางธาตุ',
-    setPeriodicPickerDesc: 'กดค้างที่ตัวเลือกโมเดลด้านล่างเพื่อเปิดตารางธาตุ 3 มิติ; คลิกสั้นเพื่อเปิดรายการปกติ',
-    setOmniTitle: 'ตัวดูไฟล์และเมนูบริบท',
-    setOmniDesc: 'เปิดการจัดการลิงก์ คำสั่งเมนูบริบทของไฟล์ และการแสดงตัวอย่างสื่อ/ข้อมูลในแผงด้านข้าง',
-    setLinkTargetTitle: 'ตำแหน่งเปิดลิงก์เว็บ',
-    setLinkTargetDesc: 'กำหนดตำแหน่งเริ่มต้นเมื่อคลิกลิงก์เว็บ (กด Ctrl/Cmd ค้างพร้อมคลิกเพื่อสลับ)',
-    setSidebarStudioTitle: 'โหมดแชต (เบตา)',
-    setSidebarStudioDesc: 'ฟีเจอร์ทดลอง (ปิดเริ่มต้น) เพิ่มตัวสลับ Code / Chat ในแถบด้านข้างสำหรับแชตและงานเอกสาร',
-    optLinkBuiltin: 'แผงด้านข้าง', optLinkExternal: 'เบราว์เซอร์ของระบบ',
-    setLogoInkTitle: 'สีโลโก้', setLogoInkDesc: 'ปรับโทนสีของสัญลักษณ์ต้อนรับบนหน้าแรก', optAccent: 'สีเน้น', optForeground: 'สีตัวอักษร',
-    setSidebarTitle: 'ปรับรูปแบบแถบด้านข้าง', setSidebarDesc: 'ใช้ความสูงแถวและพื้นหลังเมื่อชี้เมาส์ที่ปรับแต่งแล้วในแถบด้านข้าง',
-    setSidebarCompactTitle: 'แถบด้านข้างแบบกะทัดรัด', setSidebarCompactDesc: 'ลดความสูงของแถวในแถบด้านข้างจาก 28px เหลือ 24px',
-    setComposerTitle: 'ปรับรูปแบบช่องเขียนแชต', setComposerDesc: 'ช่องป้อนแชตแบบมินิมอลพร้อมส่วนท้ายพื้นที่ทำงานที่เรียบสะอาด',
-    setPlaceholderTitle: 'รูปแบบแชตตัวอย่าง', setPlaceholderDesc: 'สลับระหว่างแชตแนะนำของ Studio กับค่าเริ่มต้นของ Host', optPlaceholderHost: 'โฮสต์',
-    setSmoothCaretTitle: 'เคอร์เซอร์พิมพ์แบบลื่นไหล', setSmoothCaretDesc: 'เปิดการเคลื่อนที่แบบต่อเนื่องของเคอร์เซอร์ในช่องเขียนแชต',
-    rowContextMenuTitle: 'เมนูด่วนของบทสนทนา (/btw)',
-    rowContextMenuDesc: 'คลิกขวาในบทสนทนาเพื่อเปิดแชตด้านข้าง /btw พร้อมแชตที่เลือก หรือเรียก /compact; กด Shift ค้างเพื่อเปิดเมนูเดิม',
-    setMotionLevelTitle: 'ระดับการเคลื่อนไหว', setMotionLevelDesc: 'ควบคุม micro-interaction แบบสปริง การแสดงแชตระหว่างสตรีม และการเปลี่ยนฉาก',
-    optMotionOff: 'ปิด', optMotionSubtle: 'น้อย', optMotionStandard: 'ปกติ', optMotionUltra: 'สูงสุด',
-    setTargetFpsTitle: 'อัตราเฟรมเป้าหมาย',
-    setTargetFpsDesc: 'จำกัด FPS ขณะทำงานของขอบ Prism, คลื่นหน้าแรก, แถบคริสตัล และแอนิเมชันขวด (พักอัตโนมัติเมื่อไม่มีการใช้งาน)',
-    optFps60: '60 FPS', optFps120: '120 FPS', optFps180: '180 FPS', optFpsNative: 'สูงสุดตามจอ',
-    setMascotTitle: 'เวทีมาสคอตพิกเซล', setMascotDesc: 'แสดงมาสคอตพิกเซลแบบโต้ตอบในช่องเขียนแชต',
-    optMascotCrab: 'คู่', optMascotMinis: 'คู่ + ปูจิ๋ว', optMascotQuad: 'สี่ตัว', optMascotQuadMinis: 'สี่ตัว + ปูจิ๋ว', optMascotOff: 'ปิด',
-    mascotRosterTitle: 'รายชื่อมาสคอตที่กำหนดเอง', mascotRosterCount: 'ตัวหลัก {n}/4', mascotRosterMinis: '+ ปูจิ๋ว 3 ตัว',
-    mascotSpeciesCrab: 'ปู Claude', mascotSpeciesCat: 'แมว Gemini', mascotSpeciesDragon: 'มังกร GPT', mascotSpeciesWhale: 'วาฬ DeepSeek',
-    mascotStageOpenBtn: 'เปิดเวทีคัดเลือก', mascotStageTitle: 'เวทีคัดเลือกมาสคอต', mascotStageBackBtn: 'กลับไปยังการตั้งค่า',
-    mascotStageHint: 'คลิกมาสคอตในโรงเตี๊ยมหรือป้ายด้านล่างเพื่อเปิด/ปิดไฟส่องเวที; เลื่อนตัวชี้เพื่อดูมิติ Parallax 3D',
-    mascotStagePresetDual: 'คู่คลาสสิก', mascotStagePresetQuad: 'ครบทั้งสี่ตัว', mascotStagePresetOff: 'พักทั้งหมด', mascotStageMinisSlot: 'มุมปูจิ๋ว',
-    mascotStageActiveOn: 'อยู่บนเวที', mascotStageActiveOff: 'พักอยู่',
-    setRippleTitle: 'คลื่นเมทริกซ์หน้าแรก', setRippleDesc: 'เอฟเฟกต์คลื่นตัวอักษรแบบโต้ตอบบนหน้าแรก',
-    setConvRippleTitle: 'คลื่นเมทริกซ์ในแชต', setConvRippleDesc: 'เอฟเฟกต์คลื่นตัวอักษรบนพื้นหลังแชต ปรับความเข้มได้ (ปิดเป็นค่าเริ่มต้น; ปิดตัวเองเมื่อใช้วอลเปเปอร์กำหนดเองหรือ Split View)',
-    optConvRippleOff: 'ปิด', optConvRippleSubtle: 'น้อย', optConvRippleMedium: 'ปานกลาง', optConvRippleFull: 'เต็มรูปแบบ',
-    setThoughtModeTitle: 'โหมดแปล Thought',
-    setThoughtModeDesc: 'แปล Thought ภาษาอังกฤษด้วย Machine Translate ที่ไม่ต้องตั้งค่า หรือปรับสำนวนด้วย AI แบบสตรีมผ่าน OpenAI-compatible API',
-    optThoughtOff: 'ปิด', optThoughtMachine: 'แปลด้วยเครื่อง', optThoughtAi: 'ปรับสำนวนด้วย AI',
-    setThoughtTriggerTitle: 'จังหวะเริ่มแปล',
-    setThoughtTriggerDesc: 'โหลด Thought ล่าสุดที่เสร็จแล้วไว้เบื้องหลัง หรือแปลเมื่อกดขยายเท่านั้นเพื่อประหยัดโทเคน',
-    optTriggerPreload: 'โหลดล่วงหน้า', optTriggerExpand: 'เมื่อขยาย', thoughtStyleLabel: 'รูปแบบการปรับสำนวน',
-    optStyleTech: 'ต้นฉบับเชิงเทคนิค', optStyleConcise: 'สรุปประเด็นสำคัญ', optStyleCustom: 'พรอมป์ต์กำหนดเอง',
-    thoughtCustomPromptPh: 'ป้อนพรอมป์ต์สำหรับปรับสำนวน (บันทึกไว้ในเครื่องเท่านั้น)…',
-    thoughtProfilesLabel: 'โปรไฟล์ OpenAI Endpoint', thoughtAddProfileBtn: '+ เพิ่มโปรไฟล์', thoughtDelProfileBtn: 'ลบ',
-    thoughtFieldName: 'ชื่อโปรไฟล์', thoughtFieldBaseUrl: 'URL พื้นฐาน', thoughtFieldApiKey: 'คีย์ API', thoughtFieldModel: 'รหัสโมเดล',
-    thoughtFetchModelsBtn: 'ดึงรายการโมเดล', thoughtSaveBtn: 'บันทึกการตั้งค่า', thoughtTestBtn: 'ส่งแชตทดสอบ',
-    thoughtPrivacyHint: 'API keys และพรอมป์ต์ที่กำหนดเองจะจัดเก็บไว้ในเครื่องเท่านั้นและไม่ถูกอัปโหลด',
-    workspaceFilterAria: 'กรอง',
-    subTabAll: 'ทั้งหมด', subTabAppearance: 'หน้าตา', subTabInteraction: 'Workspace', subTabThought: 'Thought', subTabModules: 'โมดูล', subTabBeta: 'เบตา', subTabAbout: 'การตั้งค่าและเกี่ยวกับ',
-    setAccentToneTitle: 'โทนสีเน้น', setAccentToneDesc: 'ปรับเฉดสีเน้นสำหรับตัวควบคุมที่ทำงานอยู่ วงแหวนโฟกัส และกราฟ',
-    optToneFollow: 'ตามโมเดล', optToneCobalt: 'โคบอลต์', optToneIris: 'ไอริส', optToneAmber: 'อำพัน', optToneMono: 'ขาวดำ',
-    setCornerStyleTitle: 'รูปแบบความโค้งมุม', setCornerStyleDesc: 'ปรับความโค้งของมุมในช่องเขียนแชต การ์ด และป๊อปโอเวอร์',
-    optCornerSharp: 'เหลี่ยม', optCornerBalanced: 'สมดุล', optCornerSoft: 'มน',
-    setScrollBottomTitle: 'แอนิเมชันเลื่อนไปล่างสุด',
-    setScrollBottomDesc: 'คลิกเลื่อนไปล่างสุดเพื่อใช้การเลื่อนเฉื่อยความเร็วสูง (ล้อเมาส์หยุดทันที) หรือเลือกกระโดดไปตำแหน่งทันทีแบบเดิม',
-    optScrollBottomSmooth: 'เลื่อนอย่างรวดเร็ว', optScrollBottomInstant: 'ทันที',
-    inlineDiffOpenSidebar: 'เปิดแถบ', inlineDiffCollapse: 'ยุบ',
-    inlineDiffBinary: 'ไฟล์ไบนารี',
-    inlineDiffNoPreview: 'ไม่มี hunk',
-    inlineDiffSnapshotNotice: 'ไม่มี Git',
-    inlineDiffLongLinesTag: 'บรรทัดยาว', inlineDiffMenuExpand: 'ขยาย diff', inlineDiffMenuCollapse: 'ยุบ diff',
-    inlineDiffMenuCopyPath: 'คัดลอกพาธ', inlineDiffLargeExpandBtn: '⋯ ดู diff',
-    setSidebarNavFoldLabel: 'ยุบเมนูนำทางแถบด้านข้าง',
-    setSidebarNavFoldDesc: 'เมื่อปิดจะแสดงเมนูนำทางทั้ง 3 รายการ; เมื่อเปิดจะตรึง New Conversation ไว้และย้าย Automations กับ Customizations ไปไว้ในเมนูเพิ่ม',
-    optSidebarNavFoldOff: 'แสดงทั้งหมด', optSidebarNavFoldOn: 'ยุบรายการเพิ่ม',
-    setCodeFontTitle: 'ฟอนต์ Monospace สำหรับโค้ด', setCodeFontDesc: 'ตระกูลฟอนต์ Monospace ที่ต้องการใช้กับบล็อกโค้ดและโค้ดในบรรทัด',
-    optFontDefault: 'ค่าเริ่มต้น', optFontSfmono: 'SF Mono / Consolas',
-    setCodeLigaturesTitle: 'Ligatures ของฟอนต์โค้ด', setCodeLigaturesDesc: 'เปิดใช้ ligatures สำหรับการเขียนโปรแกรม (=>, !==, >=) ภายในบล็อกโค้ด',
-    setAmbientIntensityTitle: 'ความเข้มของแสงเรืองรอบข้าง', setAmbientIntensityDesc: 'ควบคุมสเกลความทึบของแสง Aurora และแสงหักเหบริเวณขอบ',
-    optAmb0: '0%', optAmb35: '35%', optAmb70: '70%', optAmb100: '100%',
-    setDarkAuraStyleLabel: 'วัสดุพื้นผิวโหมดมืด', setDarkAuraStyleDesc: 'เลือกรูปแบบสเปกตรัม Aurora ด้านล่างในโหมดแชตมืด',
-    optDarkAuraPrism: 'Polar Silk', optDarkAuraNeon: 'Abyssal Glow',
-    setDarkAuraLabel: 'ความเข้มของเส้นขอบฟ้าโหมดมืด', setDarkAuraDesc: 'ปรับความสว่างและระยะของแสง Aurora ด้านล่างในมุมมองแชตโหมดมืด',
-    darkAuraHintLight: 'ทำงานในโหมดมืด — เปลี่ยนธีม Host เป็น Dark เพื่อดูตัวอย่าง',
-    optDarkAuraSubtle: 'น้อย', optDarkAuraBalanced: 'สมดุล', optDarkAuraVivid: 'สดชัด',
-    setThoughtViewTitle: 'มุมมอง Thought ที่แปลแล้ว', setThoughtViewDesc: 'สลับระหว่างคำแปลแบบเต็มจอกับมุมมองสองภาษาที่เรียงซ้อนกัน',
-    optThoughtImmersive: 'เต็มจอ', optThoughtBilingual: 'สองภาษา',
-    cfgToolbarHint: 'ไฟล์ JSON ที่ส่งออกจะลบ API keys ทั้งหมดโดยอัตโนมัติเพื่อให้สำรองและแบ่งปันได้อย่างปลอดภัย',
-    thoughtClearCacheBtn: 'ล้างแคช', thoughtViewLabel: 'มุมมองการอ่าน',
-    omniOpenPreview: 'ดูใน Workbench', omniRevealFolder: 'โฟลเดอร์', omniInsertMention: 'แทรก @mention',
-    omniCopyAbsPath: 'คัดลอกพาธ', omniCopyRelPath: 'คัดลอกพาธ', omniZoomDiagram: 'ซูม',
-    omniViewWorkbench: 'หน้าทำงาน', omniViewRaw: 'มุมมองดิบ',
-    swarmBadge: 'กลุ่ม AI', cacheShort: 'แคช', optStudio: 'สตูดิโอ', optObsidian: 'Obsidian (ธีมเข้ม)',
-    optWarm: 'อุ่น', optClaude: 'Alabaster Warm (โทนอุ่น)', optLightCrystal: 'คริสตัล',
-    optLightAlabaster: 'อุ่น', optPlaceholderHost: 'โฮสต์', optFps60: '60 FPS (เฟรม/วินาที)',
-    optFps120: '120 FPS (เฟรม/วินาที)', optFps180: '180 FPS (เฟรม/วินาที)', thoughtFieldBaseUrl: 'URL พื้นฐาน',
-    thoughtFieldApiKey: 'คีย์ API', subTabInteraction: 'พื้นที่ทำงาน', subTabThought: 'การคิด',
-    optFontSfmono: 'ฟอนต์ SF Mono / Consolas', optAmb0: 'ความเข้ม 0%', optAmb35: 'ความเข้ม 35%', optAmb70: 'ความเข้ม 70%',
-    optAmb100: 'ความเข้ม 100%', optDarkAuraPrism: 'Polar Silk (แพรไหมขั้วแสง)', optDarkAuraNeon: 'Abyssal Glow (แสงเรืองห้วงลึก)',
-  });
-  for (const [key, row] of Object.entries(UI_TABLE)) {
-    if (Array.isArray(row) && row.length === 8) row.push(THAI_UI[key] || row[2]);
-  }
-
-  // Static UI keys required by non-settings runtime modules (Channel 1 slim slice)
   const RUNTIME_UI_KEYS = Object.freeze([
     'studioPlaceholder',
     'optObsidian',
@@ -2065,50 +1761,36 @@
     'optThoughtBilingual',
   ]);
 
+  const _trPack =
+    (typeof globalThis !== 'undefined' && globalThis.__agPrismI18nTr) ||
+    (typeof window !== 'undefined' && window.__agPrismI18nTr) ||
+    (typeof require === 'function' ? (() => { try { return require('./src/runtime/i18n-tr-locale.js'); } catch { return null; } })() : null);
+  for (const _k in UI_TABLE) {
+    if (UI_TABLE[_k].length === 8) UI_TABLE[_k].push((_trPack && _trPack[_k]) || UI_TABLE[_k][2]);
+  }
+
+  const _thPack =
+    (typeof globalThis !== 'undefined' && globalThis.__agPrismThaiUiLocale) ||
+    (typeof window !== 'undefined' && window.__agPrismThaiUiLocale) ||
+    (typeof require === 'function' ? (() => { try { return require('./src/runtime/i18n-th-locale.js'); } catch { return null; } })() : null);
+  for (const _k in UI_TABLE) {
+    if (UI_TABLE[_k].length === 9) UI_TABLE[_k].push((_thPack && _thPack[_k]) || UI_TABLE[_k][2]);
+  }
+
+  for (const [key, row] of Object.entries(UI_TABLE)) {
+    if (Array.isArray(row) && row.length === 9) row.push(THAI_UI[key] || row[2]);
+  }
+
+
+
   function getUiStrings(lang) {
     lang = resolveLangId(lang);
     const out = {};
-    for (const key in UI_TABLE) {
-      out[key] = pick(lang, UI_TABLE[key]);
-    }
+    for (const key in UI_TABLE) out[key] = pick(lang, UI_TABLE[key]);
     out.optViewImmersive = out.optThoughtImmersive;
     out.optViewBilingual = out.optThoughtBilingual;
-    out.swarmSplitSub = (mainPct, subPct) =>
-      lang === 'th-TH'
-        ? `แชตหลัก ${mainPct}% · เอเจนต์ ${subPct}%`
-        : lang === 'zh-CN'
-        ? `主会话 ${mainPct}% · 子代理 ${subPct}%`
-        : lang === 'zh-TW'
-        ? `主工作階段 ${mainPct}% · 子代理 ${subPct}%`
-        : lang === 'ja'
-        ? `メイン ${mainPct}% · 子 ${subPct}%`
-        : lang === 'ko'
-        ? `메인 ${mainPct}% · 서브 ${subPct}%`
-        : lang === 'es'
-        ? `Principal ${mainPct}% · Sub ${subPct}%`
-        : lang === 'fr'
-        ? `Principal ${mainPct} % · Sous-agents ${subPct} %`
-        : lang === 'de'
-        ? `Haupt ${mainPct} % · Sub ${subPct} %`
-        : `Main ${mainPct}% · Swarm ${subPct}%`;
-    out.showMoreN = (n) =>
-      lang === 'th-TH'
-        ? `แสดงเพิ่มอีก ${n} รายการ`
-        : lang === 'zh-CN'
-        ? `再显示 ${n} 个`
-        : lang === 'zh-TW'
-        ? `再顯示 ${n} 個`
-        : lang === 'ja'
-        ? `さらに ${n} 件表示`
-        : lang === 'ko'
-        ? `${n}개 더 보기`
-        : lang === 'es'
-        ? `Mostrar ${n} más`
-        : lang === 'fr'
-        ? `Afficher ${n} de plus`
-        : lang === 'de'
-        ? `${n} weitere anzeigen`
-        : `Show ${n} more`;
+    out.swarmSplitSub = (m, s) => lang === 'th-TH' ? `แชตหลัก ${m}% · เอเจนต์ ${s}%` : lang === 'zh-CN' ? `主会话 ${m}% · 子代理 ${s}%` : lang === 'zh-TW' ? `主工作階段 ${m}% · 子代理 ${s}%` : lang === 'ja' ? `メイン ${m}% · 子 ${s}%` : lang === 'ko' ? `메인 ${m}% · 서브 ${s}%` : lang === 'es' ? `Principal ${m}% · Sub ${s}%` : lang === 'fr' ? `Principal ${m} % · Sous-agents ${s} %` : lang === 'de' ? `Haupt ${m} % · Sub ${s} %` : lang === 'tr' ? `Ana ${m}% · Swarm ${s}%` : `Main ${m}% · Swarm ${s}%`;
+    out.showMoreN = (n) => lang === 'th-TH' ? `แสดงเพิ่มอีก ${n} รายการ` : lang === 'zh-CN' ? `再显示 ${n} 个` : lang === 'zh-TW' ? `再顯示 ${n} 個` : lang === 'ja' ? `さらに ${n} 件表示` : lang === 'ko' ? `${n}개 더 보기` : lang === 'es' ? `Mostrar ${n} más` : lang === 'fr' ? `Afficher ${n} de plus` : lang === 'de' ? `${n} weitere anzeigen` : lang === 'tr' ? `${n} tane daha göster` : `Show ${n} more`;
     return out;
   }
 
@@ -2124,7 +1806,6 @@
     return { lang: norm, strings };
   }
 
-  // 全局宿主 DOM 词典覆盖默认置空（不干涉宿主原生语言与界面文案）
   const DICT_ROWS = [];
 
   function resolveLocaleBundle(lang) {

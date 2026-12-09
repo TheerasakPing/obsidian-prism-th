@@ -1,6 +1,7 @@
 node_modules/
 dist/
 coverage/
+i18n-work/
 .DS_Store
 Thumbs.db
 *.log
@@ -28,6 +29,8 @@ repo-meta.json
 # IDE / C# build artifacts
 bin/
 obj/
+tools/wgc-scene-bridge/bin/
+tools/wgc-scene-bridge/obj/
 *.pdb
 .vs/
 *.user

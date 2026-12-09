@@ -59,6 +59,13 @@
       "media_type": "image/png",
       "sha256": "a2eb0ce6e6934f0c8fea95b7d0532a1ea1524fa6f524fbf5b035700fe9227409",
       "provenance": "UNVERIFIED — human ownership/source and redistribution-permission review required"
+    },
+    {
+      "path": "vendor/wallpaper/masters/daylight-blinds-depth.png",
+      "bytes": 44740,
+      "media_type": "image/png",
+      "sha256": "9dfb5fc253b76378190f5f0c9442991237cf8ec573ba120cff9048d528d3da34",
+      "provenance": "UNVERIFIED — human ownership/source and redistribution-permission review required"
     }
   ]
 }
