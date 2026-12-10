@@ -29,6 +29,16 @@ const cdp = require(path.join(ROOT_DIR, 'cdp.js'));
 
 const CJK_RE = /[\u3400-\u9FFF\uF900-\uFAFF]/;
 
+async function waitFor(predicate, timeoutMs = 5000, intervalMs = 20) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const value = await predicate();
+    if (value) return value;
+    await new Promise((resolve) => setTimeout(resolve, intervalMs));
+  }
+  assert.fail(`Timed out after ${timeoutMs}ms waiting for condition`);
+}
+
 // 轻量 FakeDOM 工厂：支持标签+属性、复合选择器、捕获/冒泡事件及可选 Observer/Listener 计数探针
 function createFakeSuggesterDom(opts = {}) {
   const {
@@ -1174,7 +1184,7 @@ test('Shortcut safety: Tab does NOT hijack when html[data-ag-pp-open="1"] or foc
   convView.appendChild(aMsg);
   cancelBtn.remove();
   fakeWin.__agPrismSuggester.checkAgentStateTransition();
-  await new Promise((r) => setTimeout(r, 820));
+  await waitFor(() => fakeDoc.querySelector('[data-testid="prism-ghost-overlay"]'), 5000, 25);
   assert.ok(fakeDoc.querySelector('[data-testid="prism-ghost-overlay"]'), 'Ghost overlay must be active');
 
   // 场景 1：周期表 3D 面板开启（html[data-ag-pp-open="1"]）时，Tab 严禁劫持

@@ -9,6 +9,16 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const cdp = require('../cdp.js');
 
+async function waitFor(predicate, timeoutMs = 3000, intervalMs = 20) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const value = await predicate();
+    if (value) return value;
+    await new Promise((resolve) => setTimeout(resolve, intervalMs));
+  }
+  assert.fail(`Timed out after ${timeoutMs}ms waiting for condition`);
+}
+
 test('buildInjectExpression and REMOVE_EXPRESSION compile cleanly and stay within budget (< 690 KiB)', () => {
   const injectExpr = cdp.buildInjectExpression();
   const removeExpr = cdp.REMOVE_EXPRESSION;
@@ -2442,7 +2452,7 @@ test('v3.7 orchestrates 4-tier motionLevel, Hero A~E optical transitions, dual-t
     stageShell.appendChild(convView);
 
     sandbox.window.__agClaudeStyle.sync();
-    await new Promise((r) => setTimeout(r, 20));
+    await waitFor(() => body.querySelector('.ag-cs-liftoff-veil'), 3000, 20);
     const liftoffVeil = body.querySelector('.ag-cs-liftoff-veil');
     assert.ok(liftoffVeil, 'Expected .ag-cs-liftoff-veil mounted on Hero A liftoff');
     assert.ok(liftoffVeil.querySelector('.ag-cs-liftoff-ring'));

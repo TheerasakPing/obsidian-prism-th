@@ -2378,8 +2378,16 @@ test('Adversarial follow-up fixes: langProbe auto/html[lang] precedence, collaps
         const watcherDll = path.join(csDir, 'WatcherLib.dll');
         const harnessCs = path.join(csDir, 'Harness.cs');
         const harnessExe = path.join(csDir, 'Harness.exe');
-        execFileSync(
-          cscPath,
+        const compileCSharp = (args, label) => {
+          try {
+            execFileSync(cscPath, args, { windowsHide: true, stdio: 'pipe' });
+          } catch (error) {
+            const stdout = Buffer.isBuffer(error.stdout) ? error.stdout.toString('utf8') : String(error.stdout || '');
+            const stderr = Buffer.isBuffer(error.stderr) ? error.stderr.toString('utf8') : String(error.stderr || '');
+            throw new Error(`${label} failed (exit ${error.status ?? 'unknown'}):\n${stdout}\n${stderr}`, { cause: error });
+          }
+        };
+        compileCSharp(
           [
             '/nologo',
             '/warnaserror',
@@ -2394,7 +2402,7 @@ test('Adversarial follow-up fixes: langProbe auto/html[lang] precedence, collaps
             path.join(ROOT, 'installer/common/CdpClient.cs'),
             path.join(ROOT, 'installer/watcher/Program.cs'),
           ],
-          { windowsHide: true, stdio: 'pipe' }
+          'Windows Watcher C# compilation'
         );
         fs.writeFileSync(
           harnessCs,
@@ -2422,10 +2430,7 @@ test('Adversarial follow-up fixes: langProbe auto/html[lang] precedence, collaps
           ].join('\n'),
           'utf8'
         );
-        execFileSync(cscPath, ['/nologo', '/warnaserror', '/target:exe', `/out:${harnessExe}`, harnessCs], {
-          windowsHide: true,
-          stdio: 'pipe',
-        });
+        compileCSharp(['/nologo', '/warnaserror', '/target:exe', `/out:${harnessExe}`, harnessCs], 'Windows Watcher harness compilation');
 
         const fakeHome = path.join(csDir, 'fake-home');
         const fakeArchive = path.join(fakeHome, '.gemini', 'antigravity', 'conversations_archive');

@@ -28,6 +28,16 @@ import {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
+
+async function waitFor(predicate, timeoutMs = 3000, intervalMs = 20) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const value = await predicate();
+    if (value) return value;
+    await new Promise((resolve) => setTimeout(resolve, intervalMs));
+  }
+  assert.fail(`Timed out after ${timeoutMs}ms waiting for condition`);
+}
 const require = createRequire(import.meta.url);
 
 // ── Lightweight DOM mock (supports MutationObserver, visibilitychange, classList, nextElementSibling) ──
@@ -2307,7 +2317,7 @@ test('14) Conversation titles auto-translation: config persistence, safe filteri
     // Enable translateTitles: single merged batch translates eligible titles only
     api.setTranslateTitles(true);
     api.scanImmediate();
-    await new Promise((r) => setTimeout(r, 50));
+    await waitFor(() => row1Title.textContent === '优化项目性能' && batchRpcCalls.length === 1, 3000, 20);
 
     assert.equal(batchRpcCalls.length, 1, 'All eligible titles must be merged into 1 tool-batch request');
     assert.equal(row1Title.textContent, '优化项目性能');
