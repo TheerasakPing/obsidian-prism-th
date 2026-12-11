@@ -1208,7 +1208,7 @@ test('5) Issue #27 tool execution summaries: default OFF, merged single batch re
   let gtxCalls = 0;
   const svc = new ThoughtTranslatorService({
     configDir: tmpDir,
-    fetchImpl: async (url) => {
+    machineTransport: async ({ url }) => {
       gtxCalls++;
       const q = new URL(String(url)).searchParams.get('q') || '';
       const out = q
@@ -1244,6 +1244,7 @@ test('5) Issue #27 tool execution summaries: default OFF, merged single batch re
 
   const clientSrc = fs.readFileSync(path.join(ROOT_DIR, 'vendor', 'thought-translator', 'thought-client.js'), 'utf8');
   const batchRpcCalls = [];
+  const batchRpcResults = [];
   const { doc, docEl, rootBody, sandbox } = createMockDomEnv({
     __agPrismThoughtBridge: {
       call: async ({ action, ...rest }) => {
@@ -1253,8 +1254,11 @@ test('5) Issue #27 tool execution summaries: default OFF, merged single batch re
         return { ok: true };
       },
       translateStream: async (opts) => {
-        if (String(opts.mode || '').startsWith('tool-batch:')) batchRpcCalls.push(opts);
-        return svc.translateThought(opts);
+        const isBatch = String(opts.mode || '').startsWith('tool-batch:');
+        if (isBatch) batchRpcCalls.push(opts);
+        const result = await svc.translateThought(opts);
+        if (isBatch) batchRpcResults.push(result);
+        return result;
       },
       cancelTranslate: async () => ({ ok: true }),
     },
@@ -1301,8 +1305,15 @@ test('5) Issue #27 tool execution summaries: default OFF, merged single batch re
     // 2) Turn ON: all 4 rows merge into ONE single batch RPC call & preserve every technical identifier!
     api.setTranslateToolSummaries(true);
     api.scanImmediate();
-    await new Promise((r) => setTimeout(r, 120));
+    // The batch is scheduled asynchronously; wait for the real upstream call rather than
+    // relying on a fixed 120ms window that can expire under the parallel full suite.
+    const batchDeadline = Date.now() + 1500;
+    while ((batchRpcCalls.length !== 1 || batchRpcResults.length !== 1) && Date.now() < batchDeadline) {
+      await new Promise((r) => setTimeout(r, 10));
+    }
     assert.equal(batchRpcCalls.length, 1, 'All 4 tool summary rows in one container must merge into 1 single batch request');
+    assert.equal(batchRpcResults.length, 1, 'The single tool-summary batch RPC must settle');
+    assert.equal(batchRpcResults[0]?.ok, true, `Tool-summary batch must succeed: ${batchRpcResults[0]?.error || 'unknown error'}`);
     assert.equal(gtxCalls, 1, 'Single merged batch must perform only 1 upstream GTX request');
     assert.equal(rowSpans[0].textContent, '已运行 列出工作区根目录');
     assert.equal(rowSpans[1].textContent, '列出关键项目目录 已完成');

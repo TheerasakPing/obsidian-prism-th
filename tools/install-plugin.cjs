@@ -2167,7 +2167,10 @@ function getPluginInstallStatus(opts = {}) {
     try {
       const parsed = JSON.parse(fs.readFileSync(pidFile, "utf8"));
       daemonPid = parsed?.pid || null;
-      daemonAlive = Boolean(daemonPid && isPidAlive(daemonPid));
+      // A live PID is not sufficient: macOS/Windows can reuse a stale daemon PID for
+      // Antigravity itself or an unrelated helper. Require the daemon command/lock
+      // signature before reporting it alive, matching the stop-before-reinstall guard.
+      daemonAlive = Boolean(daemonPid && isPidAlive(daemonPid) && isExpectedDaemonProcess(daemonPid, pidFile));
     } catch {}
   }
 

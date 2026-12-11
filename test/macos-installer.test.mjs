@@ -1448,6 +1448,17 @@ func machPortCount() -> Int {
     return Int(namesCount)
 }
 
+func settledMachPortCount() -> Int {
+    var previous = machPortCount()
+    for _ in 0..<5 {
+        Thread.sleep(forTimeInterval: 0.1)
+        let current = machPortCount()
+        if current == previous { return current }
+        previous = current
+    }
+    return previous
+}
+
 let port = ${closedPort}
 let q = DispatchQueue(label: "test.watchloop")
 let done = DispatchSemaphore(value: 0)
@@ -1455,17 +1466,20 @@ var before = 0
 var after = 0
 
 q.async {
-    // Warm up the shared URLSession before measuring steady-state port count.
-    autoreleasepool { _ = try? CdpHelper.listPages(port: port) }
-    Thread.sleep(forTimeInterval: 0.2)
-    before = machPortCount()
+    // Warm up the shared URLSession and allow its lazy Foundation/dispatch ports to settle
+    // before the baseline. This keeps unrelated scheduler activity from looking like a leak.
+    for _ in 0..<3 {
+        autoreleasepool { _ = try? CdpHelper.listPages(port: port) }
+    }
+    Thread.sleep(forTimeInterval: 0.5)
+    before = settledMachPortCount()
     for _ in 0..<60 {
         autoreleasepool {
             _ = try? CdpHelper.listPages(port: port)
         }
     }
-    Thread.sleep(forTimeInterval: 0.2)
-    after = machPortCount()
+    Thread.sleep(forTimeInterval: 0.3)
+    after = settledMachPortCount()
     done.signal()
 }
 

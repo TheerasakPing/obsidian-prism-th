@@ -506,8 +506,18 @@ test('Battle 2 hostLocalization="off": reverse English restoration, 3-tier gentl
     reversePatterns,
   });
 
-  // Allow rAF / initial scan to complete
-  await new Promise((r) => setTimeout(r, 30));
+  // Wait for the budgeted multi-frame initial scan to restore every fixture node.
+  // Under the full parallel suite, a fixed 30ms delay can expire between scan batches.
+  const restoreDeadline = Date.now() + 1500;
+  while (
+    (hostBtn1.textContent !== 'App Settings' ||
+      hostBtn2.textContent !== 'Action' ||
+      hostThought.textContent !== 'Thought for 2m 15s' ||
+      hostTime.textContent !== '5 minutes ago') &&
+    Date.now() < restoreDeadline
+  ) {
+    await new Promise((r) => setTimeout(r, 10));
+  }
 
   const st = inst.getStatus();
   assert.equal(st.mode, 'off');

@@ -479,6 +479,17 @@ test('盲区 2 (tools/install-plugin.cjs): --status 升级字段、中英文自�
     assert.equal(installRes.selfCheck.watcherInstalled, false);
     assert.equal(installRes.selfCheck.thoughtTranslateMode, 'off');
 
+    // A stale lock can point at a live but unrelated/reused PID. Status must verify
+    // the daemon command signature instead of treating kill(pid, 0) as daemon health.
+    fs.writeFileSync(
+      path.join(targetDir, '.daemon.pid'),
+      JSON.stringify({ pid: process.pid, token: 'stale-pid-reuse-fixture', startedAt: Date.now() }),
+      { mode: 0o600 }
+    );
+    const statusReusedPid = installTool.getPluginInstallStatus({ targetDir, watcherDir: fakeWatcherDir });
+    assert.equal(statusReusedPid.daemonPid, process.pid);
+    assert.equal(statusReusedPid.daemonAlive, false, 'A live current-process PID must not be mistaken for the Prism daemon');
+
     const statusBare = installTool.getPluginInstallStatus({
       targetDir,
       watcherDir: fakeWatcherDir,

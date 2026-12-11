@@ -4472,6 +4472,7 @@ test('ReDoS hardening: MODEL_PANEL_RULES.isSafeText and safeRe resist 50k advers
   for (const badText of ['Gemini 4 Argon', 'Claude Opus 5.5', 'Medium', 'High', 'Auto', 'Save', 'Settings', 'Resets in ' + '1'.repeat(255)]) {
     assert.equal(rules.isSafeText(badText), false, `Expected blocked model panel text: ${badText.slice(0, 40)}`);
   }
+  assert.equal(rules.safeRe.test('resets ' + 'x'.repeat(253) + '\n'), false, 'safeRe must reject >260 code units even with a trailing newline');
 
   const advInputs = [
     'a' + ' '.repeat(50000) + 'b',
